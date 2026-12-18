@@ -1,5 +1,6 @@
 import { useState } from 'react';
-import { Link, Navigate, useParams } from 'react-router-dom';
+import { useParams } from 'react-router-dom';
+import { Link, Navigate } from '../i18n/router';
 import { ArrowLeft, BookmarkCheck, BookmarkPlus, CalendarDays, ChevronDown } from 'lucide-react';
 import { AmenButton, CopyCheckIcon } from '../components/anim/AnimatedIcons';
 import { getSaint, formatFeast, intentionLabel } from '../data/saints';
@@ -11,8 +12,10 @@ import ShareButton from '../components/ShareButton';
 import { saintImages } from '../data/imageCredits';
 import { journey, useJourney } from '../utils/journeyStore';
 import { JORNADA_ATIVA } from '../utils/features';
+import { useLocale, useT } from '../i18n';
 
 function SaintPrayer({ prayer, defaultOpen }) {
+  const t = useT('saints');
   const [open, setOpen] = useState(defaultOpen);
   const [copied, setCopied] = useState(false);
 
@@ -47,13 +50,13 @@ function SaintPrayer({ prayer, defaultOpen }) {
           <p className="prayer-full-text">{prayer.text}</p>
           {prayer.latin && (
             <p className="prayer-accordion-latin" lang="la">
-              <strong>Em latim:</strong> {prayer.latin}
+              <strong>{t('Em latim:')}</strong> {prayer.latin}
             </p>
           )}
           {prayer.note && <p className="prayer-accordion-note">{prayer.note}</p>}
           <button className={`btn-block-action ${copied ? 'copied' : ''}`} onClick={copy}>
             <CopyCheckIcon done={copied} size={14} />
-            <span>{copied ? 'Copiada' : 'Copiar oração'}</span>
+            <span>{copied ? t('Copiada') : t('Copiar oração')}</span>
           </button>
           <AmenButton />
         </div>
@@ -64,6 +67,7 @@ function SaintPrayer({ prayer, defaultOpen }) {
 
 // Toque discreto: guarda o santo na coleção da Jornada.
 function CollectButton({ slug }) {
+  const t = useT('saints');
   const { saints: collected } = useJourney();
   const has = collected.includes(slug);
   return (
@@ -74,12 +78,14 @@ function CollectButton({ slug }) {
       aria-pressed={has}
     >
       {has ? <BookmarkCheck size={15} aria-hidden="true" /> : <BookmarkPlus size={15} aria-hidden="true" />}
-      {has ? 'Na sua coleção' : 'Guardar na coleção'}
+      {has ? t('Na sua coleção') : t('Guardar na coleção')}
     </button>
   );
 }
 
 export default function Santo() {
+  const t = useT('saints');
+  const { info } = useLocale();
   const { slug } = useParams();
   const saint = getSaint(slug);
 
@@ -97,9 +103,9 @@ export default function Santo() {
       : [
           {
             id: `intercessao-${saint.slug}`,
-            title: `Oração a ${saint.name}`,
+            title: t('Oração a {nome}', { nome: saint.name }),
             intentions: saint.intentions,
-            text: `${saint.name}, que seguistes Jesus com fidelidade e hoje contemplais a face de Deus, intercedei por mim. Apresentai ao Senhor o meu pedido [faça aqui o seu pedido] e alcançai-me a graça de viver o Evangelho com o mesmo amor com que vós o vivestes. Amém.\n\n${saint.name}, rogai por nós.`,
+            text: t('{nome}, que seguistes Jesus com fidelidade e hoje contemplais a face de Deus, intercedei por mim. Apresentai ao Senhor o meu pedido [faça aqui o seu pedido] e alcançai-me a graça de viver o Evangelho com o mesmo amor com que vós o vivestes. Amém.\n\n{nome}, rogai por nós.', { nome: saint.name }),
           },
         ];
 
@@ -107,7 +113,7 @@ export default function Santo() {
     <main className="page saint-page">
       <Link to="/home/santos" className="saint-back-link">
         <ArrowLeft size={16} />
-        Todos os santos
+        {t('Todos os santos')}
       </Link>
 
       <header className="saint-hero">
@@ -118,7 +124,7 @@ export default function Santo() {
           <p className="saint-hero-meta">
             <span>
               <CalendarDays size={15} />
-              Festa: {formatFeast(saint.feast)}
+              {t('Festa: {data}', { data: formatFeast(saint.feast, info.tag) })}
             </span>
             {saint.lifespan && <span>{saint.lifespan}</span>}
           </p>
@@ -127,7 +133,7 @@ export default function Santo() {
             {JORNADA_ATIVA && <CollectButton slug={saint.slug} />}
             <ShareButton
               title={`${saint.name} | Oratio Daily`}
-              text={`A história e a oração de ${saint.name}:`}
+              text={t('A história e a oração de {nome}:', { nome: saint.name })}
             />
           </div>
         </div>
@@ -145,7 +151,7 @@ export default function Santo() {
         )}
 
         <div className="saint-patron">
-          <h2>Padroeiro(a) de</h2>
+          <h2>{t('Padroeiro(a) de')}</h2>
           <ul>
             {saint.patronOf.map((p) => (
               <li key={p}>{p}</li>
@@ -165,11 +171,11 @@ export default function Santo() {
 
       {saint.miracles && (
         <section className="saint-section">
-          <h2 className="saint-section-title">Milagres reconhecidos</h2>
+          <h2 className="saint-section-title">{t('Milagres reconhecidos')}</h2>
           <div className="saint-miracles">
             {saint.miracles.map((miracle, i) => (
               <article key={miracle.title} className="saint-miracle">
-                <span className="saint-miracle-label">{i + 1}º milagre</span>
+                <span className="saint-miracle-label">{t('{n}º milagre', { n: i + 1 })}</span>
                 <h3>{miracle.title}</h3>
                 <p>{miracle.text}</p>
               </article>
@@ -186,7 +192,7 @@ export default function Santo() {
       )}
 
       <section className="saint-section">
-        <h2 className="saint-section-title">Orações</h2>
+        <h2 className="saint-section-title">{t('Orações')}</h2>
         <div className="saint-prayers">
           {saintPrayers
             // A Oração de São Bento já aparece completa na seção da medalha.

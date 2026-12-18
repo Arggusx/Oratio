@@ -211,3 +211,57 @@
     margin-left: 1rem;
   }
 }
+
+/* Seletor de idioma: pílula com o globo e a sigla; o <select> transparente por cima abre a lista do sistema. */
+.lang-switcher {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+  height: 2.4rem;
+  padding: 0 0.65rem;
+  border-radius: var(--radius-full);
+  border: 1px solid var(--color-border);
+  background: var(--color-surface);
+  color: var(--color-text-muted);
+  font-size: 0.75rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  transition: background var(--duration-fast), color var(--duration-fast);
+}
+
+.lang-switcher:hover,
+.lang-switcher:focus-within {
+  background: var(--color-cream-warm);
+  color: var(--color-terracotta);
+}
+
+.lang-switcher:focus-within {
+  outline: 2px solid var(--color-terracotta);
+  outline-offset: 2px;
+}
+
+.lang-switcher select {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  opacity: 0;
+  cursor: pointer;
+  font-size: 1rem; /* evita o zoom automático do iOS ao abrir */
+}
+
+:root[data-theme='dark'] .lang-switcher:hover,
+:root[data-theme='dark'] .lang-switcher:focus-within {
+  background: rgba(255, 255, 255, 0.08);
+}
+
+/* No celular, só a sigla (PT/EN): o topo já tem a marca, o tempo litúrgico e o tema. */
+@media (max-width: 479px) {
+  .lang-switcher {
+    padding: 0 0.55rem;
+  }
+  .lang-switcher svg {
+    display: none;
+  }
+}

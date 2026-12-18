@@ -1,23 +1,29 @@
 import { useEffect, useMemo, useState } from 'react';
-import { Link } from 'react-router-dom';
+import { Link } from '../../i18n/router';
 import { ArrowRight, RotateCcw } from 'lucide-react';
 import { prayers } from '../../data/prayers';
 import { getLiturgicalSeason } from '../../utils/liturgicalCalendar';
+import { msg, useT } from '../../i18n';
+import { useLocalizedData } from '../../i18n/data';
 
 const TYPE_MS = 22;
 
-/** Escolhe a oração conforme a hora do dia (e o Regina Caeli no lugar do Ângelus no Tempo Pascal). */
-function prayerForNow(date = new Date()) {
+/**
+ * Escolhe a oração conforme a hora do dia (e o Regina Caeli no lugar do Ângelus no Tempo Pascal).
+ * `translated`: nos outros idiomas, as orações da manhã e da noite escritas para o site (sem versão
+ * oficial) dão lugar ao Oferecimento do dia e à Oração ao Anjo da Guarda, de tradução tradicional.
+ */
+function prayerForNow(date = new Date(), translated = false) {
   const h = date.getHours();
-  if (h >= 5 && h < 11) return { id: 'oracao-da-manha', moment: 'Manhã' };
+  if (h >= 5 && h < 11) return { id: translated ? 'oferecimento-do-dia' : 'oracao-da-manha', moment: msg('Manhã') };
   if (h >= 11 && h < 14) {
     return getLiturgicalSeason(date) === 'pascoa'
-      ? { id: 'regina-caeli', moment: 'Meio-dia' }
-      : { id: 'angelus', moment: 'Meio-dia' };
+      ? { id: 'regina-caeli', moment: msg('Meio-dia') }
+      : { id: 'angelus', moment: msg('Meio-dia') };
   }
-  if (h >= 14 && h < 18) return { id: 'oracao-ao-espirito-santo', moment: 'Tarde' };
-  if (h >= 18 && h < 22) return { id: 'oracao-da-noite', moment: 'Noite' };
-  return { id: 'oracao-antes-de-dormir', moment: 'Antes de dormir' };
+  if (h >= 14 && h < 18) return { id: 'oracao-ao-espirito-santo', moment: msg('Tarde') };
+  if (h >= 18 && h < 22) return { id: translated ? 'oracao-ao-anjo-da-guarda' : 'oracao-da-noite', moment: msg('Noite') };
+  return { id: 'oracao-antes-de-dormir', moment: msg('Antes de dormir') };
 }
 
 const prefersReducedMotion = () => window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
@@ -27,10 +33,13 @@ const prefersReducedMotion = () => window.matchMedia?.('(prefers-reduced-motion:
  * escrita por uma pena. Quem pede menos movimento vê o texto inteiro de uma vez.
  */
 export default function PrayerNow() {
+  const t = useT('home');
+  const localized = useLocalizedData('prayers')?.prayers ?? null;
   const { prayer, moment } = useMemo(() => {
-    const pick = prayerForNow();
-    return { prayer: prayers.find((p) => p.id === pick.id), moment: pick.moment };
-  }, []);
+    const pick = prayerForNow(new Date(), Boolean(localized));
+    const prayer = localized ? localized[pick.id] : prayers.find((p) => p.id === pick.id);
+    return { prayer, moment: pick.moment };
+  }, [localized]);
   const text = prayer?.text ?? '';
   const [chars, setChars] = useState(() => (prefersReducedMotion() ? text.length : 0));
 
@@ -46,7 +55,7 @@ export default function PrayerNow() {
   return (
     <section className="prayer-now" aria-labelledby="prayer-now-title">
       <header className="prayer-now-head">
-        <span className="eyebrow">Oração para agora · {moment}</span>
+        <span className="eyebrow">{t('Oração para agora · {momento}', { momento: t(moment) })}</span>
         <h2 id="prayer-now-title" className="prayer-now-title">
           {prayer.title}
         </h2>
@@ -68,14 +77,15 @@ export default function PrayerNow() {
           )}
         </p>
       </div>
+      {prayer.source && <p className="prayer-now-source">{prayer.source}</p>}
 
       <div className="prayer-now-actions">
         <button type="button" className="fx-small-btn" onClick={() => setChars(0)} disabled={writing}>
           <RotateCcw size={15} aria-hidden="true" />
-          Escrever de novo
+          {t('Escrever de novo')}
         </button>
         <Link to="/home/oracoes?secao=oracoes" className="prayer-now-link">
-          Ver todas as orações
+          {t('Ver todas as orações')}
           <ArrowRight size={16} aria-hidden="true" />
         </Link>
       </div>

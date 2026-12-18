@@ -1,6 +1,6 @@
 import { lazy, Suspense, useEffect, useMemo, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
-import { Link } from 'react-router-dom';
+import { Link } from '../i18n/router';
 import { ExternalLink } from 'lucide-react';
 import { useJourney } from '../utils/journeyStore';
 import { eucharisticMiracles, ERAS } from '../data/eucharisticMiracles';
@@ -12,6 +12,7 @@ const MiracleGlobe = lazy(() => import('./miracles/MiracleGlobe'));
 import { LoadMoreButton } from './LoadMore';
 import { useLoadMore } from '../utils/useLoadMore';
 import FilterPanel from './FilterPanel';
+import { useT } from '../i18n';
 
 const PAGE_SIZE = 6;
 
@@ -36,6 +37,7 @@ function matchesFilters(m, { country, era }) {
  * "focusId" vem do mapa da Jornada: esse milagre abre em destaque no topo, antes da lista.
  */
 export default function MiraclesCatalog({ focusId = null }) {
+  const t = useT('faith');
   const { miracles: visited } = useJourney();
   const [filters, setFilters] = useState({ country: null, era: null });
   const focused = byYear.find((m) => m.id === focusId);
@@ -62,25 +64,25 @@ export default function MiraclesCatalog({ focusId = null }) {
   return (
     <section className="miracles-section" aria-labelledby="miracles-title">
       {focused && (
-        <section id="milagre-aberto" className="miracle-focus" aria-label={`Milagre escolhido no mapa: ${focused.name}`}>
-          <span className="eyebrow">Escolhido no mapa</span>
+        <section id="milagre-aberto" className="miracle-focus" aria-label={t('Milagre escolhido no mapa: {nome}', { nome: focused.name })}>
+          <span className="eyebrow">{t('Escolhido no mapa')}</span>
           <MiracleCard miracle={focused} visited={visited} featured />
           <a href="#miracles-title" className="miracle-focus-more">
-            Ver todos os milagres
+            {t('Ver todos os milagres')}
           </a>
         </section>
       )}
 
       <header className="miracles-intro">
-        <h2 id="miracles-title" className="mass-intro-title">Milagres eucarísticos pelo mundo</h2>
+        <h2 id="miracles-title" className="mass-intro-title">{t('Milagres eucarísticos pelo mundo')}</h2>
         <p>
-          Ainda adolescente, <Link to="/home/santos/sao-carlo-acutis">São Carlo Acutis</Link> pesquisou e reuniu
-          numa exposição os milagres eucarísticos reconhecidos pela Igreja ao redor do mundo, para ajudar as
-          pessoas a crer que Jesus está realmente presente na Eucaristia. Aqui estão alguns dos mais conhecidos.
+          {t.rich('Ainda adolescente, <santo>São Carlo Acutis</santo> pesquisou e reuniu numa exposição os milagres eucarísticos reconhecidos pela Igreja ao redor do mundo, para ajudar as pessoas a crer que Jesus está realmente presente na Eucaristia. Aqui estão alguns dos mais conhecidos.', {
+            santo: (c) => <Link to="/home/santos/sao-carlo-acutis">{c}</Link>,
+          })}
         </p>
         <blockquote className="miracles-quote">
-          “Quanto mais recebermos a Eucaristia, mais nos tornaremos semelhantes a Jesus.”
-          <cite>— São Carlo Acutis</cite>
+          {t('“Quanto mais recebermos a Eucaristia, mais nos tornaremos semelhantes a Jesus.”')}
+          <cite>{t('— São Carlo Acutis')}</cite>
         </blockquote>
       </header>
 
@@ -94,7 +96,7 @@ export default function MiraclesCatalog({ focusId = null }) {
             fallback={
               <div className="globe-overlay">
                 <div className="globe-loading" role="status">
-                  Preparando o globo…
+                  {t('Preparando o globo…')}
                 </div>
               </div>
             }
@@ -121,16 +123,14 @@ export default function MiraclesCatalog({ focusId = null }) {
           .map((m, index) => (
             <MiracleCard key={m.id} miracle={m} visited={visited} delay={Math.min((index % PAGE_SIZE) * 0.03, 0.3)} />
           ))}
-        {shown.length === 0 && <p className="lead">Nenhum milagre deste país nesta época.</p>}
+        {shown.length === 0 && <p className="lead">{t('Nenhum milagre deste país nesta época.')}</p>}
       </div>
 
-      <LoadMoreButton remaining={remaining} onClick={showMore} label="Ver mais milagres" />
+      <LoadMoreButton remaining={remaining} onClick={showMore} label={t('Ver mais milagres')} />
 
       <footer className="miracles-footer">
         <p>
-          A fé na presença real de Jesus na Eucaristia não depende de milagres: eles são sinais que Deus concede
-          para fortalecer a fé, e nenhum católico é obrigado a crer em um milagre específico. Mesmo quando a
-          Igreja aprova a devoção, ela apenas declara que nada ali se opõe à fé.
+          {t('A fé na presença real de Jesus na Eucaristia não depende de milagres: eles são sinais que Deus concede para fortalecer a fé, e nenhum católico é obrigado a crer em um milagre específico. Mesmo quando a Igreja aprova a devoção, ela apenas declara que nada ali se opõe à fé.')}
         </p>
         <a
           className="miracles-external"
@@ -138,9 +138,9 @@ export default function MiraclesCatalog({ focusId = null }) {
           target="_blank"
           rel="noopener noreferrer"
         >
-          Ver a exposição completa de Carlo Acutis
+          {t('Ver a exposição completa de Carlo Acutis')}
           <ExternalLink size={14} aria-hidden="true" />
-          <span className="sr-only"> (abre em nova aba)</span>
+          <span className="sr-only">{' '}{t('(abre em nova aba)')}</span>
         </a>
       </footer>
     </section>

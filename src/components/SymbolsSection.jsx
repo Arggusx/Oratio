@@ -3,19 +3,20 @@ import FlipCard from './anim/FlipCard';
 import { symbols } from '../data/symbols';
 import { LoadMoreButton } from './LoadMore';
 import { useLoadMore } from '../utils/useLoadMore';
+import { useT } from '../i18n';
 
 const PAGE_SIZE = 6;
 
 export default function SymbolsSection() {
+  const t = useT('faith');
   const { listed, remaining, showMore } = useLoadMore(symbols, PAGE_SIZE);
 
   return (
     <section className="symbols-section">
       <header className="mass-intro">
-        <h2 className="mass-intro-title">Símbolos cristãos</h2>
+        <h2 className="mass-intro-title">{t('Símbolos cristãos')}</h2>
         <p>
-          Desde os primeiros séculos, os cristãos usam sinais para expressar a fé. Conheça o significado dos
-          símbolos que encontramos nas igrejas, nas orações e na arte cristã.
+          {t('Desde os primeiros séculos, os cristãos usam sinais para expressar a fé. Conheça o significado dos símbolos que encontramos nas igrejas, nas orações e na arte cristã.')}
         </p>
       </header>
 
@@ -34,7 +35,7 @@ export default function SymbolsSection() {
                 <>
                   <img src={s.image} alt="" loading="lazy" />
                   <strong>{s.name}</strong>
-                  <small>Toque para ver o significado</small>
+                  <small>{t('Toque para ver o significado')}</small>
                 </>
               }
               back={
@@ -54,7 +55,7 @@ export default function SymbolsSection() {
         ))}
       </div>
 
-      <LoadMoreButton remaining={remaining} onClick={showMore} label="Ver mais símbolos" />
+      <LoadMoreButton remaining={remaining} onClick={showMore} label={t('Ver mais símbolos')} />
     </section>
   );
 }

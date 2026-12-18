@@ -1,5 +1,6 @@
 import { useSeason } from '../../utils/useSeasonTheme';
 import { seasonDisplay } from '../../data/seasonDecor';
+import { useT } from '../../i18n';
 
 // Coroa do Advento: três velas roxas e uma rosa (3º domingo), acesas conforme a semana.
 function AdventWreath({ week }) {
@@ -161,6 +162,7 @@ function PentecostDove() {
  */
 export default function SeasonOrnament() {
   const season = useSeason();
+  const t = useT();
   const { theme, adventWeek, feast } = season;
 
   const art =
@@ -179,7 +181,7 @@ export default function SeasonOrnament() {
     }[theme];
   if (!art) return null;
 
-  const { label, note } = seasonDisplay(season);
+  const { label, note } = seasonDisplay(season, t);
 
   return (
     <aside className="season-banner" aria-label={label}>
@@ -189,7 +191,7 @@ export default function SeasonOrnament() {
       <span className="season-text">
         <strong>
           {label}
-          {theme === 'advento' && adventWeek > 0 && ` · ${adventWeek}ª semana`}
+          {theme === 'advento' && adventWeek > 0 && ` · ${t('{n}ª semana', { n: adventWeek })}`}
         </strong>
         <span>{note}</span>
       </span>

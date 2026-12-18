@@ -1,3 +1,4 @@
+import { msg } from '../i18n/msg.js';
 /* ============================================================
    API "Liturgia Diária" (liturgia.up.railway.app), já liberada na CSP.
    Devolve, para um dia: nome da celebração (com o grau no fim, como
@@ -28,6 +29,8 @@ export async function fetchLiturgy(date, { timeoutMs = 10000 } = {}) {
 }
 
 // Tons escurecidos o suficiente para serem legíveis como texto (contraste ≥ 4,5:1).
+// Os nomes (chaves) também são o texto mostrado: msg() os marca para tradução.
+msg('Verde'), msg('Vermelho'), msg('Roxo'), msg('Branco'), msg('Rosa'), msg('Desconhecida');
 export const LITURGICAL_COLORS = {
   Verde: '#517255',
   Vermelho: '#AE463D',

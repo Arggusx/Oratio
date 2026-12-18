@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { CircleHelp, X } from 'lucide-react';
 import { journey, useJourney } from '../utils/journeyStore';
+import { useT } from '../i18n';
 
 /**
  * "Como funciona": a explicação de um jogo. Aparece aberta na primeira visita; depois fica guardada
@@ -8,7 +9,9 @@ import { journey, useJourney } from '../utils/journeyStore';
  *
  * steps: lista de frases curtas, na ordem em que a pessoa joga.
  */
-export default function GameIntro({ id, title = 'Como funciona', steps, note }) {
+export default function GameIntro({ id, title, steps, note }) {
+  const t = useT();
+  title ??= t('Como funciona');
   const { seenIntros } = useJourney();
   const firstTime = !seenIntros.includes(id);
   const [open, setOpen] = useState(firstTime);
@@ -32,7 +35,7 @@ export default function GameIntro({ id, title = 'Como funciona', steps, note }) 
         <strong>
           <CircleHelp size={18} aria-hidden="true" /> {title}
         </strong>
-        <button type="button" className="filter-sheet-close" onClick={close} aria-label="Fechar explicação">
+        <button type="button" className="filter-sheet-close" onClick={close} aria-label={t('Fechar explicação')}>
           <X size={18} />
         </button>
       </header>
@@ -43,7 +46,7 @@ export default function GameIntro({ id, title = 'Como funciona', steps, note }) 
       </ol>
       {note && <p className="game-intro-note">{note}</p>}
       <button type="button" className="btn game-intro-ok" onClick={close}>
-        Entendi, vamos lá
+        {t('Entendi, vamos lá')}
       </button>
     </section>
   );

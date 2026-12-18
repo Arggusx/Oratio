@@ -9,17 +9,19 @@
 // Siglas nas explicações: CIC = Catecismo da Igreja Católica; IGMR = Instrução Geral do Missal Romano;
 // cân. = cânon do Código de Direito Canônico (1983).
 
+import { msg } from '../i18n/msg.js';
+
 // Os níveis dos quizzes ficam em data/quizLevels.js (também usados pelas trilhas).
 export { DIFFICULTY_LABEL, LEVELS } from './quizLevels.js';
 
 // Assuntos do banco, ligados às ilhas das trilhas (campo quizTopic em data/trails.js).
 export const QUIZ_TOPICS = [
-  { id: 'missa', label: 'Missa' },
-  { id: 'biblia', label: 'Bíblia' },
-  { id: 'maria', label: 'Maria' },
-  { id: 'santos', label: 'Santos' },
-  { id: 'simbolos', label: 'Símbolos' },
-  { id: 'sacramentos', label: 'Sacramentos' },
+  { id: 'missa', label: msg('Missa') },
+  { id: 'biblia', label: msg('Bíblia') },
+  { id: 'maria', label: msg('Maria') },
+  { id: 'santos', label: msg('Santos') },
+  { id: 'simbolos', label: msg('Símbolos') },
+  { id: 'sacramentos', label: msg('Sacramentos') },
 ];
 
 export const quizBank = [

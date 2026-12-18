@@ -1,7 +1,8 @@
 import { useMemo, useState } from 'react';
 import { ArrowLeft, ArrowRight, ChevronDown, Music, Search } from 'lucide-react';
 import { motion } from 'framer-motion';
-import { Link, useSearchParams } from 'react-router-dom';
+import { useSearchParams } from 'react-router-dom';
+import { Link } from '../i18n/router';
 import MassGesturesSection from '../components/MassGesturesSection';
 import SymbolsSection from '../components/SymbolsSection';
 import MiraclesCatalog from '../components/MiraclesCatalog';
@@ -18,6 +19,7 @@ import Angel from '../components/anim/Angel';
 import TrailIsland from '../components/TrailIsland';
 import { getTrail, trails } from '../data/trails';
 import { TRILHAS_ATIVAS } from '../utils/features';
+import { msg, useT } from '../i18n';
 
 const countryCount = new Set(eucharisticMiracles.map((m) => m.country)).size;
 
@@ -25,6 +27,7 @@ const countryCount = new Set(eucharisticMiracles.map((m) => m.country)).size;
 const ISLAND_FOR_SECTION = { curiosidades: 'sete-sacramentos', missa: 'missa-7-dias', simbolos: 'simbolos', santos: 'santos' };
 
 function QuizInvite({ section }) {
+  const t = useT('faith');
   const island = getTrail(ISLAND_FOR_SECTION[section]);
   if (!island) return null;
   return (
@@ -33,10 +36,10 @@ function QuizInvite({ section }) {
         <TrailIsland icon={island.icon} color={island.color} />
       </span>
       <span className="trail-card-body">
-        <span className="trail-chip">Ilha · estudo e quizzes</span>
+        <span className="trail-chip">{t('Ilha · estudo e quizzes')}</span>
         <strong>{island.title}</strong>
         <span className="trail-card-desc">
-          Estude o assunto e siga o caminho da ilha: quizzes cada vez mais difíceis, até o desafio final.
+          {t('Estude o assunto e siga o caminho da ilha: quizzes cada vez mais difíceis, até o desafio final.')}
         </span>
       </span>
     </Link>
@@ -243,6 +246,7 @@ const faqJsonLd = JSON.stringify({
 }).replace(/</g, '\\u003c'); // evita que algum texto feche a tag <script>
 
 function CuriosidadesSection() {
+  const t = useT('faith');
   const [searchParams, setSearchParams] = useSearchParams();
   // ?milagre=<id> vem do mapa da Jornada: abre o catálogo já no milagre escolhido.
   const focusMiracle = searchParams.get('milagre');
@@ -274,7 +278,7 @@ function CuriosidadesSection() {
       <div>
         <button type="button" className="miracles-back" onClick={() => openCollection(null)}>
           <ArrowLeft size={16} aria-hidden="true" />
-          Voltar às curiosidades
+          {t('Voltar às curiosidades')}
         </button>
         {collection === 'milagres' && <MiraclesCatalog focusId={focusMiracle} />}
         {collection === 'hierarquia' && <ChurchHierarchy />}
@@ -291,10 +295,10 @@ function CuriosidadesSection() {
         <button type="button" className="feature-card" onClick={() => openCollection('milagres')}>
           <MonstranceIcon />
           <span className="feature-card-text">
-            <span className="feature-card-eyebrow">Inspirado em São Carlo Acutis</span>
-            <strong>Milagres eucarísticos pelo mundo</strong>
+            <span className="feature-card-eyebrow">{t('Inspirado em São Carlo Acutis')}</span>
+            <strong>{t('Milagres eucarísticos pelo mundo')}</strong>
             <span>
-              {eucharisticMiracles.length} milagres em {countryCount} países, de Lanciano a Buenos Aires
+              {t('{n} milagres em {paises} países, de Lanciano a Buenos Aires', { n: eucharisticMiracles.length, paises: countryCount })}
             </span>
           </span>
           <ArrowRight size={20} className="feature-card-arrow" aria-hidden="true" />
@@ -302,9 +306,9 @@ function CuriosidadesSection() {
         <button type="button" className="feature-card" onClick={() => openCollection('hierarquia')}>
           <HierarchyIcon />
           <span className="feature-card-text">
-            <span className="feature-card-eyebrow">Hierarquia da Igreja</span>
-            <strong>Quem é quem na Igreja</strong>
-            <span>Do Papa aos leigos: o que cada um faz, como chamar e a Igreja no Brasil</span>
+            <span className="feature-card-eyebrow">{t('Hierarquia da Igreja')}</span>
+            <strong>{t('Quem é quem na Igreja')}</strong>
+            <span>{t('Do Papa aos leigos: o que cada um faz, como chamar e a Igreja no Brasil')}</span>
           </span>
           <ArrowRight size={20} className="feature-card-arrow" aria-hidden="true" />
         </button>
@@ -312,8 +316,8 @@ function CuriosidadesSection() {
         <Link to="/home/trilhas" className="feature-card">
           <TrailIcon />
           <span className="feature-card-text">
-            <span className="feature-card-eyebrow">Estudo e quizzes</span>
-            <strong>Trilhas da fé</strong>
+            <span className="feature-card-eyebrow">{t('Estudo e quizzes')}</span>
+            <strong>{t('Trilhas da fé')}</strong>
             <span>{trails.map((t) => t.title).join(' · ')}</span>
           </span>
           <ArrowRight size={20} className="feature-card-arrow" aria-hidden="true" />
@@ -328,8 +332,8 @@ function CuriosidadesSection() {
           className="search"
           value={query}
           onChange={(e) => setQuery(e.target.value)}
-          placeholder="Pesquisar dúvidas e curiosidades..."
-          aria-label="Pesquisar dúvidas e curiosidades"
+          placeholder={t('Pesquisar dúvidas e curiosidades...')}
+          aria-label={t('Pesquisar dúvidas e curiosidades')}
         />
       </div>
 
@@ -378,11 +382,11 @@ function CuriosidadesSection() {
           </motion.div>
         ))}
 
-        <LoadMoreButton remaining={remaining} onClick={showMore} label="Ver mais curiosidades" />
+        <LoadMoreButton remaining={remaining} onClick={showMore} label={t('Ver mais curiosidades')} />
 
         {shown.length === 0 && (
           <p className="lead" style={{ textAlign: 'center', marginTop: '2rem' }}>
-            Nenhuma curiosidade encontrada.
+            {t('Nenhuma curiosidade encontrada.')}
           </p>
         )}
       </div>
@@ -392,6 +396,7 @@ function CuriosidadesSection() {
 
 /** Santos: Nossa Senhora em destaque e, abaixo, todos os santos. */
 function SantosSection() {
+  const t = useT('faith');
   const [showMarian, setShowMarian] = useState(false);
   const cover = marianImages.guadalupe;
 
@@ -405,7 +410,7 @@ function SantosSection() {
       <div>
         <button type="button" className="miracles-back" onClick={() => toggle(false)}>
           <ArrowLeft size={16} aria-hidden="true" />
-          Voltar aos santos
+          {t('Voltar aos santos')}
         </button>
         <MarianTitles />
       </div>
@@ -415,10 +420,9 @@ function SantosSection() {
   return (
     <div>
       <header className="mass-intro" style={{ marginBottom: '1.2rem' }}>
-        <h2 className="mass-intro-title">Santos e intercessores</h2>
+        <h2 className="mass-intro-title">{t('Santos e intercessores')}</h2>
         <p>
-          Conheça Nossa Senhora e os santos: a história de cada um, a data em que a Igreja os celebra e as orações
-          para pedir sua intercessão.
+          {t('Conheça Nossa Senhora e os santos: a história de cada um, a data em que a Igreja os celebra e as orações para pedir sua intercessão.')}
         </p>
       </header>
 
@@ -426,14 +430,13 @@ function SantosSection() {
       <button type="button" className="marian-feature" onClick={() => toggle(true)}>
         {cover && <img src={cover.src} width={cover.width} height={cover.height} alt="" loading="lazy" decoding="async" />}
         <span className="marian-feature-text">
-          <span className="feature-card-eyebrow">Rainha de todos os santos</span>
-          <strong>Nossa Senhora</strong>
+          <span className="feature-card-eyebrow">{t('Rainha de todos os santos')}</span>
+          <strong>{t('Nossa Senhora')}</strong>
           <span>
-            Aparecida, Fátima, Lourdes, Guadalupe… Por que são todas a mesma Maria, Mãe de Jesus: {marianTitles.length}{' '}
-            títulos explicados, com imagens.
+            {t('Aparecida, Fátima, Lourdes, Guadalupe… Por que são todas a mesma Maria, Mãe de Jesus: {n} títulos explicados, com imagens.', { n: marianTitles.length })}
           </span>
           <span className="marian-feature-cta">
-            Conhecer os títulos de Maria
+            {t('Conhecer os títulos de Maria')}
             <ArrowRight size={18} aria-hidden="true" />
           </span>
         </span>
@@ -445,13 +448,14 @@ function SantosSection() {
 }
 
 const SECTIONS = [
-  { id: 'curiosidades', label: 'Curiosidades' },
-  { id: 'missa', label: 'Na Missa' },
-  { id: 'simbolos', label: 'Símbolos' },
-  { id: 'santos', label: 'Santos' },
+  { id: 'curiosidades', label: msg('Curiosidades') },
+  { id: 'missa', label: msg('Na Missa') },
+  { id: 'simbolos', label: msg('Símbolos') },
+  { id: 'santos', label: msg('Santos') },
 ];
 
 export default function EscolaDaFe() {
+  const t = useT('faith');
   // A seção fica na URL (?secao=missa) para poder ser compartilhada.
   const [searchParams, setSearchParams] = useSearchParams();
   const section = SECTIONS.some((s) => s.id === searchParams.get('secao'))
@@ -462,17 +466,16 @@ export default function EscolaDaFe() {
     <main className="page">
       <div className="page-title-row">
         <div>
-          <span className="eyebrow">Conhecer para amar</span>
-          <h1 className="section-title">Escola da Fé</h1>
+          <span className="eyebrow">{t('Conhecer para amar')}</span>
+          <h1 className="section-title">{t('Escola da Fé')}</h1>
         </div>
         <Angel />
       </div>
       <p className="lead">
-        Respostas simples sobre a fé católica, um guia prático para viver bem a Santa Missa, o significado dos
-        principais símbolos cristãos e a vida de Nossa Senhora e dos santos.
+        {t('Respostas simples sobre a fé católica, um guia prático para viver bem a Santa Missa, o significado dos principais símbolos cristãos e a vida de Nossa Senhora e dos santos.')}
       </p>
 
-      <div className="subnav-segmented" role="tablist" aria-label="Seções da Escola da Fé">
+      <div className="subnav-segmented" role="tablist" aria-label={t('Seções da Escola da Fé')}>
         {SECTIONS.map((s) => (
           <button
             key={s.id}
@@ -481,7 +484,7 @@ export default function EscolaDaFe() {
             className={section === s.id ? 'active' : ''}
             onClick={() => setSearchParams(s.id === 'curiosidades' ? {} : { secao: s.id }, { replace: true })}
           >
-            {s.label}
+            {t(s.label)}
           </button>
         ))}
       </div>
@@ -497,8 +500,8 @@ export default function EscolaDaFe() {
           <Link to="/home/canticos" className="canticos-invite">
             <Music size={22} aria-hidden="true" />
             <span>
-              <strong>Cânticos da Missa</strong>
-              <small>Hinos e cantos para cada momento, da entrada ao canto final.</small>
+              <strong>{t('Cânticos da Missa')}</strong>
+              <small>{t('Hinos e cantos para cada momento, da entrada ao canto final.')}</small>
             </span>
             <ArrowRight size={18} aria-hidden="true" />
           </Link>

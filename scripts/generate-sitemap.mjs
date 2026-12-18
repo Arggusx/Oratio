@@ -6,6 +6,8 @@ import { novenas } from '../src/data/novenas.js';
 import { trails } from '../src/data/trails.js';
 import { canticos, hasPage } from '../src/data/canticos.js';
 import { loadEnv } from 'vite';
+import { LOCALES, LOCALE_IDS } from '../src/i18n/locales.js';
+import { isTranslated, localizePath } from '../src/i18n/routes.js';
 
 // As trilhas (ilhas e quizzes) estão em teste: só entram no sitemap com VITE_JORNADA=true,
 // lida como o Vite lê (do .env local ou das variáveis da Vercel).
@@ -43,14 +45,30 @@ const pages = [
 ];
 
 const escapeXml = (text) => text.replace(/&/g, '&amp;');
+const abs = (path) => SITE_URL + path;
+
+// Cada página entra uma vez por idioma em que já está traduzida, com os endereços
+// das outras versões (hreflang) para o buscador ligar uma à outra.
+const entries = pages.flatMap((p) => {
+  const locales = LOCALE_IDS.filter((l) => isTranslated(p.path, l));
+  const alternates =
+    locales.length > 1
+      ? [
+          ...locales.map((l) => ({ hreflang: LOCALES[l].tag, href: abs(localizePath(p.path, l)) })),
+          { hreflang: 'x-default', href: abs(p.path) },
+        ]
+      : [];
+  return locales.map((l) => ({ ...p, loc: abs(localizePath(p.path, l)), alternates }));
+});
 
 const xml = `<?xml version="1.0" encoding="UTF-8"?>
-<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
-${pages
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">
+${entries
   .map(
     (p) => `  <url>
-    <loc>${escapeXml(SITE_URL + p.path)}</loc>
-    <lastmod>${today}</lastmod>
+    <loc>${escapeXml(p.loc)}</loc>
+${p.alternates.map((a) => `    <xhtml:link rel="alternate" hreflang="${a.hreflang}" href="${escapeXml(a.href)}" />
+`).join('')}    <lastmod>${today}</lastmod>
     <changefreq>${p.changefreq}</changefreq>
     <priority>${p.priority}</priority>
   </url>`
@@ -60,4 +78,4 @@ ${pages
 `;
 
 writeFileSync(new URL('../public/sitemap.xml', import.meta.url), xml);
-console.log(`sitemap.xml gerado com ${pages.length} páginas.`);
+console.log(`sitemap.xml gerado com ${entries.length} endereços (${pages.length} páginas).`);

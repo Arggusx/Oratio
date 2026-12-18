@@ -1,11 +1,12 @@
 import { useEffect, useState } from 'react';
-import { Link } from 'react-router-dom';
+import { Link } from '../i18n/router';
 import { Check, ChevronRight } from 'lucide-react';
 import { todayKey, useJourney } from '../utils/journeyStore';
 import { getTodayMysteryKey } from '../utils/liturgicalCalendar';
 import { MYSTERY_TITLES } from '../data/mysteryTitles';
 import { useSeason } from '../utils/useSeasonTheme';
 import { seasonTodayItem } from '../data/seasonDecor';
+import { useLocale, useT } from '../i18n';
 
 /** Santo cuja festa é hoje, se houver. A lista de santos é baixada à parte, para não pesar no início. */
 function useSaintOfToday() {
@@ -28,6 +29,9 @@ function useSaintOfToday() {
  * especial (Regina Caeli na Páscoa, jejum nas Cinzas...) e, quando houver, o santo do dia.
  */
 export default function HomeToday() {
+  const t = useT('home');
+  const tc = useT();
+  const { locale } = useLocale();
   const { prayedDays } = useJourney();
   const saint = useSaintOfToday();
   const seasonItem = seasonTodayItem(useSeason());
@@ -37,18 +41,21 @@ export default function HomeToday() {
     {
       key: 'terco',
       to: '/home/oracoes',
-      title: 'Rezar o terço',
-      hint: prayed ? 'Feito hoje. Que Deus abençoe!' : MYSTERY_TITLES[getTodayMysteryKey()],
+      title: t('Rezar o terço'),
+      hint: prayed ? t('Feito hoje. Que Deus abençoe!') : tc(MYSTERY_TITLES[getTodayMysteryKey()]),
       done: prayed,
     },
-    { key: 'leitura', href: '#leitura-do-dia', title: 'Leitura do dia', hint: '3 trechos breves · 5 a 10 min' },
+    // A leitura em 3 trechos vem da Bíblia Ave-Maria (só em português); nos outros idiomas, as leituras da Missa.
+    locale === 'pt'
+      ? { key: 'leitura', href: '#leitura-do-dia', title: 'Leitura do dia', hint: '3 trechos breves · 5 a 10 min' }
+      : { key: 'leitura', to: '/home/leituras', title: t('Leituras da Missa'), hint: t('Primeira leitura, salmo e Evangelho de hoje') },
   ];
-  if (seasonItem) items.push({ key: 'tempo', season: true, ...seasonItem });
-  if (saint) items.push({ key: 'santo', to: `/home/santos/${saint.slug}`, title: 'Santo do dia', hint: saint.name });
+  if (seasonItem) items.push({ key: 'tempo', season: true, ...seasonItem, title: tc(seasonItem.title), hint: tc(seasonItem.hint) });
+  if (saint) items.push({ key: 'santo', to: `/home/santos/${saint.slug}`, title: t('Santo do dia'), hint: saint.name });
 
   return (
     <section className="home-today" aria-labelledby="home-today-title">
-      <h2 id="home-today-title">Para hoje</h2>
+      <h2 id="home-today-title">{t('Para hoje')}</h2>
       <ul>
         {items.map((item) => {
           const inner = (

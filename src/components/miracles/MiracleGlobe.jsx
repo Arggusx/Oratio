@@ -6,6 +6,7 @@ import { useJourney } from '../../utils/journeyStore';
 import { formatKm, nearestMiracles, normalize, searchMiracles, searchPlaces } from '../../utils/miracleSearch';
 import MiracleCard from '../MiracleCard';
 import PlacePhotos from './PlacePhotos';
+import { useT } from '../../i18n';
 
 // A vista 3D de rua (MapLibre) só é baixada quando alguém aproxima até o fim ou pede "Ver em 3D".
 const MiracleSite3D = lazy(() => import('./MiracleSite3D'));
@@ -92,6 +93,7 @@ function createMarker(m, onPick) {
 }
 
 export default function MiracleGlobe({ onClose, initialId = null }) {
+  const t = useT('faith');
   const { miracles: visited } = useJourney();
   const stageRef = useRef(null);
   const worldRef = useRef(null);
@@ -500,18 +502,18 @@ export default function MiracleGlobe({ onClose, initialId = null }) {
   /* ---------- Tela ---------- */
 
   return (
-    <div className={`globe-overlay ${site3d ? 'is-3d' : ''}`} role="dialog" aria-modal="true" aria-label="Globo dos milagres eucarísticos">
+    <div className={`globe-overlay ${site3d ? 'is-3d' : ''}`} role="dialog" aria-modal="true" aria-label={t('Globo dos milagres eucarísticos')}>
       <div className="globe-stage" ref={stageRef} />
 
       {!ready && !failed && (
         <div className="globe-loading" role="status">
           <Loader2 size={28} className="globe-spin" aria-hidden="true" />
-          Preparando o globo…
+          {t('Preparando o globo…')}
         </div>
       )}
       {failed && (
         <div className="globe-loading" role="alert">
-          Este aparelho não conseguiu abrir o globo 3D. Os milagres continuam na lista da página.
+          {t('Este aparelho não conseguiu abrir o globo 3D. Os milagres continuam na lista da página.')}
         </div>
       )}
 
@@ -522,7 +524,7 @@ export default function MiracleGlobe({ onClose, initialId = null }) {
             ref={inputRef}
             type="search"
             className="globe-search-input"
-            placeholder="Buscar milagre, cidade ou país"
+            placeholder={t('Buscar milagre, cidade ou país')}
             value={query}
             onChange={(e) => {
               setQuery(e.target.value);
@@ -535,7 +537,7 @@ export default function MiracleGlobe({ onClose, initialId = null }) {
             aria-controls={listId}
             aria-autocomplete="list"
             aria-activedescendant={activeKey ? `${listId}-${activeKey}` : undefined}
-            aria-label="Buscar milagre ou lugar no globo"
+            aria-label={t('Buscar milagre ou lugar no globo')}
             autoComplete="off"
             enterKeyHint="search"
           />
@@ -547,17 +549,17 @@ export default function MiracleGlobe({ onClose, initialId = null }) {
                 setQuery('');
                 inputRef.current?.focus();
               }}
-              aria-label="Limpar a busca"
+              aria-label={t('Limpar a busca')}
             >
               <X size={14} aria-hidden="true" />
             </button>
           )}
 
           {showList && (
-            <ul className="globe-results" id={listId} role="listbox" aria-label="Resultados">
+            <ul className="globe-results" id={listId} role="listbox" aria-label={t('Resultados')}>
               {miracleResults.length > 0 && (
                 <li role="presentation" className="globe-results-group">
-                  Milagres
+                  {t('Milagres')}
                 </li>
               )}
               {options.map((o, i) => {
@@ -565,7 +567,7 @@ export default function MiracleGlobe({ onClose, initialId = null }) {
                 return [
                   first && (
                     <li key="places-title" role="presentation" className="globe-results-group">
-                      Lugares
+                      {t('Lugares')}
                     </li>
                   ),
                   <li
@@ -592,7 +594,7 @@ export default function MiracleGlobe({ onClose, initialId = null }) {
                         <MapPin size={14} aria-hidden="true" />
                         <span>
                           <strong>{o.place.label}</strong>
-                          <small>Ver os milagres mais perto</small>
+                          <small>{t('Ver os milagres mais perto')}</small>
                         </span>
                       </>
                     )}
@@ -601,30 +603,30 @@ export default function MiracleGlobe({ onClose, initialId = null }) {
               })}
               {placeStatus === 'loading' && (
                 <li role="presentation" className="globe-results-note">
-                  Procurando lugares…
+                  {t('Procurando lugares…')}
                 </li>
               )}
               {placeStatus === 'error' && (
                 <li role="presentation" className="globe-results-note">
-                  A busca de lugares não respondeu agora. Os milagres continuam aparecendo.
+                  {t('A busca de lugares não respondeu agora. Os milagres continuam aparecendo.')}
                 </li>
               )}
               {options.length === 0 && placeStatus === 'idle' && (
                 <li role="presentation" className="globe-results-note">
-                  {normalize(query).length < 3 ? 'Nenhum milagre com esse nome.' : 'Nada encontrado.'}
+                  {normalize(query).length < 3 ? t('Nenhum milagre com esse nome.') : t('Nada encontrado.')}
                 </li>
               )}
             </ul>
           )}
         </div>
 
-        <button type="button" className="globe-close" onClick={onClose} aria-label="Fechar o globo">
+        <button type="button" className="globe-close" onClick={onClose} aria-label={t('Fechar o globo')}>
           <X size={20} aria-hidden="true" />
         </button>
       </header>
 
       {(selected || place) && (
-        <aside className="globe-panel" aria-label={selected ? selected.name : `Milagres perto de ${place.label}`}>
+        <aside className="globe-panel" aria-label={selected ? selected.name : t('Milagres perto de {lugar}', { lugar: place.label })}>
           <button
             type="button"
             className="globe-panel-close"
@@ -633,7 +635,7 @@ export default function MiracleGlobe({ onClose, initialId = null }) {
               setPlace(null);
               pauseRotation(true);
             }}
-            aria-label="Fechar o painel"
+            aria-label={t('Fechar o painel')}
           >
             <X size={16} aria-hidden="true" />
           </button>
@@ -642,7 +644,7 @@ export default function MiracleGlobe({ onClose, initialId = null }) {
             <>
               {place && (
                 <button type="button" className="globe-panel-back" onClick={() => setSelectedId(null)}>
-                  ← Perto de {place.label.split(',')[0]}
+                  {t('← Perto de {lugar}', { lugar: place.label.split(',')[0] })}
                 </button>
               )}
               <MiracleCard key={selected.id} miracle={selected} visited={visited} anchor={false} />
@@ -652,13 +654,13 @@ export default function MiracleGlobe({ onClose, initialId = null }) {
                 onClick={() => open3D(miracle3D(selected))}
               >
                 <Box size={16} aria-hidden="true" />
-                Ver o lugar em 3D
+                {t('Ver o lugar em 3D')}
               </button>
               <PlacePhotos key={`fotos-${selected.id}`} coords={selected.coords} />
             </>
           ) : (
             <>
-              <p className="globe-panel-eyebrow">Milagres mais perto de</p>
+              <p className="globe-panel-eyebrow">{t('Milagres mais perto de')}</p>
               <h3 className="globe-panel-title">{place.label}</h3>
               <ol className="globe-nearby">
                 {nearby.map(({ miracle: m, km }) => (
@@ -681,7 +683,7 @@ export default function MiracleGlobe({ onClose, initialId = null }) {
                 onClick={() => open3D({ coords: place.coords, label: place.label.split(',')[0], subtitle: place.label })}
               >
                 <Box size={16} aria-hidden="true" />
-                Ver este lugar em 3D
+                {t('Ver este lugar em 3D')}
               </button>
             </>
           )}
@@ -691,8 +693,8 @@ export default function MiracleGlobe({ onClose, initialId = null }) {
       {closeEnough && !site3d && (
         <button type="button" className="globe-3d-chip" onClick={open3DAtCenter}>
           <Box size={16} aria-hidden="true" />
-          Ver em 3D aqui
-          <small>ou continue aproximando</small>
+          {t('Ver em 3D aqui')}
+          <small>{t('ou continue aproximando')}</small>
         </button>
       )}
 
@@ -702,7 +704,7 @@ export default function MiracleGlobe({ onClose, initialId = null }) {
             <div className="site3d">
               <div className="globe-loading" role="status">
                 <Loader2 size={28} className="globe-spin" aria-hidden="true" />
-                Preparando a vista 3D…
+                {t('Preparando a vista 3D…')}
               </div>
             </div>
           }
@@ -725,10 +727,7 @@ export default function MiracleGlobe({ onClose, initialId = null }) {
       )}
 
       <p className="globe-credit">
-        Globo: projeto <a href="https://github.com/ErnandesSemH/Desafio-de-mapas" target="_blank" rel="noopener noreferrer">Desafio de mapas</a>
-        {' · '}Mapa: Natural Earth · Busca de lugares: Photon, ©{' '}
-        <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener noreferrer">OpenStreetMap</a>
-        {' · '}Fotos: Wikimedia Commons
+        {t.rich('Globo: projeto <a>Desafio de mapas</a> · Mapa: Natural Earth · Busca de lugares: Photon, © <a2>OpenStreetMap</a2> · Fotos: Wikimedia Commons', { a: (c) => <a href="https://github.com/ErnandesSemH/Desafio-de-mapas" target="_blank" rel="noopener noreferrer">{c}</a>, a2: (c) => <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener noreferrer">{c}</a> })}
       </p>
     </div>
   );

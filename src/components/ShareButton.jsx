@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { Check, Link2, MessageCircle, Share2 } from 'lucide-react';
 import './ShareButton.css';
+import { useLocale, useT } from '../i18n';
 
 const SITE_URL = 'https://www.oratiodaily.com';
 
@@ -9,12 +10,15 @@ const SITE_URL = 'https://www.oratiodaily.com';
  * onde isso não existe, mostra um menu pequeno com WhatsApp e "copiar link".
  * Sem `path`, compartilha a página atual; com `path="/"`, o site.
  */
-export default function ShareButton({ title, text, path, label = 'Compartilhar', variant = 'ghost' }) {
+export default function ShareButton({ title, text, path, label, variant = 'ghost' }) {
+  const t = useT();
+  const { path: localize } = useLocale();
   const [open, setOpen] = useState(false);
   const [copied, setCopied] = useState(false);
   const boxRef = useRef(null);
 
-  const url = `${SITE_URL}${path ?? window.location.pathname}`;
+  // `path` vem em português (canônico) e vira o endereço do idioma atual.
+  const url = `${SITE_URL}${path ? localize(path) : window.location.pathname}`;
   const message = text ? `${text} ${url}` : url;
 
   useEffect(() => {
@@ -62,7 +66,7 @@ export default function ShareButton({ title, text, path, label = 'Compartilhar',
     <div className={`share ${open ? 'is-open' : ''}`} ref={boxRef}>
       <button type="button" className={`share-btn share-btn-${variant}`} onClick={share} aria-expanded={open} aria-haspopup="true">
         <Share2 size={16} aria-hidden="true" />
-        <span>{label}</span>
+        <span>{label ?? t('Compartilhar')}</span>
       </button>
       {open && (
         <div className="share-menu" role="menu">
@@ -78,12 +82,12 @@ export default function ShareButton({ title, text, path, label = 'Compartilhar',
           </a>
           <button role="menuitem" type="button" className="share-option" onClick={copy}>
             {copied ? <Check size={16} aria-hidden="true" /> : <Link2 size={16} aria-hidden="true" />}
-            {copied ? 'Link copiado' : 'Copiar link'}
+            {copied ? t('Link copiado') : t('Copiar link')}
           </button>
         </div>
       )}
       <span className="sr-only" aria-live="polite">
-        {copied ? 'Link copiado' : ''}
+        {copied ? t('Link copiado') : ''}
       </span>
     </div>
   );

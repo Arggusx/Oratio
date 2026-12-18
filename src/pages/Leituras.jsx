@@ -1,13 +1,14 @@
 import { useEffect, useState } from 'react';
 import { X, BookOpen, ExternalLink, Church, Music } from 'lucide-react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { Link } from 'react-router-dom';
+import { Link } from '../i18n/router';
 import { isAlleluiaSuppressed } from '../utils/liturgicalCalendar';
 import BibleFlip from '../components/anim/BibleFlip';
 import RosaryLoader from '../components/anim/RosaryLoader';
 import ShareButton from '../components/ShareButton';
 import { ACCLAMATION, DIALOGUE } from '../data/massOrder';
 import { LITURGY_API_URL, LITURGICAL_COLORS as liturgicalColors } from '../utils/liturgyApi';
+import { useT } from '../i18n';
 
 /* ── Fallback readings when API is unavailable ── */
 const fallback = {
@@ -107,6 +108,7 @@ function PsalmText({ reading }) {
 }
 
 export default function Leituras() {
+  const t = useT('readings');
   const [data, setData] = useState(null);
   const [liturgia, setLiturgia] = useState('Liturgia diária');
   const [color, setColor] = useState('#B84A13');
@@ -223,7 +225,7 @@ export default function Leituras() {
   if (!data) {
     return (
       <main className="page page-loading" aria-busy="true">
-        <RosaryLoader label="Buscando a liturgia de hoje…" />
+        <RosaryLoader label={t('Buscando a liturgia de hoje…')} />
       </main>
     );
   }
@@ -250,7 +252,7 @@ export default function Leituras() {
 
       {active === 'evangelho' && (
         <div className="liturgy-dialogue">
-          <p className="liturgy-label">Aclamação ao Evangelho</p>
+          <p className="liturgy-label">{t('Aclamação ao Evangelho')}</p>
           {alleluiaSuppressed ? (
             <p className="liturgy-acclamation">{ACCLAMATION.lent}</p>
           ) : (
@@ -287,16 +289,18 @@ export default function Leituras() {
         <div className="homily-source">
           {reading.dataAnterior ? (
             <p>
-              A homilia de hoje ainda não foi publicada. Este é um trecho da homilia de{' '}
-              {reading.dataAnterior.split('-').reverse().slice(0, 2).join('/')}, publicada pela <strong>Canção Nova</strong>.
+              {t.rich('A homilia de hoje ainda não foi publicada. Este é um trecho da homilia de {data}, publicada pela <b>Canção Nova</b>.', {
+                data: reading.dataAnterior.split('-').reverse().slice(0, 2).join('/'),
+                b: (c) => <strong>{c}</strong>,
+              })}
             </p>
           ) : (
-            <p>Trecho da homilia do dia, publicada pela <strong>Canção Nova</strong>.</p>
+            <p>{t.rich('Trecho da homilia do dia, publicada pela <b>Canção Nova</b>.', { b: (c) => <strong>{c}</strong> })}</p>
           )}
           <a className="btn" href={reading.url} target="_blank" rel="noopener noreferrer">
-            Ler a homilia completa na Canção Nova
+            {t('Ler a homilia completa na Canção Nova')}
             <ExternalLink size={16} aria-hidden="true" />
-            <span className="sr-only">(abre em nova aba)</span>
+            <span className="sr-only">{t('(abre em nova aba)')}</span>
           </a>
         </div>
       )}
@@ -318,19 +322,19 @@ export default function Leituras() {
       <div className="page-title-row">
         <div>
           <span className="eyebrow">{liturgia && liturgia !== 'Liturgia diária' ? liturgia : 'Palavra de hoje'}</span>
-          <h1 className="section-title">Liturgia diária</h1>
+          <h1 className="section-title">{t('Liturgia diária')}</h1>
         </div>
         <BibleFlip />
       </div>
       <p className="lead">
-        Acompanhe a liturgia e reserve alguns minutos para acolher a Palavra.
+        {t('Acompanhe a liturgia e reserve alguns minutos para acolher a Palavra.')}
       </p>
       <div className="page-share">
         <ShareButton
           path="/home/leituras"
-          title="Liturgia diária"
+          title={t('Liturgia diária')}
           text="A liturgia e o Evangelho de hoje, para rezar com calma:"
-          label="Compartilhar a liturgia de hoje"
+          label={t('Compartilhar a liturgia de hoje')}
         />
       </div>
 
@@ -355,7 +359,7 @@ export default function Leituras() {
             display: 'inline-block',
           }}
         />
-        Cor litúrgica - {Object.entries(liturgicalColors).find(([, c]) => c === color)?.[0] || 'Desconhecida'}
+        {t('Cor litúrgica - {cor}', { cor: t(Object.entries(liturgicalColors).find(([, c]) => c === color)?.[0] || 'Desconhecida') })}
       </div>
 
       {/* ── Tabs ── */}
@@ -401,11 +405,11 @@ export default function Leituras() {
             <div className="focus-header">
               <span className="eyebrow" style={{ display: 'flex', alignItems: 'center', gap: '0.4rem' }}>
                 <BookOpen size={15} />
-                Modo foco
+                {t('Modo foco')}
               </span>
               <button className="btn-ghost btn" onClick={() => setFocus(false)}>
                 <X size={16} />
-                Fechar
+                {t('Fechar')}
               </button>
             </div>
             <ReadingCard expanded />
@@ -415,18 +419,18 @@ export default function Leituras() {
     <p className="liturgy-mass-link">
       <Link to="/home/ordinario-da-missa">
         <Church size={16} aria-hidden="true" />
-        Acompanhe a Missa de hoje, parte por parte
+        {t('Acompanhe a Missa de hoje, parte por parte')}
       </Link>
       <Link to="/home/canticos">
         <Music size={16} aria-hidden="true" />
-        Cânticos para cada momento da Missa
+        {t('Cânticos para cada momento da Missa')}
       </Link>
     </p>
     <a 
       href='https://liturgia.cancaonova.com/pb/' 
       target="_blank" rel="noopener noreferrer" 
       className="liturgy-source">
-      Fonte: Liturgia Diária - <strong>Canção Nova</strong>
+      {t.rich('Fonte: Liturgia Diária - <b>Canção Nova</b>', { b: (c) => <strong>{c}</strong> })}
     </a>
     </main>
     </>

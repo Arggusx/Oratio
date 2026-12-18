@@ -11,6 +11,7 @@
     "postbuild": "node scripts/prerender-meta.mjs",
     "lint": "eslint . && node scripts/check-quiz-bank.mjs",
     "check:quiz": "node scripts/check-quiz-bank.mjs",
+    "check:i18n": "node scripts/check-i18n.mjs",
     "preview": "vite preview"
   },
   "dependencies": {

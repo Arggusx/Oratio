@@ -2,7 +2,7 @@ import { useState, useEffect, useCallback, useRef } from 'react';
 import { CopyCheckIcon } from './anim/AnimatedIcons';
 import { motion, AnimatePresence } from 'framer-motion';
 import { createPortal } from 'react-dom';
-import { Link } from 'react-router-dom';
+import { Link } from '../i18n/router';
 import {
   BookOpen, ChevronDown, ChevronLeft, ChevronRight, RefreshCw, AlertCircle,
   Feather, Scroll, Mail, RotateCcw, CalendarDays, X,

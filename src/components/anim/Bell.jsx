@@ -1,7 +1,9 @@
 import { useEffect, useRef, useState } from 'react';
+import { useT } from '../../i18n';
 
 /** Sino que balança de tempos em tempos; ao ser clicado, badala e solta ondas de som. */
 export default function Bell() {
+  const t = useT('prayers');
   const [ringing, setRinging] = useState(false);
   const timer = useRef(null);
 
@@ -16,7 +18,7 @@ export default function Bell() {
   };
 
   return (
-    <button type="button" className={`bell ${ringing ? 'is-ringing' : ''}`} onClick={ring} aria-label="Tocar o sino">
+    <button type="button" className={`bell ${ringing ? 'is-ringing' : ''}`} onClick={ring} aria-label={t('Tocar o sino')}>
       <svg viewBox="0 0 64 72" width="56" height="63" aria-hidden="true" focusable="false">
         <g className="bell-waves">
           <path d="M8 26a26 26 0 0 0 0 20" />

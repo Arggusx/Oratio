@@ -1,5 +1,6 @@
 import { mysteriesData } from './mysteries';
 import { prayers } from './prayers';
+import { msg } from '../i18n/msg.js';
 
 const prayerText = (id) => prayers.find((p) => p.id === id)?.text ?? '';
 
@@ -24,7 +25,7 @@ export const HAIL_HOLY_QUEEN = 'Salve, Rainha, mãe de misericórdia, vida, doç
 // Agradecimento pessoal ao terminar as dezenas, antes do "Infinitas graças".
 export const ROSARY_THANKS = 'Senhor, obrigado pela graça de ter rezado este terço e por todos os benefícios que recebi de Vós. Coloco nas mãos de Nossa Senhora cada intenção que apresentei hoje, confiando que ela as levará até Vós. Amém.';
 
-export const ORDINAL_WORDS = ['primeiro', 'segundo', 'terceiro', 'quarto', 'quinto'];
+export const ORDINAL_WORDS = [msg('primeiro'), msg('segundo'), msg('terceiro'), msg('quarto'), msg('quinto')];
 
 /** Orações que podem ser rezadas depois da Salve-Rainha (todas opcionais). */
 export const closingPrayers = [

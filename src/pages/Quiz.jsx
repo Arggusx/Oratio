@@ -1,16 +1,19 @@
 import { useEffect, useMemo, useState } from 'react';
-import { Link, Navigate, useNavigate, useParams } from 'react-router-dom';
+import { useParams } from 'react-router-dom';
+import { Link, Navigate, useNavigate } from '../i18n/router';
 import { ArrowLeft, ArrowRight, CheckCircle2, ChevronLeft, RotateCcw, Shuffle, XCircle } from 'lucide-react';
 import GameIntro from '../components/GameIntro';
 import { DIFFICULTY_LABEL, LEVELS, QUIZ_TOPICS, buildRound, rememberRound } from '../data/quizBank';
 import { getTrail, trailStops } from '../data/trails';
 import { journey, useJourney } from '../utils/journeyStore';
 import { JORNADA_ATIVA } from '../utils/features';
+import { msg, useT } from '../i18n';
 
 const LETTERS = ['A', 'B', 'C', 'D', 'E'];
 
 /** Uma partida: pergunta por pergunta, com a explicação logo depois de responder e a revisão no fim. */
 function QuizRound({ round, color, pass, onRestart, onPassed, exitTo, exitLabel, nextAction }) {
+  const t = useT('quiz');
   const [index, setIndex] = useState(0);
   const [picked, setPicked] = useState(null);
   const [answers, setAnswers] = useState([]);
@@ -48,21 +51,21 @@ function QuizRound({ round, color, pass, onRestart, onPassed, exitTo, exitLabel,
           </strong>
           <span>
             {pass === undefined
-              ? 'acertos'
+              ? t('acertos')
               : passed
-                ? 'Concluído! A próxima parada do caminho abriu.'
-                : `Para seguir no caminho, acerte pelo menos ${pass}. Tente de novo: vêm outras perguntas sorteadas.`}
+                ? t('Concluído! A próxima parada do caminho abriu.')
+                : t('Para seguir no caminho, acerte pelo menos {n}. Tente de novo: vêm outras perguntas sorteadas.', { n: pass })}
           </span>
         </div>
 
         {wrong.length > 0 && (
           <div className="quiz-review">
-            <h2>Para revisar</h2>
+            <h2>{t('Para revisar')}</h2>
             <ul>
               {wrong.map((a) => (
                 <li key={a.q.q}>
                   <strong>{a.q.q}</strong>
-                  <span className="quiz-review-answer">Resposta: {a.q.a}</span>
+                  <span className="quiz-review-answer">{t('Resposta: {resposta}', { resposta: a.q.a })}</span>
                   <span>{a.q.why}</span>
                 </li>
               ))}
@@ -73,7 +76,7 @@ function QuizRound({ round, color, pass, onRestart, onPassed, exitTo, exitLabel,
         <div className="quiz-result-actions">
           {passed && nextAction}
           <button type="button" className={passed ? 'fx-small-btn' : 'btn'} onClick={onRestart}>
-            <RotateCcw size={15} aria-hidden="true" /> Jogar de novo
+            <RotateCcw size={15} aria-hidden="true" />{' '}{t('Jogar de novo')}
           </button>
           <Link to={exitTo} className="fx-small-btn">
             <ArrowLeft size={15} aria-hidden="true" /> {exitLabel}
@@ -96,7 +99,7 @@ function QuizRound({ round, color, pass, onRestart, onPassed, exitTo, exitLabel,
         ))}
       </div>
       <p className="quiz-count">
-        Pergunta {index + 1} de {round.length} · {DIFFICULTY_LABEL[q.level]}
+        {t('Pergunta {n} de {total}', { n: index + 1, total: round.length })} · {t(DIFFICULTY_LABEL[q.level])}
       </p>
       <h2 className="quiz-question">{q.q}</h2>
 
@@ -124,10 +127,10 @@ function QuizRound({ round, color, pass, onRestart, onPassed, exitTo, exitLabel,
 
       {picked !== null && (
         <div className={`quiz-why ${picked === q.answer ? 'is-right' : 'is-wrong'}`} role="status">
-          <strong>{picked === q.answer ? 'Isso mesmo!' : `Quase. A resposta é: ${q.a}.`}</strong>
+          <strong>{picked === q.answer ? t('Isso mesmo!') : t('Quase. A resposta é: {resposta}.', { resposta: q.a })}</strong>
           <p>{q.why}</p>
           <button type="button" className="btn quiz-next" onClick={next}>
-            {index + 1 < round.length ? 'Próxima pergunta' : 'Ver resultado'}
+            {index + 1 < round.length ? t('Próxima pergunta') : t('Ver resultado')}
             <ArrowRight size={16} aria-hidden="true" />
           </button>
         </div>
@@ -141,6 +144,7 @@ function QuizRound({ round, color, pass, onRestart, onPassed, exitTo, exitLabel,
  * Só abre quando a parada anterior do caminho foi concluída.
  */
 function TrailQuizPage({ trail, level }) {
+  const t = useT('quiz');
   const navigate = useNavigate();
   const { trails: plans, quizLevels } = useJourney();
   const [seed, setSeed] = useState(0);
@@ -176,16 +180,16 @@ function TrailQuizPage({ trail, level }) {
           <h1>{level.title}</h1>
         </div>
         <Link to={`/home/trilhas/${trail.id}`} className="fx-small-btn">
-          <ArrowLeft size={16} aria-hidden="true" /> Ilha
+          <ArrowLeft size={16} aria-hidden="true" />{' '}{t('Ilha')}
         </Link>
       </header>
       <GameIntro
         id="quiz"
         steps={[
-          'Depois do estudo da ilha, o caminho tem cinco quizzes, cada um mais difícil que o anterior, até o desafio final.',
-          'Cada pergunta tem cinco alternativas. Depois de responder, aparece a explicação, acertando ou não.',
-          `Para seguir no caminho, acerte pelo menos ${level.pass} de ${level.size} neste quiz.`,
-          'Errou? É só jogar de novo: o quiz sorteia outras perguntas do banco da ilha, e nada se perde.',
+          t('Depois do estudo da ilha, o caminho tem cinco quizzes, cada um mais difícil que o anterior, até o desafio final.'),
+          t('Cada pergunta tem cinco alternativas. Depois de responder, aparece a explicação, acertando ou não.'),
+          t('Para seguir no caminho, acerte pelo menos {n} de {total} neste quiz.', { n: level.pass, total: level.size }),
+          t('Errou? É só jogar de novo: o quiz sorteia outras perguntas do banco da ilha, e nada se perde.'),
         ]}
       />
       <QuizRound
@@ -196,10 +200,10 @@ function TrailQuizPage({ trail, level }) {
         onPassed={() => journey.passQuizLevel(trail.id, level.id)}
         onRestart={restart}
         exitTo={`/home/trilhas/${trail.id}`}
-        exitLabel="Voltar à ilha"
+        exitLabel={t('Voltar à ilha')}
         nextAction={
           <button type="button" className="btn" onClick={() => navigate(`/home/trilhas/${trail.id}`)}>
-            Continuar o caminho
+            {t('Continuar o caminho')}
             <ArrowRight size={16} aria-hidden="true" />
           </button>
         }
@@ -209,15 +213,16 @@ function TrailQuizPage({ trail, level }) {
 }
 
 const DIFFICULTIES = [
-  { id: 'misto', label: 'Misto' },
-  { id: 1, label: 'Fácil' },
-  { id: 2, label: 'Médio' },
-  { id: 3, label: 'Difícil' },
-  { id: 4, label: 'Muito difícil' },
+  { id: 'misto', label: msg('Misto') },
+  { id: 1, label: msg('Fácil') },
+  { id: 2, label: msg('Médio') },
+  { id: 3, label: msg('Difícil') },
+  { id: 4, label: msg('Muito difícil') },
 ];
 
 /** Desafio aleatório: a pessoa escolhe os assuntos, a dificuldade e o tamanho da partida. */
 function RandomQuizPage() {
+  const t = useT('quiz');
   const [topics, setTopics] = useState([]);
   const [difficulty, setDifficulty] = useState('misto');
   const [size, setSize] = useState(10);
@@ -243,16 +248,16 @@ function RandomQuizPage() {
       {JORNADA_ATIVA && (
         <Link to="/jornada" className="saint-back-link page-back-link">
           <ChevronLeft size={16} aria-hidden="true" />
-          Jornada
+          {t('Jornada')}
         </Link>
       )}
       <header className="trail-head">
         <div>
-          <span className="eyebrow">Quiz</span>
-          <h1>Desafio aleatório</h1>
+          <span className="eyebrow">{t('Quiz')}</span>
+          <h1>{t('Desafio aleatório')}</h1>
         </div>
         <Link to="/home/trilhas" className="fx-small-btn">
-          <ArrowLeft size={16} aria-hidden="true" /> Ilhas
+          <ArrowLeft size={16} aria-hidden="true" />{' '}{t('Ilhas')}
         </Link>
       </header>
 
@@ -263,7 +268,7 @@ function RandomQuizPage() {
           color="#B84A13"
           onRestart={start}
           exitTo="/home/quiz/aleatorio"
-          exitLabel="Mudar a partida"
+          exitLabel={t('Mudar a partida')}
           nextAction={null}
         />
       ) : (
@@ -271,30 +276,30 @@ function RandomQuizPage() {
           <GameIntro
             id="quiz-aleatorio"
             steps={[
-              'Escolha um ou mais assuntos, ou deixe nenhum marcado para misturar todos.',
-              'Escolha a dificuldade e quantas perguntas quer responder.',
-              'As perguntas e as alternativas vêm sorteadas a cada partida. No fim, você revisa o que errou.',
+              t('Escolha um ou mais assuntos, ou deixe nenhum marcado para misturar todos.'),
+              t('Escolha a dificuldade e quantas perguntas quer responder.'),
+              t('As perguntas e as alternativas vêm sorteadas a cada partida. No fim, você revisa o que errou.'),
             ]}
           />
           <fieldset className="filter-group">
-            <legend>Assuntos</legend>
+            <legend>{t('Assuntos')}</legend>
             <div className="filter-group-options">
-              {QUIZ_TOPICS.map((t) => (
+              {QUIZ_TOPICS.map((topic) => (
                 <button
-                  key={t.id}
+                  key={topic.id}
                   type="button"
-                  className={`intention-chip ${topics.includes(t.id) ? 'active' : ''}`}
-                  aria-pressed={topics.includes(t.id)}
-                  onClick={() => toggleTopic(t.id)}
+                  className={`intention-chip ${topics.includes(topic.id) ? 'active' : ''}`}
+                  aria-pressed={topics.includes(topic.id)}
+                  onClick={() => toggleTopic(topic.id)}
                 >
-                  {t.label}
+                  {t(topic.label)}
                 </button>
               ))}
             </div>
-            <small className="quiz-setup-note">{topics.length ? `${topics.length} escolhido(s)` : 'Todos os assuntos'}</small>
+            <small className="quiz-setup-note">{topics.length ? t('{n} escolhido(s)', { n: topics.length }) : t('Todos os assuntos')}</small>
           </fieldset>
           <fieldset className="filter-group">
-            <legend>Dificuldade</legend>
+            <legend>{t('Dificuldade')}</legend>
             <div className="filter-group-options">
               {DIFFICULTIES.map((d) => (
                 <button
@@ -304,13 +309,13 @@ function RandomQuizPage() {
                   aria-pressed={difficulty === d.id}
                   onClick={() => setDifficulty(d.id)}
                 >
-                  {d.label}
+                  {t(d.label)}
                 </button>
               ))}
             </div>
           </fieldset>
           <fieldset className="filter-group">
-            <legend>Perguntas</legend>
+            <legend>{t('Perguntas')}</legend>
             <div className="filter-group-options">
               {[5, 10, 15].map((n) => (
                 <button
@@ -326,7 +331,7 @@ function RandomQuizPage() {
             </div>
           </fieldset>
           <button type="button" className="btn quiz-start" onClick={start}>
-            <Shuffle size={16} aria-hidden="true" /> Começar
+            <Shuffle size={16} aria-hidden="true" />{' '}{t('Começar')}
           </button>
         </section>
       )}

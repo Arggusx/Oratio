@@ -2,6 +2,7 @@ import { motion } from 'framer-motion';
 import { mysteriesData } from '../data/mysteries';
 import Candle from '../components/anim/Candle';
 import ScrollRail from '../components/ScrollRail';
+import { useT } from '../i18n';
 
 const mysteries = Object.values(mysteriesData);
 
@@ -19,20 +20,21 @@ const cardVariants = {
 };
 
 export default function Misterios() {
+  const t = useT('prayers');
   return (
     <main className="page">
       <div className="page-title-row">
         <div>
-          <span className="eyebrow">Santo Terço</span>
-          <h1 className="section-title">Mistérios para cada dia</h1>
+          <span className="eyebrow">{t('Santo Terço')}</span>
+          <h1 className="section-title">{t('Mistérios para cada dia')}</h1>
         </div>
         <Candle />
       </div>
       <p className="lead">
-        Conheça, estude e contemple a história por trás de cada dia de oração.
+        {t('Conheça, estude e contemple a história por trás de cada dia de oração.')}
       </p>
 
-      <ScrollRail label="Os quatro grupos de mistérios" className="mysteries-rail">
+      <ScrollRail label={t('Os quatro grupos de mistérios')} className="mysteries-rail">
         {mysteries.map((mystery, i) => (
           <motion.article
             className="mystery-card"

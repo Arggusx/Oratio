@@ -5,6 +5,8 @@
 //   latin      → texto em latim
 //   note       → observação exibida junto da oração
 //   moments    → ids de momentos do dia (lista abaixo)
+import { msg } from '../i18n/msg.js';
+
 const prayers = [
   {
     "id": "sinal-da-cruz",
@@ -511,11 +513,11 @@ const prayers = [
 
 // Momentos do dia para o filtro "Quando rezar?".
 export const moments = [
-  { id: 'manha', label: 'Ao acordar' },
-  { id: 'meio-dia', label: 'Ao meio-dia (Ângelus)' },
-  { id: 'refeicoes', label: 'Antes e depois das refeições' },
-  { id: 'estudo', label: 'Antes de estudar ou trabalhar' },
-  { id: 'noite', label: 'Antes de dormir' },
+  { id: 'manha', label: msg('Ao acordar') },
+  { id: 'meio-dia', label: msg('Ao meio-dia (Ângelus)') },
+  { id: 'refeicoes', label: msg('Antes e depois das refeições') },
+  { id: 'estudo', label: msg('Antes de estudar ou trabalhar') },
+  { id: 'noite', label: msg('Antes de dormir') },
 ];
 
 export { prayers };

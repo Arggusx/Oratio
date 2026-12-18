@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { SlidersHorizontal, X } from 'lucide-react';
+import { useT } from '../i18n';
 
 /**
  * Filtros reunidos atrás do botão "Filtros": em vez de dezenas de botões na página, a pessoa abre um painel,
@@ -20,10 +21,14 @@ export default function FilterPanel({
   values,
   onApply,
   countResults,
-  label = 'Filtros',
-  title = label,
-  applyLabel = 'Aplicar filtros',
+  label,
+  title,
+  applyLabel,
 }) {
+  const t = useT();
+  label ??= t('Filtros');
+  title ??= label;
+  applyLabel ??= t('Aplicar filtros');
   const dialogRef = useRef(null);
   const [draft, setDraft] = useState(values);
 
@@ -81,7 +86,7 @@ export default function FilterPanel({
           type="button"
           className="filter-active-chip"
           onClick={() => onApply({ ...values, [group.id]: without(group, option.id) })}
-          aria-label={`Remover ${group.label}: ${option.label}`}
+          aria-label={t('Remover {grupo}: {opcao}', { grupo: group.label, opcao: option.label })}
         >
           {option.label}
           <X size={14} aria-hidden="true" />
@@ -89,14 +94,14 @@ export default function FilterPanel({
       ))}
       {active.length > 1 && (
         <button type="button" className="filter-clear-link" onClick={() => onApply(clearedValues)}>
-          Limpar tudo
+          {t('Limpar tudo')}
         </button>
       )}
 
       <dialog ref={dialogRef} className="filter-sheet" aria-labelledby="filter-sheet-title">
         <header className="filter-sheet-head">
           <h2 id="filter-sheet-title">{title}</h2>
-          <button type="button" className="filter-sheet-close" onClick={close} aria-label="Fechar sem aplicar">
+          <button type="button" className="filter-sheet-close" onClick={close} aria-label={t('Fechar sem aplicar')}>
             <X size={20} />
           </button>
         </header>
@@ -133,7 +138,7 @@ export default function FilterPanel({
 
         <footer className="filter-sheet-foot">
           <button type="button" className="filter-sheet-clear" onClick={() => setDraft(clearedValues)}>
-            Limpar
+            {t('Limpar')}
           </button>
           <button type="button" className="btn filter-sheet-apply" onClick={apply}>
             {applyLabel}

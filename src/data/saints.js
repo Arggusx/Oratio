@@ -5,20 +5,21 @@
    migração para o banco de dados.
    ============================================================ */
 
+import { msg } from '../i18n/msg.js';
 export const intentions = [
-  { id: 'protecao', label: 'Proteção espiritual' },
-  { id: 'relacionamento', label: 'Encontrar um(a) companheiro(a)' },
-  { id: 'familia', label: 'Família e casamento' },
-  { id: 'saude', label: 'Saúde e cura' },
-  { id: 'trabalho', label: 'Trabalho' },
-  { id: 'causas-impossiveis', label: 'Causas difíceis' },
-  { id: 'coisas-perdidas', label: 'Coisas perdidas' },
-  { id: 'viagens', label: 'Viagens' },
-  { id: 'boa-morte', label: 'Boa morte' },
-  { id: 'paz', label: 'Paz interior' },
-  { id: 'estudos', label: 'Estudos e provas' },
-  { id: 'maternidade', label: 'Gravidez e maternidade' },
-  { id: 'dividas', label: 'Dívidas e dificuldades financeiras' },
+  { id: 'protecao', label: msg('Proteção espiritual') },
+  { id: 'relacionamento', label: msg('Encontrar um(a) companheiro(a)') },
+  { id: 'familia', label: msg('Família e casamento') },
+  { id: 'saude', label: msg('Saúde e cura') },
+  { id: 'trabalho', label: msg('Trabalho') },
+  { id: 'causas-impossiveis', label: msg('Causas difíceis') },
+  { id: 'coisas-perdidas', label: msg('Coisas perdidas') },
+  { id: 'viagens', label: msg('Viagens') },
+  { id: 'boa-morte', label: msg('Boa morte') },
+  { id: 'paz', label: msg('Paz interior') },
+  { id: 'estudos', label: msg('Estudos e provas') },
+  { id: 'maternidade', label: msg('Gravidez e maternidade') },
+  { id: 'dividas', label: msg('Dívidas e dificuldades financeiras') },
 ];
 
 export const intentionLabel = (id) => intentions.find((i) => i.id === id)?.label ?? id;
@@ -573,9 +574,11 @@ export const saints = [
 
 export const getSaint = (slug) => saints.find((s) => s.slug === slug);
 
-/** 'MM-DD' → '11 de julho' */
-export function formatFeast(feast) {
+/** 'MM-DD' → '11 de julho' (ou, em outro idioma, o formato dele: 'July 11'). */
+export function formatFeast(feast, tag = 'pt-BR') {
   const [month, day] = feast.split('-').map(Number);
-  const monthName = new Intl.DateTimeFormat('pt-BR', { month: 'long' }).format(new Date(2000, month - 1, 1));
+  const date = new Date(2000, month - 1, day);
+  if (!tag.startsWith('pt')) return new Intl.DateTimeFormat(tag, { month: 'long', day: 'numeric' }).format(date);
+  const monthName = new Intl.DateTimeFormat('pt-BR', { month: 'long' }).format(date);
   return `${day === 1 ? '1º' : day} de ${monthName}`;
 }

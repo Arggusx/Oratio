@@ -1,4 +1,5 @@
-import { Link, Navigate, useParams } from 'react-router-dom';
+import { useParams } from 'react-router-dom';
+import { Link, Navigate } from '../i18n/router';
 import { ArrowLeft, ArrowRight, BookOpen, Clock, ExternalLink, Feather, Lock, PlayCircle } from 'lucide-react';
 import {
   canticos,
@@ -10,8 +11,9 @@ import {
   momentLabel,
   seasonLabel,
 } from '../data/canticos';
+import { msg, useT } from '../i18n';
 
-const LANGUAGE_NAMES = { la: 'latim', pt: 'português' };
+const LANGUAGE_NAMES = { la: msg('latim'), pt: msg('português') };
 
 /** Até quatro outros cânticos para o mesmo momento da Missa, primeiro os que têm letra. */
 function relatedTo(cantico) {
@@ -22,6 +24,7 @@ function relatedTo(cantico) {
 }
 
 export default function Cantico() {
+  const t = useT('hymns');
   const { id } = useParams();
   const cantico = getCantico(id);
 
@@ -36,11 +39,11 @@ export default function Cantico() {
     <main className="page cantico-page">
       <Link to="/home/canticos" className="saint-back-link">
         <ArrowLeft size={16} aria-hidden="true" />
-        Todos os cânticos
+        {t('Todos os cânticos')}
       </Link>
 
       <header className="cantico-hero">
-        <span className="eyebrow">{cantico.moments.map(momentLabel).join(' · ')}</span>
+        <span className="eyebrow">{cantico.moments.map((m) => t(momentLabel(m))).join(' · ')}</span>
         <h1 className="section-title" lang={cantico.language}>
           {cantico.title}
         </h1>
@@ -60,7 +63,7 @@ export default function Cantico() {
         <span className="cantico-card-seasons">
           {cantico.seasons.map((s) => (
             <span key={s} className="cantico-season-tag">
-              {seasonLabel(s)}
+              {t(seasonLabel(s))}
             </span>
           ))}
         </span>
@@ -71,21 +74,20 @@ export default function Cantico() {
       {!withLyrics && (
         <section className="saint-section" aria-labelledby="cantico-onde">
           <h2 id="cantico-onde" className="saint-section-title">
-            Onde encontrar a letra
+            {t('Onde encontrar a letra')}
           </h2>
           <p className="cantico-note">
-            <Lock size={14} aria-hidden="true" /> Este cântico tem direitos autorais, por isso a letra não está
-            publicada aqui. {cantico.licenseNote}
+            <Lock size={14} aria-hidden="true" />{t.rich('Este cântico tem direitos autorais, por isso a letra não está publicada aqui. {licenseNote}', { licenseNote: cantico.licenseNote })}
           </p>
           <p className="saint-bio">{cantico.whereToFind}</p>
           <div className="cantico-search-links">
             <a href={links.listen} target="_blank" rel="noopener noreferrer" className="btn btn-secondary">
               <PlayCircle size={18} aria-hidden="true" />
-              Ouvir no YouTube
+              {t('Ouvir no YouTube')}
             </a>
             <a href={links.lyrics} target="_blank" rel="noopener noreferrer" className="btn btn-secondary">
               <ExternalLink size={18} aria-hidden="true" />
-              Buscar a letra
+              {t('Buscar a letra')}
             </a>
           </div>
         </section>
@@ -94,15 +96,15 @@ export default function Cantico() {
       {withLyrics && (
       <section className="saint-section" aria-labelledby="cantico-letra">
         <h2 id="cantico-letra" className="saint-section-title">
-          Letra
+          {t('Letra')}
         </h2>
         {cantico.lyricsNote && <p className="cantico-note">{cantico.lyricsNote}</p>}
 
         <div className={`cantico-lyrics ${translation ? 'has-translation' : ''}`}>
           {translation && (
             <div className="cantico-lyrics-head" aria-hidden="true">
-              <span>Original em {LANGUAGE_NAMES[cantico.language] ?? cantico.language}</span>
-              <span>Tradução</span>
+              <span>{t('Original em {lingua}', { lingua: LANGUAGE_NAMES[cantico.language] ? t(LANGUAGE_NAMES[cantico.language]) : cantico.language })}</span>
+              <span>{t('Tradução')}</span>
             </div>
           )}
           {lyrics.map((stanza, i) => (
@@ -121,7 +123,7 @@ export default function Cantico() {
 
         {translation && (
           <p className="cantico-note">
-            {cantico.translationNote ?? 'Tradução livre feita para o Oratio, para ajudar a rezar com o texto.'}
+            {cantico.translationNote ?? t('Tradução livre feita para o Oratio, para ajudar a rezar com o texto.')}
           </p>
         )}
       </section>
@@ -129,21 +131,21 @@ export default function Cantico() {
 
       <section className="saint-section" aria-labelledby="cantico-fonte">
         <h2 id="cantico-fonte" className="saint-section-title">
-          Origem e licença
+          {t('Origem e licença')}
         </h2>
         <dl className="cantico-facts">
           <div>
-            <dt>Autor ou origem</dt>
+            <dt>{t('Autor ou origem')}</dt>
             <dd>{cantico.author}</dd>
           </div>
           <div>
-            <dt>Fonte</dt>
+            <dt>{t('Fonte')}</dt>
             <dd>{cantico.source}</dd>
           </div>
           <div>
-            <dt>Licença</dt>
+            <dt>{t('Licença')}</dt>
             <dd>
-              {LICENSE_LABELS[cantico.license]}. {cantico.licenseNote}
+              {t(LICENSE_LABELS[cantico.license])}. {cantico.licenseNote}
             </dd>
           </div>
         </dl>
@@ -152,7 +154,7 @@ export default function Cantico() {
       {related.length > 0 && (
         <section className="saint-section" aria-labelledby="cantico-relacionados">
           <h2 id="cantico-relacionados" className="saint-section-title">
-            Para o mesmo momento
+            {t('Para o mesmo momento')}
           </h2>
           <ul className="card-list cantico-related">
             {related.map((c) => (

@@ -1,9 +1,11 @@
 import { useState } from 'react';
 import SaoBentoMedal from '../SaoBentoMedal';
+import { useT } from '../../i18n';
 
 /** Medalha de São Bento girando em falso 3D (frente com a cruz, verso com o santo). Clique para virar. */
 export default function Medal3D({ size = 170 }) {
   const [flipped, setFlipped] = useState(false);
+  const t = useT('prayers');
 
   return (
     <div className="fx-coin-scene" style={{ '--coin': `${size}px` }}>
@@ -11,7 +13,7 @@ export default function Medal3D({ size = 170 }) {
         type="button"
         className={`fx-coin ${flipped ? 'is-flipped' : ''}`}
         onClick={() => setFlipped(!flipped)}
-        aria-label={flipped ? 'Mostrar o lado da cruz' : 'Mostrar o lado de São Bento'}
+        aria-label={flipped ? t('Mostrar o lado da cruz') : t('Mostrar o lado de São Bento')}
       >
         <span className="fx-coin-face fx-coin-front">
           <SaoBentoMedal size={size} />

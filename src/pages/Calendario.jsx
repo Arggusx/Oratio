@@ -1,6 +1,6 @@
 import { useMemo, useRef, useState } from 'react';
 import { motion } from 'framer-motion';
-import { Link } from 'react-router-dom';
+import { Link } from '../i18n/router';
 import { ChevronLeft, ChevronRight, Search, X, CalendarDays } from 'lucide-react';
 import { getSaint } from '../data/saints';
 import Bell from '../components/anim/Bell';
@@ -9,8 +9,6 @@ import LiturgicalCycles from '../components/LiturgicalCycles';
 import FilterPanel from '../components/FilterPanel';
 import {
   EVENT_TYPES,
-  MONTH_NAMES,
-  WEEKDAY_SHORT,
   getYearEvents,
   getLiturgicalSeason,
   makeDate,
@@ -18,6 +16,7 @@ import {
   fromKey,
   normalizeText,
 } from '../utils/liturgicalCalendar';
+import { msg, useDates, useT } from '../i18n';
 
 const ALL_TYPES = Object.keys(EVENT_TYPES);
 
@@ -28,33 +27,29 @@ const PRECEPT_TYPES = ['domingo', 'santo'];
 const FILL_PRIORITY = ['solenidade', 'festaSanto', 'feriado', 'facultativo'];
 
 const LEGEND = [
-  { id: 'preceito', types: PRECEPT_TYPES, label: 'Dia de preceito (Missa obrigatória)', isPrecept: true },
+  { id: 'preceito', types: PRECEPT_TYPES, label: msg('Dia de preceito (Missa obrigatória)'), isPrecept: true },
   ...FILL_PRIORITY.map((t) => ({ id: t, types: [t], label: EVENT_TYPES[t].label, color: EVENT_TYPES[t].color })),
 ];
 
 const SEASON_LABEL = {
-  advento: 'Tempo do Advento',
-  natal: 'Tempo do Natal',
-  quaresma: 'Tempo da Quaresma',
-  triduo: 'Tríduo Pascal',
-  pascoa: 'Tempo Pascal',
-  comum: 'Tempo Comum',
+  advento: msg('Tempo do Advento'),
+  natal: msg('Tempo do Natal'),
+  quaresma: msg('Tempo da Quaresma'),
+  triduo: msg('Tríduo Pascal'),
+  pascoa: msg('Tempo Pascal'),
+  comum: msg('Tempo Comum'),
 };
 
-const longDate = new Intl.DateTimeFormat('pt-BR', {
-  weekday: 'long',
-  day: 'numeric',
-  month: 'long',
-  year: 'numeric',
-});
-const shortDate = new Intl.DateTimeFormat('pt-BR', { weekday: 'short', day: '2-digit', month: 'short' });
+const LONG_DATE = { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' };
+const SHORT_DATE = { weekday: 'short', day: '2-digit', month: 'short' };
 
 function TypeBadges({ types }) {
+  const t = useT('calendar');
   return (
     <span className="calendar-type-badges">
-      {types.map((t) => (
-        <span key={t} className="calendar-type-badge" style={{ '--type-color': EVENT_TYPES[t].color }}>
-          {EVENT_TYPES[t].label}
+      {types.map((type) => (
+        <span key={type} className="calendar-type-badge" style={{ '--type-color': EVENT_TYPES[type].color }}>
+          {t(EVENT_TYPES[type].label)}
         </span>
       ))}
     </span>
@@ -62,6 +57,8 @@ function TypeBadges({ types }) {
 }
 
 export default function Calendario() {
+  const t = useT('calendar');
+  const dates = useDates();
   const todayKey = toKey(new Date());
   const [year, setYear] = useState(new Date().getFullYear());
   // Filtro "Mostrar só": nenhuma escolha mostra todas as datas.
@@ -117,24 +114,24 @@ export default function Calendario() {
     <main className="page">
       <div className="page-title-row">
         <div>
-          <span className="eyebrow">Ano litúrgico</span>
-          <h1 className="section-title">Calendário Católico</h1>
+          <span className="eyebrow">{t('Ano litúrgico')}</span>
+          <h1 className="section-title">{t('Calendário Católico')}</h1>
         </div>
         <Bell />
       </div>
       <p className="lead">
-        Domingos de preceito, dias santos de guarda, principais celebrações da Igreja e feriados nacionais do Brasil.
+        {t('Domingos de preceito, dias santos de guarda, principais celebrações da Igreja e feriados nacionais do Brasil.')}
       </p>
 
       <LiturgicalCycles />
 
       <div className="calendar-toolbar">
         <div className="calendar-year-nav">
-          <button className="calendar-icon-btn" onClick={() => changeYear(-1)} aria-label="Ano anterior">
+          <button className="calendar-icon-btn" onClick={() => changeYear(-1)} aria-label={t('Ano anterior')}>
             <ChevronLeft size={18} />
           </button>
           <strong className="calendar-year">{year}</strong>
-          <button className="calendar-icon-btn" onClick={() => changeYear(1)} aria-label="Próximo ano">
+          <button className="calendar-icon-btn" onClick={() => changeYear(1)} aria-label={t('Próximo ano')}>
             <ChevronRight size={18} />
           </button>
         </div>
@@ -145,11 +142,11 @@ export default function Calendario() {
             className="search"
             value={query}
             onChange={(e) => setQuery(e.target.value)}
-            placeholder="Pesquisar por nome (ex.: Páscoa, Aparecida, Natal)"
-            aria-label="Pesquisar datas por nome"
+            placeholder={t('Pesquisar por nome (ex.: Páscoa, Aparecida, Natal)')}
+            aria-label={t('Pesquisar datas por nome')}
           />
           {query && (
-            <button className="calendar-clear-search" onClick={() => setQuery('')} aria-label="Limpar pesquisa">
+            <button className="calendar-clear-search" onClick={() => setQuery('')} aria-label={t('Limpar pesquisa')}>
               <X size={16} />
             </button>
           )}
@@ -161,17 +158,17 @@ export default function Calendario() {
         groups={[
           {
             id: 'mostrar',
-            label: 'Mostrar só',
-            hint: 'Sem escolha, o calendário mostra todas as datas.',
+            label: t('Mostrar só'),
+            hint: t('Sem escolha, o calendário mostra todas as datas.'),
             multiple: true,
-            options: LEGEND.map((l) => ({ id: l.id, label: l.label })),
+            options: LEGEND.map((l) => ({ id: l.id, label: t(l.label) })),
           },
         ]}
         values={{ mostrar: shown }}
         onApply={(v) => setShown(v.mostrar)}
       />
 
-      <ul className="calendar-legend" aria-label="Legenda das cores">
+      <ul className="calendar-legend" aria-label={t('Legenda das cores')}>
         {LEGEND.map((item) => (
           <li
             key={item.id}
@@ -183,24 +180,24 @@ export default function Calendario() {
             ) : (
               <span className="calendar-legend-dot" aria-hidden="true" />
             )}
-            {item.label}
+            {t(item.label)}
           </li>
         ))}
       </ul>
 
       <p className="calendar-legend-help">
-        A <strong>cruz (✝)</strong> marca os dias de preceito: todos os domingos e os dias santos de guarda,
-        em que a participação na Missa é obrigatória. A <strong>cor de fundo</strong> indica o tipo de celebração, e os{' '}
-        <strong>pontinhos</strong> mostram outras marcações no mesmo dia. O anel dourado indica o dia de hoje.
+        {t.rich('A <b>cruz (✝)</b> marca os dias de preceito: todos os domingos e os dias santos de guarda, em que a participação na Missa é obrigatória. A <b>cor de fundo</b> indica o tipo de celebração, e os <b>pontinhos</b> mostram outras marcações no mesmo dia. O anel dourado indica o dia de hoje.', { b: (c) => <strong>{c}</strong> })}
       </p>
 
       {normalizedQuery ? (
         <section className="calendar-results" aria-live="polite">
           <h2 className="calendar-panel-title">
-            {searchResults.length} resultado{searchResults.length === 1 ? '' : 's'} para “{query.trim()}” em {year}
+            {searchResults.length === 1
+              ? t('{n} resultado para “{busca}” em {ano}', { n: 1, busca: query.trim(), ano: year })
+              : t('{n} resultados para “{busca}” em {ano}', { n: searchResults.length, busca: query.trim(), ano: year })}
           </h2>
           {searchResults.length === 0 ? (
-            <p className="calendar-empty">Nenhuma data encontrada. Verifique os filtros ou tente outro nome.</p>
+            <p className="calendar-empty">{t('Nenhuma data encontrada. Verifique os filtros ou tente outro nome.')}</p>
           ) : (
             <ul className="calendar-results-list">
               {searchResults.map((r) => (
@@ -209,7 +206,7 @@ export default function Calendario() {
                     className={`calendar-result ${selectedKey === r.key ? 'active' : ''}`}
                     onClick={() => selectDay(r.key)}
                   >
-                    <span className="calendar-result-date">{shortDate.format(fromKey(r.key))}</span>
+                    <span className="calendar-result-date">{dates.format(fromKey(r.key), SHORT_DATE)}</span>
                     <span className="calendar-result-name">{r.name}</span>
                     <TypeBadges types={r.types} />
                   </button>
@@ -228,11 +225,11 @@ export default function Calendario() {
       <section className="calendar-day-panel" aria-live="polite" ref={panelRef}>
         <div className="calendar-day-panel-head">
           <CalendarDays size={18} />
-          <h2 className="calendar-panel-title">{longDate.format(selectedDate)}</h2>
+          <h2 className="calendar-panel-title">{dates.format(selectedDate, LONG_DATE)}</h2>
         </div>
-        <p className="calendar-season">{SEASON_LABEL[getLiturgicalSeason(selectedDate)]}</p>
+        <p className="calendar-season">{t(SEASON_LABEL[getLiturgicalSeason(selectedDate)])}</p>
         {selectedEvents.length === 0 ? (
-          <p className="calendar-empty">Nenhuma celebração especial marcada para este dia.</p>
+          <p className="calendar-empty">{t('Nenhuma celebração especial marcada para este dia.')}</p>
         ) : (
           <ul className="calendar-day-events">
             {selectedEvents.map((e) => (
@@ -242,7 +239,7 @@ export default function Calendario() {
                 {e.note && <p>{e.note}</p>}
                 {e.saints?.map((slug) => (
                   <Link key={slug} to={`/home/santos/${slug}`} className="prayer-saint-link">
-                    Conheça {getSaint(slug)?.name}
+                    {t('Conheça {nome}', { nome: getSaint(slug)?.name })}
                     <ChevronRight size={15} />
                   </Link>
                 ))}
@@ -253,7 +250,7 @@ export default function Calendario() {
       </section>
 
       <div className="calendar-grid">
-        {MONTH_NAMES.map((monthName, monthIndex) => {
+        {dates.months.map((monthName, monthIndex) => {
           const firstDay = makeDate(year, monthIndex + 1, 1);
           const daysInMonth = new Date(year, monthIndex + 1, 0).getDate();
           const blanks = firstDay.getDay();
@@ -265,11 +262,11 @@ export default function Calendario() {
               initial={{ opacity: 0, y: 12 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ duration: 0.3, delay: monthIndex * 0.02 }}
-              aria-label={`${monthName} de ${year}`}
+              aria-label={t('{mes} de {ano}', { mes: monthName, ano: year })}
             >
               <h3 className="calendar-month-title">{monthName}</h3>
               <div className="calendar-weekdays" aria-hidden="true">
-                {WEEKDAY_SHORT.map((d, i) => (
+                {dates.weekdaysNarrow.map((d, i) => (
                   <span key={i}>{d}</span>
                 ))}
               </div>
@@ -300,7 +297,7 @@ export default function Calendario() {
                       ].join(' ')}
                       style={mainType ? { '--type-color': EVENT_TYPES[mainType].color } : undefined}
                       onClick={() => selectDay(key)}
-                      aria-label={`${day} de ${monthName}${isPrecept ? ' (dia de preceito)' : ''}${visible ? `: ${visible.map((e) => e.name).join(', ')}` : ''}`}
+                      aria-label={`${t('{dia} de {mes}', { dia: day, mes: monthName })}${isPrecept ? ` (${t('dia de preceito')})` : ''}${visible ? `: ${visible.map((e) => e.name).join(', ')}` : ''}`}
                       data-tip={visible ? visible.map((e) => e.name).join(' · ') : undefined}
                     >
                       {isPrecept && (
@@ -329,9 +326,7 @@ export default function Calendario() {
 
 
       <p className="calendar-footnote">
-        Datas conforme o calendário litúrgico da CNBB. Solenidades transferidas para o domingo no Brasil (Epifania,
-        Ascensão, São Pedro e São Paulo, Assunção e Todos os Santos) aparecem na data em que são celebradas. Feriados
-        estaduais e municipais não estão incluídos.
+        {t('Datas conforme o calendário litúrgico da CNBB. Solenidades transferidas para o domingo no Brasil (Epifania, Ascensão, São Pedro e São Paulo, Assunção e Todos os Santos) aparecem na data em que são celebradas. Feriados estaduais e municipais não estão incluídos.')}
       </p>
     </main>
   );

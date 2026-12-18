@@ -1,4 +1,8 @@
-import { BrowserRouter, Routes, Route, Navigate, Link, useLocation } from 'react-router-dom';
+import { BrowserRouter, Routes, Route, useLocation } from 'react-router-dom';
+import { Navigate, Link } from './i18n/router';
+import { LocaleProvider, useT } from './i18n';
+import { LOCALE_IDS } from './i18n/locales';
+import { routePattern } from './i18n/routes';
 import { lazy, Suspense, useEffect } from 'react';
 import { AnimatePresence, MotionConfig, motion } from 'framer-motion';
 import Header from './components/Header';
@@ -46,19 +50,25 @@ const Canticos = lazy(() => import('./pages/Canticos'));
 const Cantico = lazy(() => import('./pages/Cantico'));
 const OrdinarioMissa = lazy(() => import('./pages/OrdinarioMissa'));
 
+// Cada página existe em todos os idiomas: /home/oracoes e /en/rosary-and-prayers.
+function localized(ptPath, element) {
+  return LOCALE_IDS.map((locale) => <Route key={`${locale}:${ptPath}`} path={routePattern(ptPath, locale)} element={element} />);
+}
+
 function NotFound() {
+  const t = useT();
   return (
     <main className="page">
       <div className="page-title-row">
         <div>
-          <span className="eyebrow">Página não encontrada</span>
-          <h1 className="section-title">Este caminho não existe</h1>
+          <span className="eyebrow">{t('Página não encontrada')}</span>
+          <h1 className="section-title">{t('Este caminho não existe')}</h1>
         </div>
         <Angel />
       </div>
-      <p className="lead">O endereço pode ter mudado ou sido digitado errado.</p>
+      <p className="lead">{t('O endereço pode ter mudado ou sido digitado errado.')}</p>
       <Link className="btn" to="/" style={{ marginTop: '1.5rem' }}>
-        Voltar para o início
+        {t('Voltar para o início')}
       </Link>
     </main>
   );
@@ -116,47 +126,56 @@ function AnimatedRoutes() {
       >
         <Suspense fallback={<PageFallback />}>
           <Routes location={location}>
-            <Route path="/" element={<Home />} />
-            <Route path="/home/misterio" element={<Misterios />} />
-            <Route path="/home/leituras" element={<Leituras />} />
-            <Route path="/home/ordinario-da-missa" element={<OrdinarioMissa />} />
-            <Route path="/home/oracoes" element={<Oracoes />} />
-            <Route path="/home/escola-da-fe" element={<EscolaDaFe />} />
+            {localized('/', <Home />)}
+            {localized('/home/misterio', <Misterios />)}
+            {localized('/home/leituras', <Leituras />)}
+            {localized('/home/ordinario-da-missa', <OrdinarioMissa />)}
+            {localized('/home/oracoes', <Oracoes />)}
+            {localized('/home/escola-da-fe', <EscolaDaFe />)}
             {/* Endereço antigo da página */}
-            <Route path="/home/curiosidades" element={<Navigate to="/home/escola-da-fe" replace />} />
-            <Route path="/home/calendario" element={<Calendario />} />
-            <Route path="/home/santos" element={<Santos />} />
-            <Route path="/home/santos/:slug" element={<Santo />} />
-            <Route path="/home/canticos" element={<Canticos />} />
-            <Route path="/home/canticos/:id" element={<Cantico />} />
-            <Route path="/privacidade" element={<Privacidade />} />
-            <Route path="/creditos" element={<Creditos />} />
-            <Route path="/home/confissao" element={<Confissao />} />
-            <Route path="/jornada" element={<Jornada />} />
-            <Route path="/comunidade" element={<Comunidade />} />
-            <Route path="/home/novenas" element={<Novenas />} />
-            <Route path="/home/novenas/:id" element={<Novenas />} />
+            {localized('/home/curiosidades', <Navigate to="/home/escola-da-fe" replace />)}
+            {localized('/home/calendario', <Calendario />)}
+            {localized('/home/santos', <Santos />)}
+            {localized('/home/santos/:slug', <Santo />)}
+            {localized('/home/canticos', <Canticos />)}
+            {localized('/home/canticos/:id', <Cantico />)}
+            {localized('/privacidade', <Privacidade />)}
+            {localized('/creditos', <Creditos />)}
+            {localized('/home/confissao', <Confissao />)}
+            {localized('/jornada', <Jornada />)}
+            {localized('/comunidade', <Comunidade />)}
+            {localized('/home/novenas', <Novenas />)}
+            {localized('/home/novenas/:id', <Novenas />)}
             {TRILHAS_ATIVAS ? (
               <>
-                <Route path="/home/trilhas" element={<Trilhas />} />
-                <Route path="/home/trilhas/:id" element={<Trilhas />} />
-                <Route path="/home/trilhas/:id/quiz/:level" element={<Quiz />} />
-                <Route path="/home/quiz/aleatorio" element={<Quiz />} />
+                {localized('/home/trilhas', <Trilhas />)}
+                {localized('/home/trilhas/:id', <Trilhas />)}
+                {localized('/home/trilhas/:id/quiz/:level', <Quiz />)}
+                {localized('/home/quiz/aleatorio', <Quiz />)}
               </>
             ) : (
               // Sem as trilhas, os endereços antigos levam à Escola da Fé.
               <>
-                <Route path="/home/trilhas/*" element={<Navigate to="/home/escola-da-fe" replace />} />
-                <Route path="/home/quiz/*" element={<Navigate to="/home/escola-da-fe" replace />} />
+                {localized('/home/trilhas/*', <Navigate to="/home/escola-da-fe" replace />)}
+                {localized('/home/quiz/*', <Navigate to="/home/escola-da-fe" replace />)}
               </>
             )}
             {/* O antigo modo foco virou parte do guia do terço (as dezenas são rezadas lá). */}
-            <Route path="/home/misterio/foco/*" element={<Navigate to="/home/oracoes" replace />} />
+            {localized('/home/misterio/foco/*', <Navigate to="/home/oracoes" replace />)}
             <Route path="*" element={<NotFound />} />
           </Routes>
         </Suspense>
       </motion.div>
     </AnimatePresence>
+  );
+}
+
+function SkipLink() {
+  const t = useT();
+  return (
+    <a href="#conteudo" className="skip-link">
+      {t('Pular para o conteúdo')}
+    </a>
   );
 }
 
@@ -172,13 +191,12 @@ export default function App() {
   return (
     <SeasonContext.Provider value={season}>
       <BrowserRouter>
+        <LocaleProvider>
         {/* reducedMotion="user": as animações do Framer Motion seguem a preferência do sistema. */}
         <MotionConfig reducedMotion="user">
           <div className="app-shell">
             <SiteBackground />
-            <a href="#conteudo" className="skip-link">
-              Pular para o conteúdo
-            </a>
+            <SkipLink />
             <Header />
             <div id="conteudo" tabIndex={-1} className="content-anchor">
               <AnimatedRoutes />
@@ -189,6 +207,7 @@ export default function App() {
             <BottomNav />
           </div>
         </MotionConfig>
+        </LocaleProvider>
       </BrowserRouter>
     </SeasonContext.Provider>
   );

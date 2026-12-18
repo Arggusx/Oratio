@@ -1,4 +1,5 @@
 import { useId, useState } from 'react';
+import { useT } from '../../i18n';
 
 /**
  * Vela com a chama tremulando. Clicando, ela se apaga (sobe uma fumacinha);
@@ -6,6 +7,7 @@ import { useId, useState } from 'react';
  */
 export default function Candle({ className = '' }) {
   const [lit, setLit] = useState(true);
+  const t = useT();
   const gradientId = `flame-${useId().replace(/[^a-zA-Z0-9_-]/g, '')}`;
 
   return (
@@ -13,8 +15,8 @@ export default function Candle({ className = '' }) {
       type="button"
       className={`candle ${lit ? 'is-lit' : 'is-out'} ${className}`}
       onClick={() => setLit(!lit)}
-      aria-label={lit ? 'Apagar a vela' : 'Acender a vela'}
-      title={lit ? 'Apagar a vela' : 'Acender a vela'}
+      aria-label={lit ? t('Apagar a vela') : t('Acender a vela')}
+      title={lit ? t('Apagar a vela') : t('Acender a vela')}
     >
       <svg viewBox="0 0 40 96" width="34" height="82" aria-hidden="true" focusable="false">
         <defs>

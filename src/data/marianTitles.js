@@ -8,10 +8,12 @@
    feast: data da celebração (texto livre, porque algumas são móveis).
    ============================================================ */
 
+import { msg } from '../i18n/msg.js';
+
 export const MARIAN_TYPES = {
-  dogma: 'Verdade de fé',
-  aparicao: 'Aparição',
-  devocao: 'Devoção',
+  dogma: msg('Verdade de fé'),
+  aparicao: msg('Aparição'),
+  devocao: msg('Devoção'),
 };
 
 export const marianTitles = [

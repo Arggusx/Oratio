@@ -3,6 +3,7 @@ import { Download, Minus, Plus, Printer, Share2, Trash2 } from 'lucide-react';
 import { LEAVES_D, MAX_FLOWERS, OFFERINGS, bouquetDate, bouquetImage, flowerLayout, petal } from './bouquetArt';
 import { journey, useJourney } from '../../utils/journeyStore';
 import GameIntro from '../GameIntro';
+import { useT } from '../../i18n';
 
 /** O vaso que vai ganhando uma flor para cada oferta, enquanto a pessoa monta o buquê. */
 export function BouquetVase({ items, caption = true }) {
@@ -39,6 +40,7 @@ export function BouquetVase({ items, caption = true }) {
 }
 
 function BouquetCard({ bouquet, onRemove }) {
+  const t = useT('journey');
   const [status, setStatus] = useState('');
   const flash = (m) => {
     setStatus(m);
@@ -106,11 +108,11 @@ function BouquetCard({ bouquet, onRemove }) {
       {/* O mesmo vaso que a pessoa montou, com uma flor para cada oferta */}
       <span className="bouquet-card-corner is-tl" aria-hidden="true" />
       <span className="bouquet-card-corner is-br" aria-hidden="true" />
-      <span className="bouquet-card-kicker">Buquê espiritual</span>
-      <h3>para {bouquet.to}</h3>
+      <span className="bouquet-card-kicker">{t('Buquê espiritual')}</span>
+      <h3>{t.rich('para {to}', { to: bouquet.to })}</h3>
       {bouquet.intention && <p className="bouquet-intention">{bouquet.intention}</p>}
       <BouquetVase items={bouquet.items} caption={false} />
-      <p className="bouquet-card-offer">Ofereço a Deus por você</p>
+      <p className="bouquet-card-offer">{t('Ofereço a Deus por você')}</p>
       <ul className="bouquet-ribbons">
         {OFFERINGS.filter((o) => bouquet.items[o.id] > 0).map((o) => (
           <li key={o.id} style={{ '--flower': o.color }}>
@@ -120,20 +122,20 @@ function BouquetCard({ bouquet, onRemove }) {
         ))}
       </ul>
       {bouquet.message && <blockquote className="bouquet-message">{bouquet.message}</blockquote>}
-      {bouquet.from && <p className="bouquet-from">Com carinho, {bouquet.from}</p>}
+      {bouquet.from && <p className="bouquet-from">{t.rich('Com carinho, {from}', { from: bouquet.from })}</p>}
       <p className="bouquet-date">{bouquetDate(bouquet.created)}</p>
       <div className="exam-export bouquet-actions">
         <button type="button" className="fx-small-btn" onClick={share}>
-          <Share2 size={15} aria-hidden="true" /> Enviar imagem
+          <Share2 size={15} aria-hidden="true" />{' '}{t('Enviar imagem')}
         </button>
         <button type="button" className="fx-small-btn" onClick={download}>
-          <Download size={15} aria-hidden="true" /> Baixar imagem
+          <Download size={15} aria-hidden="true" />{' '}{t('Baixar imagem')}
         </button>
         <button type="button" className="fx-small-btn" onClick={print}>
-          <Printer size={15} aria-hidden="true" /> Imprimir ou PDF
+          <Printer size={15} aria-hidden="true" />{' '}{t('Imprimir ou PDF')}
         </button>
         <button type="button" className="filter-clear-link" onClick={onRemove}>
-          <Trash2 size={14} aria-hidden="true" /> Apagar
+          <Trash2 size={14} aria-hidden="true" />{' '}{t('Apagar')}
         </button>
         <span className="exam-export-status" role="status">
           {status}
@@ -150,6 +152,7 @@ const EMPTY_FORM = { to: '', intention: '', message: '', from: '', items: {} };
  * um falecimento) e entrega um cartão com o que ofereceu. Fica guardado só neste aparelho.
  */
 export default function SpiritualBouquet() {
+  const t = useT('journey');
   const { bouquets } = useJourney();
   const [form, setForm] = useState(EMPTY_FORM);
   const total = Object.values(form.items).reduce((a, b) => a + b, 0);
@@ -167,19 +170,18 @@ export default function SpiritualBouquet() {
   return (
     <section className="journey-card" aria-labelledby="bouquet-title">
       <header className="journey-card-head">
-        <h2 id="bouquet-title">Buquê espiritual</h2>
+        <h2 id="bouquet-title">{t('Buquê espiritual')}</h2>
         <p>
-          Ofereça orações por alguém, num aniversário, numa doença ou num luto, e mande um cartão contando o que você
-          ofereceu. Os nomes ficam só neste aparelho.
+          {t('Ofereça orações por alguém, num aniversário, numa doença ou num luto, e mande um cartão contando o que você ofereceu. Os nomes ficam só neste aparelho.')}
         </p>
       </header>
 
       <GameIntro
         id="buque"
         steps={[
-          'Escolha para quem é o buquê e, se quiser, a intenção.',
-          'Use o + e o − para dizer o que você vai oferecer: terços, Missas, comunhões, sacrifícios... Cada oferta vira uma flor no vaso.',
-          'Toque em "Montar o buquê": aparece um cartão para compartilhar, copiar ou imprimir. Depois, é só rezar o que prometeu.',
+          t('Escolha para quem é o buquê e, se quiser, a intenção.'),
+          t('Use o + e o − para dizer o que você vai oferecer: terços, Missas, comunhões, sacrifícios... Cada oferta vira uma flor no vaso.'),
+          t('Toque em "Montar o buquê": aparece um cartão para compartilhar, copiar ou imprimir. Depois, é só rezar o que prometeu.'),
         ]}
       />
 
@@ -187,29 +189,29 @@ export default function SpiritualBouquet() {
         <BouquetVase items={form.items} />
         <form className="bouquet-form" onSubmit={submit}>
           <label>
-            Para quem?
+            {t('Para quem?')}
             <input
               className="search"
               value={form.to}
               onChange={(e) => setForm({ ...form, to: e.target.value })}
               maxLength={60}
-              placeholder="Ex.: Vó Maria"
+              placeholder={t('Ex.: Vó Maria')}
               required
             />
           </label>
           <label>
-            Intenção (opcional)
+            {t('Intenção (opcional)')}
             <input
               className="search"
               value={form.intention}
               onChange={(e) => setForm({ ...form, intention: e.target.value })}
               maxLength={100}
-              placeholder="Ex.: pela sua saúde"
+              placeholder={t('Ex.: pela sua saúde')}
             />
           </label>
 
           <fieldset className="bouquet-items">
-            <legend>O que você oferece?</legend>
+            <legend>{t('O que você oferece?')}</legend>
             {OFFERINGS.map((o) => {
               const n = form.items[o.id] ?? 0;
               return (
@@ -235,18 +237,18 @@ export default function SpiritualBouquet() {
           </fieldset>
 
           <label>
-            Mensagem (opcional)
+            {t('Mensagem (opcional)')}
             <textarea
               className="search"
               rows={3}
               value={form.message}
               onChange={(e) => setForm({ ...form, message: e.target.value })}
               maxLength={300}
-              placeholder="Ex.: Estou rezando por você. Conte comigo!"
+              placeholder={t('Ex.: Estou rezando por você. Conte comigo!')}
             />
           </label>
           <label>
-            Seu nome (opcional)
+            {t('Seu nome (opcional)')}
             <input
               className="search"
               value={form.from}
@@ -256,7 +258,7 @@ export default function SpiritualBouquet() {
           </label>
 
           <button type="submit" className="btn" disabled={!form.to.trim() || total === 0}>
-            Montar o buquê
+            {t('Montar o buquê')}
           </button>
         </form>
       </div>

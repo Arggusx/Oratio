@@ -3,6 +3,7 @@ import maplibregl from 'maplibre-gl';
 import 'maplibre-gl/dist/maplibre-gl.css';
 import { ArrowLeft, Box, Square } from 'lucide-react';
 import PlacePhotos from './PlacePhotos';
+import { useT } from '../../i18n';
 
 /* ============================================================
    Vista 3D de um lugar: ruas e prédios em blocos, em dourado.
@@ -132,6 +133,7 @@ export default function MiracleSite3D({
   onPickMiracle,
   onBack,
 }) {
+  const t = useT('faith');
   const containerRef = useRef(null);
   const mapRef = useRef(null);
   const siteMarker = useRef(null); // ponto do lugar aberto quando não é um milagre
@@ -222,19 +224,19 @@ export default function MiracleSite3D({
   };
 
   return (
-    <div className="site3d" role="region" aria-label={`Vista 3D: ${label}`}>
+    <div className="site3d" role="region" aria-label={t('Vista 3D: {lugar}', { lugar: label })}>
       <div className="site3d-map" ref={containerRef} />
 
       {failed && (
         <div className="globe-loading" role="alert">
-          Este aparelho não conseguiu abrir a vista 3D.
+          {t('Este aparelho não conseguiu abrir a vista 3D.')}
         </div>
       )}
 
       <header className="site3d-top">
         <button type="button" className="site3d-back" onClick={onBack}>
           <ArrowLeft size={16} aria-hidden="true" />
-          Voltar ao globo
+          {t('Voltar ao globo')}
         </button>
         <div className="site3d-title">
           <strong>{label}</strong>
@@ -245,15 +247,15 @@ export default function MiracleSite3D({
           className="site3d-mode"
           onClick={toggle3D}
           aria-pressed={is3D}
-          title={is3D ? 'Ver de cima, sem prédios' : 'Ver os prédios em 3D'}
+          title={is3D ? t('Ver de cima, sem prédios') : t('Ver os prédios em 3D')}
         >
           {is3D ? <Square size={16} aria-hidden="true" /> : <Box size={16} aria-hidden="true" />}
           {is3D ? '2D' : '3D'}
         </button>
       </header>
 
-      <aside className="globe-panel site3d-panel" aria-label="Fotos e Street View">
-        <PlacePhotos coords={coords} title="Fotos do lugar" />
+      <aside className="globe-panel site3d-panel" aria-label={t('Fotos e Street View')}>
+        <PlacePhotos coords={coords} title={t('Fotos do lugar')} />
       </aside>
     </div>
   );

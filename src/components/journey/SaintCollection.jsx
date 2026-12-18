@@ -1,17 +1,19 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { Link } from 'react-router-dom';
+import { Link } from '../../i18n/router';
 import { X } from 'lucide-react';
 import { saints, formatFeast } from '../../data/saints';
 import { GLASS, MONTHS, completeMonths, saintsOf } from '../../data/saintMonths';
 import { SaintInitial } from '../SaintsDirectory';
 import { journey, useJourney } from '../../utils/journeyStore';
 import GameIntro from '../GameIntro';
+import { useT } from '../../i18n';
 
 const monthName = (m) => new Date(2026, Number(m) - 1, 1).toLocaleDateString('pt-BR', { month: 'long' });
 const thisMonth = String(new Date().getMonth() + 1).padStart(2, '0');
 
 /** A rosácea: uma pétala de vitral para cada mês; acende quando todos os santos do mês foram guardados. */
 function RoseWindow({ complete, onOpen }) {
+  const t = useT('journey');
   const petals = MONTHS.map((m, i) => {
     const a0 = ((i - 3) / 12) * Math.PI * 2;
     const a1 = ((i - 2) / 12) * Math.PI * 2;
@@ -48,7 +50,7 @@ function RoseWindow({ complete, onOpen }) {
         <path d="M100 82v36M88 94h24" className="rose-cross" />
       </svg>
       <figcaption>
-        {complete.length} de 12 vitrais acesos. Toque num mês para ver os santos dele.
+        {t.rich('{length} de 12 vitrais acesos. Toque num mês para ver os santos dele.', { length: complete.length })}
       </figcaption>
     </figure>
   );
@@ -56,6 +58,7 @@ function RoseWindow({ complete, onOpen }) {
 
 /** Uma carta do mês: retrato (ou sombra) na frente, festa e padroeiro no verso. */
 function SaintCard({ saint, collected }) {
+  const t = useT('journey');
   const [flipped, setFlipped] = useState(false);
   return (
     <li className={`collection-card ${collected ? 'is-collected' : ''} ${flipped ? 'is-flipped' : ''}`}>
@@ -73,8 +76,8 @@ function SaintCard({ saint, collected }) {
         </span>
         <span className="collection-face is-back">
           <strong>{saint.name}</strong>
-          <small>Festa: {formatFeast(saint.feast)}</small>
-          <small>Padroeiro: {saint.patronOf.slice(0, 2).join(', ')}</small>
+          <small>{t.rich('Festa: {formatFeast}', { formatFeast: formatFeast(saint.feast) })}</small>
+          <small>{t('Padroeiro:')}{' '}{saint.patronOf.slice(0, 2).join(', ')}</small>
         </span>
       </button>
       <Link to={`/home/santos/${saint.slug}`} className="collection-card-link">
@@ -86,6 +89,7 @@ function SaintCard({ saint, collected }) {
 
 /** Janela de um mês: as cartas dos santos que a Igreja celebra nele. */
 function MonthSheet({ month, collected, onClose }) {
+  const t = useT('journey');
   const dialogRef = useRef(null);
   const list = saintsOf(month);
   const done = list.filter((s) => collected.includes(s.slug)).length;
@@ -107,18 +111,17 @@ function MonthSheet({ month, collected, onClose }) {
       <header className="filter-sheet-head">
         <div>
           <span className="novena-day-number">
-            {done} de {list.length} guardados
+            {t('{n} de {total}', { n: done, total: list.length })}{' '}{t('guardados')}
           </span>
-          <h2 id="month-title">Santos de {monthName(month)}</h2>
+          <h2 id="month-title">{t.rich('Santos de {monthName}', { monthName: monthName(month) })}</h2>
         </div>
-        <button type="button" className="filter-sheet-close" onClick={() => dialogRef.current?.close()} aria-label="Fechar">
+        <button type="button" className="filter-sheet-close" onClick={() => dialogRef.current?.close()} aria-label={t('Fechar')}>
           <X size={20} />
         </button>
       </header>
       <div className="filter-sheet-body">
         <p className="month-sheet-hint">
-          Leia a história de cada santo e toque em “Guardar na coleção” na página dele. Com todos guardados, o vitral de{' '}
-          {monthName(month)} acende na rosácea.
+          {t.rich('Leia a história de cada santo e toque em “Guardar na coleção” na página dele. Com todos guardados, o vitral de {monthName} acende na rosácea.', { monthName: monthName(month) })}
         </p>
         <ul className="collection-grid card-list">
           {list.map((s) => (
@@ -132,6 +135,7 @@ function MonthSheet({ month, collected, onClose }) {
 
 /** Revelação: um vitral acabou de acender. */
 function GlassReveal({ month, onClose }) {
+  const t = useT('journey');
   const dialogRef = useRef(null);
   useEffect(() => {
     const dialog = dialogRef.current;
@@ -143,12 +147,12 @@ function GlassReveal({ month, onClose }) {
   return (
     <dialog ref={dialogRef} className="reward-reveal" style={{ '--trail': GLASS[i] }} aria-labelledby="glass-title">
       <div className="reward-rays" aria-hidden="true" />
-      <span className="eyebrow">Vitral aceso</span>
-      <h2 id="glass-title">Os santos de {monthName(month)}</h2>
-      <p>Você guardou todos os santos que a Igreja celebra em {monthName(month)}. Uma parte da rosácea agora brilha.</p>
+      <span className="eyebrow">{t('Vitral aceso')}</span>
+      <h2 id="glass-title">{t.rich('Os santos de {monthName}', { monthName: monthName(month) })}</h2>
+      <p>{t.rich('Você guardou todos os santos que a Igreja celebra em {monthName}. Uma parte da rosácea agora brilha.', { monthName: monthName(month) })}</p>
       <div className="glass-piece" style={{ '--glass': GLASS[i] }} aria-hidden="true" />
       <button type="button" className="btn" onClick={() => dialogRef.current?.close()}>
-        Ver a rosácea
+        {t('Ver a rosácea')}
       </button>
     </dialog>
   );
@@ -159,6 +163,7 @@ function GlassReveal({ month, onClose }) {
  * o vitral daquele mês na rosácea, uma recompensa diferente da das ilhas.
  */
 export default function SaintCollection() {
+  const t = useT('journey');
   const state = useJourney();
   const collected = state.saints;
   const [open, setOpen] = useState(null);
@@ -173,19 +178,23 @@ export default function SaintCollection() {
   return (
     <section className="journey-card" aria-labelledby="collection-title">
       <header className="journey-card-head">
-        <h2 id="collection-title">Santos do ano</h2>
+        <h2 id="collection-title">{t('Santos do ano')}</h2>
         <p>
-          Seu álbum tem <strong>{collected.length}</strong> de {saints.length} santos e{' '}
-          <strong>{complete.length}</strong> de 12 vitrais acesos.
+          {t.rich('Seu álbum tem <b>{guardados}</b> de {total} santos e <b>{vitrais}</b> de 12 vitrais acesos.', {
+            guardados: collected.length,
+            total: saints.length,
+            vitrais: complete.length,
+            b: (c) => <strong>{c}</strong>,
+          })}
         </p>
       </header>
 
       <GameIntro
         id="colecao"
         steps={[
-          'Cada mês é um cartão com os santos que a Igreja celebra nele. O mês atual vem primeiro.',
-          'Abra um mês, leia a história de cada santo e toque em "Guardar na coleção" na página dele.',
-          'Guardou todos os santos de um mês? O vitral daquele mês acende na rosácea, a janela redonda das catedrais.',
+          t('Cada mês é um cartão com os santos que a Igreja celebra nele. O mês atual vem primeiro.'),
+          t('Abra um mês, leia a história de cada santo e toque em "Guardar na coleção" na página dele.'),
+          t('Guardou todos os santos de um mês? O vitral daquele mês acende na rosácea, a janela redonda das catedrais.'),
         ]}
       />
 

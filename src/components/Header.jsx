@@ -1,22 +1,25 @@
-import { NavLink } from 'react-router-dom';
+import { NavLink } from '../i18n/router';
 import { GraduationCap } from 'lucide-react';
 import ThemeToggle from './ThemeToggle';
+import LanguageSwitcher from './LanguageSwitcher';
+import { msg, useT } from '../i18n';
 import SeasonChip from './SeasonChip';
 
 const links = [
-  ['Início', '/'],
-  ['Leituras', '/home/leituras'],
-  ['Terço e Orações', '/home/oracoes'],
-  ['Calendário', '/home/calendario'],
-  ['Escola da Fé', '/home/escola-da-fe'],
-  ['Jornada', '/jornada'],
+  [msg('Início'), '/'],
+  [msg('Leituras'), '/home/leituras'],
+  [msg('Terço e Orações'), '/home/oracoes'],
+  [msg('Calendário'), '/home/calendario'],
+  [msg('Escola da Fé'), '/home/escola-da-fe'],
+  [msg('Jornada'), '/jornada'],
 ];
 
 // No celular, os links ficam na barra inferior (BottomNav); aqui sobram a marca e o tema.
 export default function Header() {
+  const t = useT();
   return (
     <header className="site-header">
-      <nav className="nav" aria-label="Menu do topo">
+      <nav className="nav" aria-label={t('Menu do topo')}>
         <NavLink to="/" className="brand">
           <span className="brand-mark">
             <img src="/img2/icon_site.webp" alt="" width="64" height="64" />
@@ -27,7 +30,7 @@ export default function Header() {
         <div className="desktop-nav">
           {links.map(([label, to]) => (
             <NavLink key={to} to={to} end={to === '/'} className={({ isActive }) => (isActive ? 'active' : '')}>
-              {label}
+              {t(label)}
             </NavLink>
           ))}
         </div>
@@ -38,11 +41,12 @@ export default function Header() {
           <NavLink
             to="/home/escola-da-fe"
             className={({ isActive }) => `header-icon-link ${isActive ? 'active' : ''}`}
-            aria-label="Escola da Fé"
-            title="Escola da Fé"
+            aria-label={t('Escola da Fé')}
+            title={t('Escola da Fé')}
           >
             <GraduationCap size={20} aria-hidden="true" />
           </NavLink>
+          <LanguageSwitcher />
           <ThemeToggle />
         </div>
       </nav>

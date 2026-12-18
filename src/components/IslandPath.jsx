@@ -1,5 +1,6 @@
 import { Check, Lock } from 'lucide-react';
 import TrailIsland from './TrailIsland';
+import { useT } from '../i18n';
 
 const STEP_Y = 175; // distância vertical entre as paradas, em px
 const HERO_H = 230; // espaço da ilha grande no topo
@@ -11,6 +12,7 @@ const HERO_H = 230; // espaço da ilha grande no topo
  * stops: [{ key, icon, title, kicker, state: 'done' | 'current' | 'locked' }]
  */
 export default function IslandPath({ color, heroIcon, stops, onSelect, justUnlocked = null, stopRefs }) {
+  const t = useT('quiz');
   const total = stops.length;
   const points = stops.map((_, i) => ({ x: i % 2 === 0 ? 30 : 70, y: HERO_H + i * STEP_Y + 80 }));
   const height = HERO_H + (total - 1) * STEP_Y + 200;
@@ -45,7 +47,7 @@ export default function IslandPath({ color, heroIcon, stops, onSelect, justUnloc
 
       <ol className="trail-islands">
         {stops.map((stop, i) => {
-          const status = { done: 'concluída', current: 'próxima', locked: 'trancada' }[stop.state];
+          const status = { done: t('concluída'), current: t('próxima'), locked: t('trancada') }[stop.state];
           return (
             <li
               key={stop.key}

@@ -14,13 +14,15 @@
      bairro do santuário) e Głotowo (centro da vila).
    ============================================================ */
 
+import { msg } from '../i18n/msg.js';
+
 // Página de cada milagre na exposição de Carlo Acutis (em português), com fotos.
 const EXHIBITION = 'https://www.miracolieucaristici.org/pr/Liste/';
 
 export const RECOGNITION = {
-  culto: 'Culto aprovado pela Igreja',
-  bispo: 'Reconhecido pelo bispo local',
-  estudo: 'Investigado, sem decisão formal',
+  culto: msg('Culto aprovado pela Igreja'),
+  bispo: msg('Reconhecido pelo bispo local'),
+  estudo: msg('Investigado, sem decisão formal'),
 };
 
 export const ERAS = [

@@ -1,6 +1,7 @@
 import { useState, useMemo, useCallback } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { Link, useSearchParams } from 'react-router-dom';
+import { useSearchParams } from 'react-router-dom';
+import { Link } from '../i18n/router';
 import { ArrowRight, ChevronDown, Sparkles, Calendar, HeartHandshake, ListOrdered } from 'lucide-react';
 import { getTodayMysteryKey } from '../utils/liturgicalCalendar';
 import {
@@ -26,15 +27,14 @@ import {
   HAIL_HOLY_QUEEN,
   ORDINAL_WORDS,
 } from '../data/rosaryData';
+import { msg, useLocale, useT } from '../i18n';
 
 const MYSTERY_ADJECTIVE = {
-  gozosos: 'gozoso',
-  luminosos: 'luminoso',
-  dolorosos: 'doloroso',
-  gloriosos: 'glorioso',
+  gozosos: msg('gozoso'),
+  luminosos: msg('luminoso'),
+  dolorosos: msg('doloroso'),
+  gloriosos: msg('glorioso'),
 };
-
-const WEEKDAYS = ['domingo', 'segunda-feira', 'terça-feira', 'quarta-feira', 'quinta-feira', 'sexta-feira', 'sábado'];
 
 const lowerFirst = (text) => text.charAt(0).toLowerCase() + text.slice(1);
 
@@ -101,47 +101,56 @@ function Collapse({ isOpen, children, className }) {
 
 /** Lista dos 5 mistérios do conjunto escolhido, como devem ser anunciados. */
 function MysteryAnnouncements({ mysteryKey, mystery, isToday }) {
+  const t = useT('prayers');
+  const { info } = useLocale();
+  const weekday = new Intl.DateTimeFormat(info.tag, { weekday: 'long' }).format(new Date());
+  const b = (c) => <strong>{c}</strong>;
   return (
     <div className="mystery-announcements" style={{ '--accent': mystery.color }}>
       <p className="mystery-announcements-title">
         {isToday ? (
           <>
-            Hoje, {WEEKDAYS[new Date().getDay()]}, rezam-se os <strong>{mystery.title}</strong>:
+            {t.rich('Hoje, {dia}, rezam-se os <b>{misterios}</b>:', { dia: weekday, misterios: mystery.title, b })}
           </>
         ) : (
           <>
-            Você escolheu os <strong>{mystery.title}</strong>:
+            {t.rich('Você escolheu os <b>{misterios}</b>:', { misterios: mystery.title, b })}
           </>
         )}
       </p>
       <ol>
         {mystery.mysteries.map((m, i) => (
           <li key={m.id}>
-            <span className="announcement-number">{i + 1}ª dezena</span>
+            <span className="announcement-number">{t('{n}ª dezena', { n: i + 1 })}</span>
             <span>
-              “No {ORDINAL_WORDS[i]} mistério {MYSTERY_ADJECTIVE[mysteryKey]}, contemplamos {lowerFirst(m.text)}”
+              {t('“No {ordinal} mistério {tipo}, contemplamos {texto}”', {
+                ordinal: t(ORDINAL_WORDS[i]),
+                tipo: t(MYSTERY_ADJECTIVE[mysteryKey]),
+                texto: lowerFirst(m.text),
+              })}
             </span>
           </li>
         ))}
       </ol>
       <p className="mystery-announcements-tip">
-        Depois de anunciar, acrescente um pedido só para aquela dezena: “Ofereço esta dezena por…”
+        {t('Depois de anunciar, acrescente um pedido só para aquela dezena: “Ofereço esta dezena por…”')}
       </p>
     </div>
   );
 }
 
 function ClosingPrayers() {
+  const t = useT('prayers');
   const [openId, setOpenId] = useState(null);
 
   return (
     <section className="closing-prayers">
       <div className="section-subtitle-wrapper">
         <HeartHandshake size={18} />
-        <h3 className="timeline-heading">Depois do terço</h3>
+        <h3 className="timeline-heading">{t('Depois do terço')}</h3>
       </div>
       <p className="timeline-subtext">
-        Orações opcionais que podem ser rezadas ao final, conforme a sua devoção e o tempo disponível.
+        {t('Orações opcionais que podem ser rezadas ao final, conforme a sua devoção e o tempo disponível.')}
       </p>
 
       <div className="closing-prayers-list">
@@ -172,6 +181,7 @@ function ClosingPrayers() {
 }
 
 function NordicTimeline({ mystery }) {
+  const t = useT('prayers');
   const [openDecades, setOpenDecades] = useState(() => new Set());
 
   const toggleDecade = (id) => {
@@ -195,23 +205,23 @@ function NordicTimeline({ mystery }) {
         </div>
         <div className="step-main-content">
           <div className="step-tags">
-            <span className="bead-tag">Cruz</span>
-            <span className="action-tag">Abertura</span>
+            <span className="bead-tag">{t('Cruz')}</span>
+            <span className="action-tag">{t('Abertura')}</span>
           </div>
-          <h4 className="step-action-title">Sinal da Cruz e Invocação do Espírito Santo</h4>
-          <p className="step-summary">Coloque-se na presença de Deus e peça a luz do Espírito Santo.</p>
+          <h4 className="step-action-title">{t('Sinal da Cruz e Invocação do Espírito Santo')}</h4>
+          <p className="step-summary">{t('Coloque-se na presença de Deus e peça a luz do Espírito Santo.')}</p>
           <div className="prayer-full-text" style={{ marginTop: '0.6rem' }}>
             {SIGN_OF_THE_CROSS}
             {'\n\n'}
             {HOLY_SPIRIT_INVOCATION}
             {'\n\n'}
-            <em>“Abri, Senhor, os meus lábios para louvar o vosso Santo Nome e purificai o meu coração de todos os pensamentos vãos e distraídos.”</em>
+            <em>{t('“Abri, Senhor, os meus lábios para louvar o vosso Santo Nome e purificai o meu coração de todos os pensamentos vãos e distraídos.”')}</em>
           </div>
         </div>
       </motion.article>
 
       <div className="nordic-decades-toolbar">
-        <span>{mystery.title} · 5 dezenas</span>
+        <span>{t.rich('{title} · 5 dezenas', { title: mystery.title })}</span>
         <button
           type="button"
           className="step-expand-btn"
@@ -219,7 +229,7 @@ function NordicTimeline({ mystery }) {
             setOpenDecades(allOpen ? new Set() : new Set(mystery.mysteries.map((m) => m.id)))
           }
         >
-          {allOpen ? 'Recolher todas' : 'Expandir todas'}
+          {allOpen ? t('Recolher todas') : t('Expandir todas')}
         </button>
       </div>
 
@@ -242,10 +252,10 @@ function NordicTimeline({ mystery }) {
               aria-expanded={isOpen}
             >
               <span className="nordic-mystery-header-text">
-                <span className="mystery-badge-number">{mIdx + 1}ª Dezena</span>
+                <span className="mystery-badge-number">{t('{n}ª Dezena', { n: mIdx + 1 })}</span>
                 <span className="nordic-mystery-title">{m.name}</span>
                 <span className="nordic-meditation-text">{m.text}</span>
-                <span className="nordic-clause-preview">Cláusula: {m.clause}</span>
+                <span className="nordic-clause-preview">{t.rich('Cláusula: {clause}', { clause: m.clause })}</span>
               </span>
               <ChevronDown size={20} className={`arrow-icon ${isOpen ? 'rotated' : ''}`} />
             </button>
@@ -253,22 +263,22 @@ function NordicTimeline({ mystery }) {
             <Collapse isOpen={isOpen}>
               <div className="nordic-step-sequence">
                 <div className="nordic-substep">
-                  <span className="substep-label">Conta Grande</span>
-                  <strong className="substep-title">Pai Nosso</strong>
+                  <span className="substep-label">{t('Conta Grande')}</span>
+                  <strong className="substep-title">{t('Pai Nosso')}</strong>
                   <p className="substep-text">{OUR_FATHER}</p>
                 </div>
 
                 <div className="nordic-substep">
-                  <span className="substep-label">10 Contas Pequenas</span>
-                  <strong className="substep-title">10 Ave-Marias com Cláusula</strong>
+                  <span className="substep-label">{t('10 Contas Pequenas')}</span>
+                  <strong className="substep-title">{t('10 Ave-Marias com Cláusula')}</strong>
                   <div className="nordic-ave-marias-list">
                     {[...Array(10)].map((_, i) => (
                       <div key={i} className="nordic-ave-maria-item">
                         <span className="ave-num">{i + 1}.</span>
                         <p className="ave-text">
-                          Ave Maria, cheia de graça, o Senhor é convosco, bendita sois vós entre as mulheres e bendito é o fruto do vosso ventre, Jesus,
+                          {t('Ave Maria, cheia de graça, o Senhor é convosco, bendita sois vós entre as mulheres e bendito é o fruto do vosso ventre, Jesus,')}
                           <strong className="clause-highlight"> {m.clause} </strong>
-                          Santa Maria, Mãe de Deus, rogai por nós pecadores, agora e na hora da nossa morte. Amém.
+                          {t('Santa Maria, Mãe de Deus, rogai por nós pecadores, agora e na hora da nossa morte. Amém.')}
                         </p>
                       </div>
                     ))}
@@ -276,8 +286,8 @@ function NordicTimeline({ mystery }) {
                 </div>
 
                 <div className="nordic-substep">
-                  <span className="substep-label">Fecho da Dezena</span>
-                  <strong className="substep-title">Glória ao Pai e Jaculatória</strong>
+                  <span className="substep-label">{t('Fecho da Dezena')}</span>
+                  <strong className="substep-title">{t('Glória ao Pai e Jaculatória')}</strong>
                   <p className="substep-text">
                     {GLORY_BE}
                     <br />
@@ -298,17 +308,17 @@ function NordicTimeline({ mystery }) {
         </div>
         <div className="step-main-content">
           <div className="step-tags">
-            <span className="bead-tag">Medalha</span>
-            <span className="action-tag">Conclusão</span>
+            <span className="bead-tag">{t('Medalha')}</span>
+            <span className="action-tag">{t('Conclusão')}</span>
           </div>
-          <h4 className="step-action-title">Agradecimento e Salve-Rainha</h4>
-          <p className="step-summary">Ao terminar as cinco dezenas, agradeça a Nossa Senhora e encerre com a Salve-Rainha e o Sinal da Cruz.</p>
+          <h4 className="step-action-title">{t('Agradecimento e Salve-Rainha')}</h4>
+          <p className="step-summary">{t('Ao terminar as cinco dezenas, agradeça a Nossa Senhora e encerre com a Salve-Rainha e o Sinal da Cruz.')}</p>
           <div className="prayer-full-text" style={{ marginTop: '0.6rem' }}>
-            <strong>Agradecimento</strong>
+            <strong>{t('Agradecimento')}</strong>
             {'\n'}
             {THANKSGIVING}
             {'\n\n'}
-            <strong>Salve-Rainha</strong>
+            <strong>{t('Salve-Rainha')}</strong>
             {'\n'}
             {HAIL_HOLY_QUEEN}
             {'\n\n'}
@@ -321,6 +331,7 @@ function NordicTimeline({ mystery }) {
 }
 
 export default function RosaryGuide({ layoutData }) {
+  const t = useT('prayers');
   const [openStepId, setOpenStepId] = useState(null);
 
   // Mistério selecionado (inicia com o do dia atual)
@@ -380,7 +391,7 @@ export default function RosaryGuide({ layoutData }) {
     const closing = closingIds
       .map((id) => prayers.find((p) => p.id === id))
       .filter(Boolean)
-      .map((p) => `Pelas suas intenções, ${p.title}:\n${p.text}`)
+      .map((p) => `${t('Pelas suas intenções, {santo}:', { santo: p.title })}\n${p.text}`)
       .join('\n\n');
     const last = layoutData.steps.length - 1;
     return layoutData.steps.map((step, i) => {
@@ -388,7 +399,7 @@ export default function RosaryGuide({ layoutData }) {
       if (i === last && closing) return { ...step, prayerText: `${step.prayerText}\n\n${closing}` };
       return step;
     });
-  }, [layoutData.steps, selectedIntentions]);
+  }, [layoutData.steps, selectedIntentions, t]);
 
   const activeStepIndex = steps?.findIndex((s) => s.id === openStepId) ?? -1;
 
@@ -408,13 +419,13 @@ export default function RosaryGuide({ layoutData }) {
         <div className="selector-top-info">
           <div className="section-subtitle-wrapper">
             <Sparkles size={18} className="icon-sparkle" />
-            <h3 className="mysteries-heading">Contemplação dos Mistérios</h3>
+            <h3 className="mysteries-heading">{t('Contemplação dos Mistérios')}</h3>
           </div>
 
           {isToday && (
             <span className="today-badge">
               <Calendar size={13} />
-              Mistério Recomendado para Hoje
+              {t('Mistério Recomendado para Hoje')}
             </span>
           )}
         </div>
@@ -428,25 +439,25 @@ export default function RosaryGuide({ layoutData }) {
               onClick={() => setActiveMysteryKey(key)}
             >
               <span className="mystery-btn-title">{item.title}</span>
-              {defaultMysteryKey === key && <span className="today-dot" title="Mistério do dia" />}
+              {defaultMysteryKey === key && <span className="today-dot" title={t('Mistério do dia')} />}
             </button>
           ))}
         </div>
 
         {/* Os mistérios saíram do menu principal: este link leva à página com os quatro grupos. */}
         <Link to="/home/misterio" className="mysteries-all-link">
-          Ver os quatro grupos de mistérios lado a lado
+          {t('Ver os quatro grupos de mistérios lado a lado')}
           <ArrowRight size={16} aria-hidden="true" />
         </Link>
       </section>
 
       {/* 3. GUIA PASSO A PASSO COMPLETO */}
       <section className="rosary-timeline-section">
-        <h3 className="timeline-heading">Roteiro Passo a Passo do {layoutData.title}</h3>
+        <h3 className="timeline-heading">{t('Roteiro Passo a Passo do {terco}', { terco: layoutData.title })}</h3>
         <p className="timeline-subtext">
           {layoutData.id === 'nordico'
-            ? 'Siga as etapas sequenciais abaixo para a recitação completa:'
-            : 'Toque numa parte do terço ou use “Próximo”: a oração de cada passo aparece ao lado, sem precisar rolar a página.'}
+            ? t('Siga as etapas sequenciais abaixo para a recitação completa:')
+            : t('Toque numa parte do terço ou use “Próximo”: a oração de cada passo aparece ao lado, sem precisar rolar a página.')}
         </p>
 
         {layoutData.id === 'nordico' ? (
@@ -476,12 +487,12 @@ export default function RosaryGuide({ layoutData }) {
                 aria-controls="roteiro-em-lista"
               >
                 <ListOrdered size={18} aria-hidden="true" />
-                {listOpen ? 'Esconder o roteiro em lista' : 'Ver o roteiro em lista'}
+                {listOpen ? t('Esconder o roteiro em lista') : t('Ver o roteiro em lista')}
                 <ChevronDown size={18} aria-hidden="true" className={`arrow-icon ${listOpen ? 'rotated' : ''}`} />
               </button>
               {done.size > 0 && (
                 <button type="button" className="rosary-checks-clear" onClick={clear}>
-                  {done.size === 1 ? 'Desmarcar o passo rezado' : `Desmarcar os ${done.size} passos rezados`}
+                  {done.size === 1 ? t('Desmarcar o passo rezado') : t('Desmarcar os {n} passos rezados', { n: done.size })}
                 </button>
               )}
             </div>
@@ -513,7 +524,7 @@ export default function RosaryGuide({ layoutData }) {
                         <RosaryCheck
                           checked={done.has(step.id)}
                           onChange={(v) => setStepDone(step.id, v)}
-                          label="Rezei"
+                          label={t('Rezei')}
                         />
                       </div>
 
@@ -535,7 +546,7 @@ export default function RosaryGuide({ layoutData }) {
                             onClick={() => toggleStep(step.id)}
                             aria-expanded={isOpen}
                           >
-                            <span>{isOpen ? 'Ocultar Oração' : 'Ver Texto da Oração'}</span>
+                            <span>{isOpen ? t('Ocultar Oração') : t('Ver Texto da Oração')}</span>
                             <ChevronDown size={18} className={`arrow-icon ${isOpen ? 'rotated' : ''}`} />
                           </button>
 
@@ -562,14 +573,14 @@ export default function RosaryGuide({ layoutData }) {
 
       {/* GUIA ILUSTRATIVO DE POSIÇÃO DAS CONTAS */}
       <div className="rosary-visual-guide">
-        <h4>Guia Visual de Posição das Contas</h4>
+        <h4>{t('Guia Visual de Posição das Contas')}</h4>
         <img
           className="terco-guide-img"
           src="/img2/passo-a-passo-como-rezar-o-terco.webp"
           width="607"
           height="885"
           loading="lazy"
-          alt="Guia visual ilustrado para rezar o terço"
+          alt={t('Guia visual ilustrado para rezar o terço')}
         />
       </div>
     </div>

@@ -1,5 +1,6 @@
 import { useMemo, useState } from 'react';
-import { Link, Navigate, useSearchParams } from 'react-router-dom';
+import { useSearchParams } from 'react-router-dom';
+import { Link, Navigate } from '../i18n/router';
 import { ArrowRight, ChevronDown, ChevronRight, Search } from 'lucide-react';
 import { motion } from 'framer-motion';
 import RosaryGuide from '../components/RosaryGuide';
@@ -14,15 +15,17 @@ import { traditionalRosaryData, nordicRosaryData } from '../data/rosaryData';
 import { prayers, moments } from '../data/prayers';
 import { saints, intentions, getSaint } from '../data/saints';
 import { normalizeText } from '../utils/liturgicalCalendar';
+import { msg, useT } from '../i18n';
 
 function PrayerAccordion({ prayer, isOpen, onToggle }) {
+  const t = useT('prayers');
   const saint = prayer.saint ? getSaint(prayer.saint) : null;
 
   return (
     <div className={`accordion ${isOpen ? 'open' : ''}`}>
       <button className="accordion-trigger" onClick={onToggle} aria-expanded={isOpen}>
         <span style={{ display: 'flex', flexDirection: 'column', gap: '0.1rem' }}>
-          <small className="prayer-badge">{prayer.category}</small>
+          <small className="prayer-badge">{t(prayer.category)}</small>
           <span>{prayer.title}</span>
         </span>
         <ChevronDown size={18} className="accordion-icon" />
@@ -33,14 +36,14 @@ function PrayerAccordion({ prayer, isOpen, onToggle }) {
             <p className="prayer-accordion-text" dangerouslySetInnerHTML={{ __html: prayer.text }} />
             {prayer.latin && (
               <p className="prayer-accordion-latin" lang="la">
-                <strong>Em latim:</strong> {prayer.latin}
+                <strong>{t('Em latim:')}</strong> {prayer.latin}
               </p>
             )}
             {prayer.note && <p className="prayer-accordion-note">{prayer.note}</p>}
             <AmenButton />
             {saint && (
               <Link to={`/home/santos/${saint.slug}`} className="prayer-saint-link">
-                Conheça {saint.name}
+                {t('Conheça {nome}', { nome: saint.name })}
                 <ChevronRight size={15} />
               </Link>
             )}
@@ -54,13 +57,18 @@ function PrayerAccordion({ prayer, isOpen, onToggle }) {
 // Quantas orações aparecem antes do botão "Ver mais".
 const PRAYERS_PAGE_SIZE = 10;
 
-const categories = ['Diárias', 'Marianas', 'Santos', 'Sacramentais', 'Terço'];
+// O valor fica em português (é o que está nos dados); só o rótulo é traduzido.
+const categories = [msg('Diárias'), msg('Marianas'), msg('Santos'), msg('Sacramentais'), msg('Terço')];
 
 const filterGroups = [
-  { id: 'category', label: 'Categoria', options: categories.map((c) => ({ id: c, label: c })) },
-  { id: 'moment', label: 'Quando rezar?', options: moments },
-  { id: 'intention', label: 'Para que você quer rezar?', options: intentions },
+  { id: 'category', label: msg('Categoria'), options: categories.map((c) => ({ id: c, label: c })) },
+  { id: 'moment', label: msg('Quando rezar?'), options: moments },
+  { id: 'intention', label: msg('Para que você quer rezar?'), options: intentions },
 ];
+
+/** Grupos de filtro com os rótulos no idioma atual. */
+const translateGroups = (groups, t) =>
+  groups.map((g) => ({ ...g, label: t(g.label), options: g.options.map((o) => ({ ...o, label: t(o.label) })) }));
 
 function matchesFilters(p, { category, moment, intention }) {
   return (
@@ -71,10 +79,10 @@ function matchesFilters(p, { category, moment, intention }) {
 }
 
 const SECTIONS = [
-  { id: 'terco', label: 'Terço Tradicional' },
-  { id: 'nordico', label: 'Terço Nórdico' },
-  { id: 'oracoes', label: 'Orações' },
-  { id: 'confissao', label: 'Confissão' },
+  { id: 'terco', label: msg('Terço Tradicional') },
+  { id: 'nordico', label: msg('Terço Nórdico') },
+  { id: 'oracoes', label: msg('Orações') },
+  { id: 'confissao', label: msg('Confissão') },
 ];
 
 // Auréola sobre uma figura: ícone do cartão que leva à aba Santos.
@@ -103,6 +111,7 @@ function NovenaIcon() {
 }
 
 export default function Oracoes() {
+  const t = useT('prayers');
   // A aba fica na URL (?secao=oracoes) para poder ser compartilhada.
   const [searchParams, setSearchParams] = useSearchParams();
   const section = SECTIONS.some((s) => s.id === searchParams.get('secao')) ? searchParams.get('secao') : 'terco';
@@ -140,16 +149,16 @@ export default function Oracoes() {
     <main className="page">
       <div className="page-title-row">
         <div>
-          <span className="eyebrow">Um caminho de oração</span>
-          <h1 className="section-title">Terço e Orações</h1>
+          <span className="eyebrow">{t('Um caminho de oração')}</span>
+          <h1 className="section-title">{t('Terço e Orações')}</h1>
         </div>
         <Candle />
       </div>
       <p className="lead">
-        Aprenda a rezar passo a passo, escolha sua devoção ou consulte orações tradicionais.
+        {t('Aprenda a rezar passo a passo, escolha sua devoção ou consulte orações tradicionais.')}
       </p>
 
-      <div className="subnav-segmented" role="tablist" aria-label="Seções de Terço e Orações">
+      <div className="subnav-segmented" role="tablist" aria-label={t('Seções de Terço e Orações')}>
         {SECTIONS.map((s) => (
           <button
             key={s.id}
@@ -158,7 +167,7 @@ export default function Oracoes() {
             className={section === s.id ? 'active' : ''}
             onClick={() => setSection(s.id)}
           >
-            {s.label}
+            {t(s.label)}
           </button>
         ))}
       </div>
@@ -188,19 +197,19 @@ export default function Oracoes() {
               <Link to="/home/novenas" className="feature-card">
                 <NovenaIcon />
                 <span className="feature-card-text">
-                  <span className="feature-card-eyebrow">Nove dias de oração</span>
-                  <strong>Novenas</strong>
-                  <span>Comece uma novena e acompanhe cada dia, com as nove contas acendendo</span>
+                  <span className="feature-card-eyebrow">{t('Nove dias de oração')}</span>
+                  <strong>{t('Novenas')}</strong>
+                  <span>{t('Comece uma novena e acompanhe cada dia, com as nove contas acendendo')}</span>
                 </span>
                 <ArrowRight size={20} className="feature-card-arrow" aria-hidden="true" />
               </Link>
               <Link to="/home/escola-da-fe?secao=santos" className="feature-card">
                 <HaloIcon />
                 <span className="feature-card-text">
-                  <span className="feature-card-eyebrow">Santos e intercessores</span>
-                  <strong>Conheça a história de cada santo</strong>
+                  <span className="feature-card-eyebrow">{t('Santos e intercessores')}</span>
+                  <strong>{t('Conheça a história de cada santo')}</strong>
                   <span>
-                    {saints.length} santos, cada um com uma página própria: vida, data da festa e orações
+                    {t('{n} santos, cada um com uma página própria: vida, data da festa e orações', { n: saints.length })}
                   </span>
                 </span>
                 <ArrowRight size={20} className="feature-card-arrow" aria-hidden="true" />
@@ -214,13 +223,13 @@ export default function Oracoes() {
                 className="search"
                 value={query}
                 onChange={(e) => setQuery(e.target.value)}
-                placeholder="Buscar uma oração por nome, santo, palavra ou categoria..."
-                aria-label="Buscar oração"
+                placeholder={t('Buscar uma oração por nome, santo, palavra ou categoria...')}
+                aria-label={t('Buscar oração')}
               />
             </div>
 
             <FilterPanel
-              groups={filterGroups}
+              groups={translateGroups(filterGroups, t)}
               values={filters}
               onApply={setFilters}
               countResults={(draft) => searched.filter((p) => matchesFilters(p, draft)).length}
@@ -228,7 +237,7 @@ export default function Oracoes() {
 
             {intentionSaints.length > 0 && (
               <p className="intention-saints">
-                Santos invocados para isso:{' '}
+                {t('Santos invocados para isso:')}{' '}
                 {intentionSaints.map((s, idx) => (
                   <span key={s.slug}>
                     {idx > 0 && ', '}
@@ -249,14 +258,14 @@ export default function Oracoes() {
               ))}
             </div>
 
-            <LoadMoreButton remaining={remaining} onClick={showMore} label="Ver mais orações" />
+            <LoadMoreButton remaining={remaining} onClick={showMore} label={t('Ver mais orações')} />
 
             {/* São Bento vem depois da lista, para a busca ficar logo no começo da aba. */}
             <SaoBentoSection />
 
             {filtered.length === 0 && (
               <p className="lead" style={{ textAlign: 'center', marginTop: '2rem' }}>
-                Nenhuma oração encontrada.
+                {t('Nenhuma oração encontrada.')}
               </p>
             )}
           </motion.div>
@@ -266,9 +275,9 @@ export default function Oracoes() {
             <ConfessionGuide
               header={
                 <header className="rosary-header">
-                  <h2 className="rosary-title">Exame de consciência</h2>
+                  <h2 className="rosary-title">{t('Exame de consciência')}</h2>
                   <p className="rosary-intro">
-                    Prepare-se para a confissão: reze, marque o que se aplica a você e leve a lista com você.
+                    {t('Prepare-se para a confissão: reze, marque o que se aplica a você e leve a lista com você.')}
                   </p>
                 </header>
               }
