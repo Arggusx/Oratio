@@ -272,3 +272,70 @@
   opacity: 0.4;
   cursor: not-allowed;
 }
+
+/* Leituras fora do português (USCCB): referências, áudio e link. */
+.readings-en-color {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  margin-top: 0.75rem;
+  font-size: 0.82rem;
+  font-weight: 600;
+}
+
+.readings-en-color span {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  display: inline-block;
+}
+
+.readings-en-memorial {
+  font-size: 0.9rem;
+  color: var(--color-text-muted);
+  margin-bottom: 0.4rem;
+}
+
+.readings-en-mass + .readings-en-mass {
+  margin-top: 1.2rem;
+}
+
+.readings-en-mass h2 {
+  font-size: 1.05rem;
+  margin-bottom: 0.4rem;
+}
+
+.readings-en-list {
+  display: grid;
+  gap: 0.75rem;
+  margin: 0.8rem 0 0;
+}
+
+.readings-en-item dt {
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--liturgical-color, var(--color-terracotta));
+}
+
+.readings-en-item dd {
+  margin: 0.15rem 0 0;
+  font-size: 1.05rem;
+}
+
+.readings-en-audio {
+  margin-top: 1.4rem;
+  display: grid;
+  gap: 0.5rem;
+}
+
+.readings-en-audio .liturgy-label {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+}
+
+.readings-en-audio audio {
+  width: 100%;
+}
