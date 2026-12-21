@@ -575,12 +575,20 @@ export default function RosaryGuide({ layoutData }) {
       <div className="rosary-visual-guide">
         <h4>{t('Guia Visual de Posição das Contas')}</h4>
         <img
-          className="terco-guide-img"
+          className="terco-guide-img terco-guide-img--claro"
           src="/img2/passo-a-passo-como-rezar-o-terco.webp"
           width="607"
           height="885"
           loading="lazy"
           alt={t('Guia visual ilustrado para rezar o terço')}
+        />
+        <img
+          className="terco-guide-img terco-guide-img--escuro"
+          src="/img2/passo-a-passo-como-rezar-o-terco-escuro.webp"
+          width="607"
+          height="885"
+          loading="lazy"
+          alt="Guia visual ilustrado para rezar o terço"
         />
       </div>
     </div>
