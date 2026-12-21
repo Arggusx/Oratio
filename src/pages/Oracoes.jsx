@@ -12,13 +12,14 @@ import { LoadMoreButton } from '../components/LoadMore';
 import FilterPanel from '../components/FilterPanel';
 import { useLoadMore } from '../utils/useLoadMore';
 import { moments } from '../data/prayers';
-import { usePrayers, useRosaryContent } from '../i18n/content';
-import { saints, intentions, getSaint } from '../data/saints';
+import { usePrayers, useRosaryContent, useSaints } from '../i18n/content';
+import { intentions } from '../data/saints';
 import { normalizeText } from '../utils/liturgicalCalendar';
 import { msg, useT } from '../i18n';
 
 function PrayerAccordion({ prayer, isOpen, onToggle }) {
   const t = useT('prayers');
+  const { getSaint } = useSaints();
   const saint = prayer.saint ? getSaint(prayer.saint) : null;
 
   return (
@@ -119,6 +120,7 @@ function NovenaIcon() {
 export default function Oracoes() {
   const t = useT('prayers');
   const prayers = usePrayers();
+  const { saints, getSaint } = useSaints();
   const { traditionalRosaryData, nordicRosaryData } = useRosaryContent();
   // A aba fica na URL (?secao=oracoes) para poder ser compartilhada.
   const [searchParams, setSearchParams] = useSearchParams();
@@ -138,7 +140,7 @@ export default function Oracoes() {
       const saintName = p.saint ? getSaint(p.saint)?.name ?? '' : '';
       return normalizeText(`${t(p.category)} ${p.title} ${p.text} ${saintName}`).includes(q);
     });
-  }, [query, prayers, t]);
+  }, [query, prayers, t, getSaint]);
   const filtered = useMemo(() => searched.filter((p) => matchesFilters(p, filters)), [searched, filters]);
 
   // Com busca ou filtro ativo, mostra todas as orações encontradas.

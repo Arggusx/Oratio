@@ -2,7 +2,6 @@ import { useMemo, useRef, useState } from 'react';
 import { motion } from 'framer-motion';
 import { Link } from '../i18n/router';
 import { ChevronLeft, ChevronRight, Search, X, CalendarDays } from 'lucide-react';
-import { getSaint } from '../data/saints';
 import Bell from '../components/anim/Bell';
 import LiturgicalYearRing from '../components/anim/LiturgicalYearRing';
 import LiturgicalCycles from '../components/LiturgicalCycles';
@@ -18,6 +17,7 @@ import {
   normalizeText,
 } from '../utils/liturgicalCalendar';
 import { msg, useDates, useT } from '../i18n';
+import { useSaints } from '../i18n/content';
 
 const ALL_TYPES = Object.keys(EVENT_TYPES);
 
@@ -60,6 +60,7 @@ function TypeBadges({ types }) {
 export default function Calendario() {
   const t = useT('calendar');
   const dates = useDates();
+  const { getSaint } = useSaints();
   const todayKey = toKey(new Date());
   const [year, setYear] = useState(new Date().getFullYear());
   // Filtro "Mostrar só": nenhuma escolha mostra todas as datas.
@@ -80,8 +81,8 @@ export default function Calendario() {
 
   // Nomes e notas no idioma da página (a busca também procura no nome traduzido).
   const events = useMemo(
-    () => new Map([...getYearEvents(year)].map(([key, list]) => [key, list.map((e) => localizeEvent(e, t, dates.tag))])),
-    [year, t, dates.tag],
+    () => new Map([...getYearEvents(year)].map(([key, list]) => [key, list.map((e) => localizeEvent(e, t, dates.tag, getSaint))])),
+    [year, t, dates.tag, getSaint],
   );
   const normalizedQuery = normalizeText(query.trim());
 

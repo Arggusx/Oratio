@@ -26,9 +26,9 @@ export const RECOGNITION = {
 };
 
 export const ERAS = [
-  { id: 'antigos', label: 'Até o ano 1300', test: (y) => y < 1300 },
-  { id: 'medievais', label: '1300 a 1800', test: (y) => y >= 1300 && y < 1800 },
-  { id: 'recentes', label: 'Desde 1800', test: (y) => y >= 1800 },
+  { id: 'antigos', label: msg('Até o ano 1300'), test: (y) => y < 1300 },
+  { id: 'medievais', label: msg('1300 a 1800'), test: (y) => y >= 1300 && y < 1800 },
+  { id: 'recentes', label: msg('Desde 1800'), test: (y) => y >= 1800 },
 ];
 
 export const eucharisticMiracles = [

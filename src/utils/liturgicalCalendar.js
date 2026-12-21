@@ -185,12 +185,21 @@ export function ordinal(n, tag = 'pt-BR') {
 
 const fill = (key, n) => key.replace('{nth}', ordinal(n));
 
-/** Evento com nome e nota no idioma da página (t de useT, tag do idioma). */
-export const localizeEvent = (e, t, tag) => ({
-  ...e,
-  name: e.nameVars ? t(e.nameKey, { nth: ordinal(e.nameVars.n, tag) }) : t(e.name),
-  note: e.note && t(e.note),
-});
+/**
+ * Evento com nome e nota no idioma da página (t de useT, tag do idioma).
+ * Festas de santos usam o nome e a nota do santo no idioma (getSaint de useSaints).
+ */
+export function localizeEvent(e, t, tag, getSaint) {
+  if (e.types.includes('festaSanto') && getSaint && e.saints?.length) {
+    const saint = getSaint(e.saints[0]);
+    if (saint) return { ...e, name: saint.feastName ?? saint.name, note: saint.feastNote };
+  }
+  return {
+    ...e,
+    name: e.nameVars ? t(e.nameKey, { nth: ordinal(e.nameVars.n, tag) }) : t(e.name),
+    note: e.note && t(e.note),
+  };
+}
 
 /**
  * Lista todos os dias marcados do ano.

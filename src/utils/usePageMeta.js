@@ -5,6 +5,7 @@ import { getTrail } from '../data/trails';
 import { getCantico, hasLyrics, hasPage } from '../data/canticos';
 import { JORNADA_ATIVA } from './features';
 import { loadNamespace, translate } from '../i18n/translate.js';
+import { loadLocalizedData } from '../i18n/dataLoader.js';
 import { DEFAULT_LOCALE, LOCALES, LOCALE_IDS } from '../i18n/locales';
 import { isTranslated, localizePath, toCanonical } from '../i18n/routes';
 
@@ -150,8 +151,9 @@ function localizeStatic(meta, tr) {
  * Título, descrição e noindex de um caminho canônico (em português) no idioma pedido.
  * Para o inglês, as traduções vêm de src/locales/en/meta.js (baixe antes com loadNamespace(locale, 'meta')).
  */
-export function metaFor(rawPathname, locale = DEFAULT_LOCALE) {
+export function metaFor(rawPathname, locale = DEFAULT_LOCALE, localized = {}) {
   const tr = (text, vars) => translate(locale, 'meta', text, vars);
+  tr.localized = localized;
   // O React Router aceita "/home/leituras/" como "/home/leituras".
   const pathname = rawPathname.length > 1 ? rawPathname.replace(/\/+$/, '') : rawPathname;
   const base = pageMeta(pathname, tr);
@@ -166,8 +168,10 @@ function pageMeta(pathname, tr) {
 
   const saintMatch = pathname.match(/^\/home\/santos\/([^/]+)$/);
   if (saintMatch) {
-    const saint = getSaint(saintMatch[1]);
-    if (!saint) return notFound();
+    const ptSaint = getSaint(saintMatch[1]);
+    if (!ptSaint) return notFound();
+    // Nome e título do santo no idioma, quando o conteúdo traduzido já foi baixado (ver usePageMeta).
+    const saint = { ...ptSaint, ...(tr.localized.saints?.[ptSaint.slug] ?? {}) };
     return {
       title: pageTitle(tr('{nome}: história e oração', { nome: saint.name }), saint.name),
       description: clampDescription(
@@ -216,7 +220,8 @@ function pageMeta(pathname, tr) {
 
   const novenaMatch = pathname.match(/^\/home\/novenas\/([^/]+)$/);
   if (novenaMatch) {
-    const novena = getNovena(novenaMatch[1]);
+    const ptNovena = getNovena(novenaMatch[1]);
+    const novena = ptNovena && { ...ptNovena, ...(tr.localized.novenas?.[ptNovena.id] ?? {}) };
     if (!novena) return notFound();
     return {
       title: pageTitle(novena.title),
@@ -315,9 +320,13 @@ export default function usePageMeta(pathname) {
     let alive = true;
     const { locale, path } = toCanonical(pathname);
     const url = absoluteUrl(pathname);
-    loadNamespace(locale, 'meta').then(() => {
+    Promise.all([
+      loadNamespace(locale, 'meta'),
+      loadLocalizedData(locale, 'saints'),
+      loadLocalizedData(locale, 'novenas'),
+    ]).then(([, saints, novenas]) => {
       if (!alive) return;
-      const meta = metaFor(path, locale);
+      const meta = metaFor(path, locale, { saints: saints?.saints, novenas: novenas?.novenas });
       applyMeta(meta, url, locale, meta.noindex ? [] : alternatesFor(path));
     });
     return () => {

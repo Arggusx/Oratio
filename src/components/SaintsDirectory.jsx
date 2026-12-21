@@ -2,7 +2,8 @@ import { useMemo, useState } from 'react';
 import { Link } from '../i18n/router';
 import { motion } from 'framer-motion';
 import { ArrowRight, CalendarDays, Search } from 'lucide-react';
-import { saints, intentions, formatFeast } from '../data/saints';
+import { intentions, formatFeast } from '../data/saints';
+import { useSaints } from '../i18n/content';
 import { saintImages } from '../data/imageCredits';
 import { normalizeText } from '../utils/liturgicalCalendar';
 import { LoadMoreButton } from './LoadMore';
@@ -16,7 +17,7 @@ const PAGE_SIZE = 12;
 /** Retrato do santo num medalhão; sem imagem livre disponível, mostra a inicial do nome. */
 export function SaintInitial({ saint, large = false }) {
   const image = saintImages[saint.slug];
-  const letter = saint.name.replace(/^(São|Santa|Santo)\s/, '').charAt(0);
+  const letter = saint.name.replace(/^(São|Santa|Santo|Saints?)\s/, '').charAt(0);
   return (
     <span className={`saint-initial ${large ? 'is-large' : ''} ${image ? 'has-image' : ''}`} aria-hidden="true">
       {image ? (
@@ -44,13 +45,14 @@ export function SaintInitial({ saint, large = false }) {
 export default function SaintsDirectory() {
   const t = useT('saints');
   const { info } = useLocale();
+  const { saints } = useSaints();
   const [query, setQuery] = useState('');
   const [activeIntention, setActiveIntention] = useState(null);
 
   const searched = useMemo(() => {
     const q = normalizeText(query);
     return saints.filter((s) => normalizeText(`${s.name} ${s.title} ${s.patronOf.join(' ')}`).includes(q));
-  }, [query]);
+  }, [query, saints]);
   const shown = useMemo(
     () => searched.filter((s) => !activeIntention || s.intentions.includes(activeIntention)),
     [searched, activeIntention]

@@ -18,7 +18,7 @@ import { useSeason } from '../utils/useSeasonTheme';
 import FilterPanel from '../components/FilterPanel';
 import { LoadMoreButton } from '../components/LoadMore';
 import Angel from '../components/anim/Angel';
-import { useT } from '../i18n';
+import { useLocale, useT } from '../i18n';
 
 // Quantos cânticos aparecem antes do botão "Ver mais".
 const PAGE_SIZE = 12;
@@ -74,6 +74,7 @@ function canticoCard(cantico, t) {
 
 export default function Canticos() {
   const t = useT('hymns');
+  const { locale } = useLocale();
   const { theme } = useSeason();
   const todaySeason = canticoSeasons.some((s) => s.id === seasonFromTheme(theme)) ? seasonFromTheme(theme) : null;
 
@@ -102,6 +103,11 @@ export default function Canticos() {
       <p className="lead">
         {t('Cânticos para cada momento da Missa, da entrada ao canto final, com os tempos do ano em que cabem melhor. Os hinos antigos têm a letra completa e a tradução; os demais trazem o autor e onde encontrar a letra.')}
       </p>
+      {locale !== 'pt' && (
+        <p className="prayer-accordion-note">
+          {t('Os cânticos são do repertório das Missas no Brasil e aparecem no original, em português ou latim.')}
+        </p>
+      )}
 
       <div className="search-wrapper" style={{ marginTop: '1.5rem' }}>
         <Search size={16} className="search-icon" />

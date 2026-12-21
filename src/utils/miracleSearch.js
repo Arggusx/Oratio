@@ -71,8 +71,8 @@ export function nearestMiracles(miracles, coords, limit = 5) {
     .slice(0, limit);
 }
 
-export const formatKm = (km) =>
-  km < 1 ? 'aqui' : `${Math.round(km).toLocaleString('pt-BR')} km`;
+export const formatKm = (km, tag = 'pt-BR', here = 'aqui') =>
+  km < 1 ? here : `${Math.round(km).toLocaleString(tag)} km`;
 
 /* ---------- Lugares (Photon) ---------- */
 

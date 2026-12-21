@@ -1,6 +1,6 @@
 import { motion } from 'framer-motion';
 import FlipCard from './anim/FlipCard';
-import { symbols } from '../data/symbols';
+import { useSymbols } from '../i18n/content';
 import { LoadMoreButton } from './LoadMore';
 import { useLoadMore } from '../utils/useLoadMore';
 import { useT } from '../i18n';
@@ -9,6 +9,7 @@ const PAGE_SIZE = 6;
 
 export default function SymbolsSection() {
   const t = useT('faith');
+  const symbols = useSymbols();
   const { listed, remaining, showMore } = useLoadMore(symbols, PAGE_SIZE);
 
   return (

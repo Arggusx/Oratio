@@ -23,4 +23,5 @@ export default {
   'Depois da confissão, a lista não importa mais: os pecados perdoados são esquecidos por Deus (Is 43,25). Veja também <oracoes>as orações</oracoes> e as dúvidas sobre os sacramentos na <escola>Escola da Fé</escola>.': 'After Confession, the list no longer matters: forgiven sins are forgotten by God (Is 43:25). See also <oracoes>the prayers</oracoes> and the questions about the sacraments in the <escola>School of Faith</escola>.',
   'Sacramento da Reconciliação': 'Sacrament of Reconciliation',
   'Um roteiro para se preparar para a confissão: reze, marque o que se aplica a você e leve a lista com você.': 'A guide to prepare for Confession: pray, check what applies to you and take the list with you.',
+  'Remover: {item}': 'Remove: {item}',
 };

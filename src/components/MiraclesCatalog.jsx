@@ -3,7 +3,8 @@ import { createPortal } from 'react-dom';
 import { Link } from '../i18n/router';
 import { ExternalLink } from 'lucide-react';
 import { useJourney } from '../utils/journeyStore';
-import { eucharisticMiracles, ERAS } from '../data/eucharisticMiracles';
+import { ERAS } from '../data/eucharisticMiracles';
+import { useMiracles } from '../i18n/content';
 import MiracleCard from './MiracleCard';
 import MiracleGlobePreview from './miracles/MiracleGlobePreview';
 
@@ -12,24 +13,28 @@ const MiracleGlobe = lazy(() => import('./miracles/MiracleGlobe'));
 import { LoadMoreButton } from './LoadMore';
 import { useLoadMore } from '../utils/useLoadMore';
 import FilterPanel from './FilterPanel';
-import { useT } from '../i18n';
+import { useLocale, useT } from '../i18n';
 
 const PAGE_SIZE = 6;
 
-const byYear = [...eucharisticMiracles].sort((a, b) => a.year - b.year);
-
-const countries = Object.entries(
-  byYear.reduce((acc, m) => ({ ...acc, [m.country]: (acc[m.country] ?? 0) + 1 }), {})
-).sort(([a], [b]) => a.localeCompare(b, 'pt-BR'));
-
-const filterGroups = [
-  { id: 'country', label: 'País', options: countries.map(([name]) => ({ id: name, label: name })) },
-  { id: 'era', label: 'Época', options: ERAS.map((e) => ({ id: e.id, label: e.label })) },
-];
+// Filtros: o id do país é o nome em português (countryId); o rótulo vem no idioma da página.
+function filterGroupsFor(list, t, tag) {
+  const countries = new Map(list.map((m) => [m.countryId, m.country]));
+  return [
+    {
+      id: 'country',
+      label: t('País'),
+      options: [...countries]
+        .sort(([, a], [, b]) => a.localeCompare(b, tag))
+        .map(([id, label]) => ({ id, label })),
+    },
+    { id: 'era', label: t('Época'), options: ERAS.map((e) => ({ id: e.id, label: t(e.label) })) },
+  ];
+}
 
 function matchesFilters(m, { country, era }) {
   const eraTest = ERAS.find((e) => e.id === era)?.test;
-  return (!country || m.country === country) && (!eraTest || eraTest(m.year));
+  return (!country || m.countryId === country) && (!eraTest || eraTest(m.year));
 }
 
 /**
@@ -38,6 +43,10 @@ function matchesFilters(m, { country, era }) {
  */
 export default function MiraclesCatalog({ focusId = null }) {
   const t = useT('faith');
+  const { info } = useLocale();
+  const miracles = useMiracles();
+  const byYear = useMemo(() => [...miracles].sort((a, b) => a.year - b.year), [miracles]);
+  const filterGroups = useMemo(() => filterGroupsFor(byYear, t, info.tag), [byYear, t, info.tag]);
   const { miracles: visited } = useJourney();
   const [filters, setFilters] = useState({ country: null, era: null });
   const focused = byYear.find((m) => m.id === focusId);
@@ -50,7 +59,7 @@ export default function MiraclesCatalog({ focusId = null }) {
     requestAnimationFrame(() => globeButton.current?.querySelector('button')?.focus());
   };
 
-  const shown = useMemo(() => byYear.filter((m) => matchesFilters(m, filters)), [filters]);
+  const shown = useMemo(() => byYear.filter((m) => matchesFilters(m, filters)), [filters, byYear]);
 
   const { listed, remaining, showMore } = useLoadMore(shown, PAGE_SIZE, {
     showAll: Object.values(filters).some(Boolean),

@@ -15,8 +15,8 @@ const allItems = examination.flatMap((part) =>
 function listAsText(selected, custom, t, today) {
   const groups = new Map();
   for (const item of selected) {
-    const title = `${item.commandment.title} (${item.commandment.subtitle})`;
-    groups.set(title, [...(groups.get(title) ?? []), item.text]);
+    const title = `${t(item.commandment.title)} (${t(item.commandment.subtitle)})`;
+    groups.set(title, [...(groups.get(title) ?? []), t(item.text)]);
   }
   if (custom.length > 0) groups.set(t('Outros'), custom.map((c) => c.text));
   const body = [...groups].map(([title, items]) => [title, ...items.map((item) => `- ${item}`)].join('\n')).join('\n\n');
@@ -132,9 +132,9 @@ export default function ConfessionGuide({ header = null }) {
               <span className="confession-step-number" aria-hidden="true">{i + 1}</span>
               <strong>
                 <span className="sr-only">{t('Passo {n}:', { n: i + 1 })} </span>
-                {title}
+                {t(title)}
               </strong>
-              <span>{text}</span>
+              <span>{t(text)}</span>
             </article>
           ))}
         </ScrollRail>
@@ -148,16 +148,16 @@ export default function ConfessionGuide({ header = null }) {
 
         {examination.map((part) => (
           <div key={part.id} className="exam-part">
-            <h3 className="exam-part-title">{part.title}</h3>
-            {part.note && <p className="exam-part-note">{part.note}</p>}
+            <h3 className="exam-part-title">{t(part.title)}</h3>
+            {part.note && <p className="exam-part-note">{t(part.note)}</p>}
             {part.commandments.map((c) => {
               const count = c.items.filter((_, i) => checked.has(`${c.id}-${i}`)).length;
               return (
                 <details key={c.id} className="exam-group">
                   <summary>
                     <span>
-                      <strong>{c.title}</strong>
-                      <small>{c.subtitle}</small>
+                      <strong>{t(c.title)}</strong>
+                      <small>{t(c.subtitle)}</small>
                     </span>
                     {count > 0 && <span className="exam-count">{count}</span>}
                     <ChevronDown size={18} className="exam-chevron" aria-hidden="true" />
@@ -172,7 +172,7 @@ export default function ConfessionGuide({ header = null }) {
                             <span className="exam-box" aria-hidden="true">
                               <Check size={14} />
                             </span>
-                            {text}
+                            {t(text)}
                           </label>
                         </li>
                       );
@@ -221,8 +221,8 @@ export default function ConfessionGuide({ header = null }) {
           <ol className="exam-summary-list">
             {selected.map((item) => (
               <li key={item.key}>
-                {item.text}
-                <small>{item.commandment.title}</small>
+                {t(item.text)}
+                <small>{t(item.commandment.title)}</small>
               </li>
             ))}
             {custom.map((item) => (
@@ -232,7 +232,7 @@ export default function ConfessionGuide({ header = null }) {
                   type="button"
                   className="exam-remove"
                   onClick={() => setCustom(custom.filter((c) => c.key !== item.key))}
-                  aria-label={`Remover: ${item.text}`}
+                  aria-label={t('Remover: {item}', { item: item.text })}
                 >
                   <X size={14} />
                 </button>
