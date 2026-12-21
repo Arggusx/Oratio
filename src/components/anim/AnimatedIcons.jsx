@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
+import { useT } from '../../i18n';
 
 /** Ícone de copiar que, ao concluir, vira um "certo" desenhado. */
 export function CopyCheckIcon({ done, size = 16 }) {
@@ -25,6 +26,7 @@ export function DoveIcon({ fly, size = 22 }) {
 
 /** Botão "Amém" ao fim de uma oração: o coração pulsa e pequenas cruzes sobem. */
 export function AmenButton() {
+  const t = useT();
   const [on, setOn] = useState(false);
   const timer = useRef(null);
   useEffect(() => () => clearTimeout(timer.current), []);
@@ -48,7 +50,7 @@ export function AmenButton() {
       <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" className="fx-amen-heart">
         <path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z" />
       </svg>
-      Amém
+      {t('Amém')}
     </button>
   );
 }

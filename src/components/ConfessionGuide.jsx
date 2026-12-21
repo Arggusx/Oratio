@@ -2,11 +2,10 @@ import { useState } from 'react';
 import { Link } from '../i18n/router';
 import { Check, ChevronDown, Copy, Download, Plus, Printer, Share2, ShieldCheck, Trash2, X } from 'lucide-react';
 import { examination, confessionSteps } from '../data/examination';
-import { prayers } from '../data/prayers';
+import { usePrayers } from '../i18n/content';
 import ScrollRail from './ScrollRail';
 import { useLocale, useT } from '../i18n';
 
-const contrition = prayers.find((p) => p.id === 'ato-de-contricao');
 
 const allItems = examination.flatMap((part) =>
   part.commandments.flatMap((c) => c.items.map((text, i) => ({ key: `${c.id}-${i}`, text, commandment: c })))
@@ -34,6 +33,7 @@ function listAsText(selected, custom, t, today) {
 export default function ConfessionGuide({ header = null }) {
   const t = useT('confession');
   const { info } = useLocale();
+  const contrition = usePrayers().find((p) => p.id === 'ato-de-contricao');
   const today = new Date().toLocaleDateString(info.tag);
   const asText = () => listAsText(selected, custom, t, today);
   const [exported, setExported] = useState('');

@@ -166,4 +166,6 @@ export default {
   'Hoje, {n} pessoas rezaram o terço no Oratio': 'Today, {n} people prayed the Rosary on Oratio',
   'Ver na Jornada': 'See in the Journey',
   'Rezei este passo': 'I prayed this step',
+  '{n}º': '{n}.',
+  'Sem versão tradicional neste idioma: a oração aparece em português.': 'No traditional version in this language: the prayer is shown in Portuguese.',
 };

@@ -1,10 +1,11 @@
 import { motion, AnimatePresence } from 'framer-motion';
 import { X } from 'lucide-react';
-import { mysteriesData } from '../data/mysteries';
+import { useRosaryContent } from '../i18n/content';
 import { useT } from '../i18n';
 
 export default function NordicModal({ isOpen, onClose, mysteryType }) {
   const t = useT('prayers');
+  const { mysteriesData } = useRosaryContent();
   if (!mysteryType) return null;
   
   const data = mysteriesData[mysteryType];

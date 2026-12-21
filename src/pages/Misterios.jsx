@@ -1,10 +1,8 @@
 import { motion } from 'framer-motion';
-import { mysteriesData } from '../data/mysteries';
+import { useRosaryContent } from '../i18n/content';
 import Candle from '../components/anim/Candle';
 import ScrollRail from '../components/ScrollRail';
 import { useT } from '../i18n';
-
-const mysteries = Object.values(mysteriesData);
 
 const cardVariants = {
   hidden: { opacity: 0, y: 20 },
@@ -21,6 +19,7 @@ const cardVariants = {
 
 export default function Misterios() {
   const t = useT('prayers');
+  const mysteries = Object.values(useRosaryContent().mysteriesData);
   return (
     <main className="page">
       <div className="page-title-row">
@@ -56,7 +55,7 @@ export default function Misterios() {
             <div className="mystery-content">
               <ol>
                 {mystery.mysteries.map((m) => (
-                  <li key={m.id}><strong>{m.id}º</strong> {m.text}</li>
+                  <li key={m.id}><strong>{t('{n}º', { n: m.id })}</strong> {m.text}</li>
                 ))}
               </ol>
             </div>

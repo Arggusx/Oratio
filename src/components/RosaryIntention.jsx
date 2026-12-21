@@ -1,10 +1,9 @@
 import { Link } from '../i18n/router';
 import { ArrowRight, Gift, HandHeart, Heart } from 'lucide-react';
 import FilterPanel from './FilterPanel';
-import { MAX_INTENTIONS, decadePlan, rosaryIntentions } from '../data/rosaryIntentions';
+import { MAX_INTENTIONS, decadePlan } from '../data/rosaryIntentions';
 import { useT } from '../i18n';
-
-const OPTIONS = rosaryIntentions.map((i) => ({ id: i.id, label: i.short }));
+import { useRosaryContent } from '../i18n/content';
 
 /**
  * Intenções do terço, atrás de um botão como o dos filtros: a pessoa escolhe uma ou mais
@@ -13,6 +12,7 @@ const OPTIONS = rosaryIntentions.map((i) => ({ id: i.id, label: i.short }));
  */
 export default function RosaryIntention({ selected, onChange }) {
   const t = useT('prayers');
+  const OPTIONS = useRosaryContent().intentions.map((i) => ({ id: i.id, label: i.short }));
   const plan = decadePlan(selected);
 
   return (

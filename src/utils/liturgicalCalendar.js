@@ -153,28 +153,44 @@ export function getTodayMysteryKey(date = new Date()) {
   }
 }
 
-const ORDINALS = ['', '1º', '2º', '3º', '4º', '5º', '6º', '7º'];
+// Nome do domingo como chave de tradução + número (ver localizeEvent).
+const SUNDAY_KEYS = {
+  advento: msg('{nth} Domingo do Advento'),
+  quaresma: msg('{nth} Domingo da Quaresma'),
+  pascoa: msg('{nth} Domingo da Páscoa'),
+  comum: msg('{nth} Domingo do Tempo Comum'),
+};
 
-function sundayName(date, k) {
-  if (date >= k.advent1 && date < k.christmas) {
-    return `${ORDINALS[daysBetween(k.advent1, date) / 7 + 1]} Domingo do Advento`;
-  }
+function sundayLabel(date, k) {
+  if (date >= k.advent1 && date < k.christmas) return { key: SUNDAY_KEYS.advento, n: daysBetween(k.advent1, date) / 7 + 1 };
   if (date > k.ashWednesday && date < k.palmSunday) {
-    return `${ORDINALS[Math.ceil(daysBetween(k.ashWednesday, date) / 7)]} Domingo da Quaresma`;
+    return { key: SUNDAY_KEYS.quaresma, n: Math.ceil(daysBetween(k.ashWednesday, date) / 7) };
   }
-  if (date > k.easter && date < k.pentecost) {
-    const n = daysBetween(k.easter, date) / 7 + 1;
-    return `${ORDINALS[n]} Domingo da Páscoa`;
-  }
+  if (date > k.easter && date < k.pentecost) return { key: SUNDAY_KEYS.pascoa, n: daysBetween(k.easter, date) / 7 + 1 };
   if (date > k.baptism && date < k.ashWednesday) {
     const firstSunday = sundayOnOrAfter(addDays(k.baptism, 1));
-    return `${daysBetween(firstSunday, date) / 7 + 2}º Domingo do Tempo Comum`;
+    return { key: SUNDAY_KEYS.comum, n: daysBetween(firstSunday, date) / 7 + 2 };
   }
-  if (date > k.pentecost && date < k.advent1) {
-    return `${34 - daysBetween(date, k.christKing) / 7}º Domingo do Tempo Comum`;
-  }
-  return 'Domingo';
+  if (date > k.pentecost && date < k.advent1) return { key: SUNDAY_KEYS.comum, n: 34 - daysBetween(date, k.christKing) / 7 };
+  return { key: msg('Domingo'), n: null };
 }
+
+const EN_SUFFIX = { one: 'st', two: 'nd', few: 'rd', other: 'th' };
+
+/** Número ordinal curto no idioma: 3º, 3rd. */
+export function ordinal(n, tag = 'pt-BR') {
+  if (!tag.startsWith('en')) return `${n}º`;
+  return `${n}${EN_SUFFIX[new Intl.PluralRules('en', { type: 'ordinal' }).select(n)]}`;
+}
+
+const fill = (key, n) => key.replace('{nth}', ordinal(n));
+
+/** Evento com nome e nota no idioma da página (t de useT, tag do idioma). */
+export const localizeEvent = (e, t, tag) => ({
+  ...e,
+  name: e.nameVars ? t(e.nameKey, { nth: ordinal(e.nameVars.n, tag) }) : t(e.name),
+  note: e.note && t(e.note),
+});
 
 /**
  * Lista todos os dias marcados do ano.
@@ -185,7 +201,7 @@ export function getYearEvents(year) {
   const events = new Map();
 
   // saintSlugs: santos com página no site ligados a este evento.
-  const add = (date, name, types, note, saintSlugs = []) => {
+  const add = (date, name, types, note, saintSlugs = [], extra = {}) => {
     const key = toKey(date);
     const list = events.get(key) ?? [];
     const existing = list.find((e) => e.name === name);
@@ -194,36 +210,36 @@ export function getYearEvents(year) {
       existing.saints = [...new Set([...existing.saints, ...saintSlugs])];
       if (note && !existing.note) existing.note = note;
     } else {
-      list.push({ name, types: [...types], note, saints: [...saintSlugs] });
+      list.push({ name, types: [...types], note, saints: [...saintSlugs], ...extra });
     }
     events.set(key, list);
   };
 
   // ── Solenidades e festas móveis ──
-  add(k.epiphany, 'Epifania do Senhor', ['solenidade'], 'No Brasil, celebrada no domingo entre 2 e 8 de janeiro.');
-  add(k.baptism, 'Batismo do Senhor', ['solenidade'], 'Encerra o Tempo do Natal.');
-  add(addDays(k.easter, -48), 'Carnaval', ['facultativo']);
-  add(addDays(k.easter, -47), 'Carnaval', ['facultativo']);
-  add(k.ashWednesday, 'Quarta-feira de Cinzas', ['solenidade', 'facultativo'], 'Início da Quaresma. Dia de jejum e abstinência. Ponto facultativo até as 14h.');
-  add(k.palmSunday, 'Domingo de Ramos da Paixão do Senhor', ['solenidade']);
-  add(k.holyThursday, 'Quinta-feira Santa — Ceia do Senhor', ['solenidade'], 'Início do Tríduo Pascal.');
-  add(k.goodFriday, 'Sexta-feira Santa — Paixão do Senhor', ['solenidade', 'feriado'], 'Dia de jejum e abstinência.');
-  add(k.holySaturday, 'Sábado Santo — Vigília Pascal', ['solenidade']);
-  add(k.easter, 'Domingo de Páscoa da Ressurreição do Senhor', ['solenidade']);
-  add(k.divineMercy, '2º Domingo da Páscoa — Divina Misericórdia', ['solenidade']);
-  add(k.ascension, 'Ascensão do Senhor', ['solenidade'], 'No Brasil, transferida para o domingo.');
-  add(k.pentecost, 'Domingo de Pentecostes', ['solenidade'], 'Encerra o Tempo Pascal.');
-  add(k.trinity, 'Santíssima Trindade', ['solenidade']);
-  add(k.corpusChristi, 'Corpus Christi — Santíssimo Corpo e Sangue de Cristo', ['santo', 'solenidade', 'facultativo']);
-  add(k.sacredHeart, 'Sagrado Coração de Jesus', ['solenidade']);
-  add(k.christKing, 'Nosso Senhor Jesus Cristo, Rei do Universo', ['solenidade'], 'Último domingo do Tempo Comum.');
-  add(k.advent1, '1º Domingo do Advento', ['solenidade'], 'Início do Ano Litúrgico.');
+  add(k.epiphany, msg('Epifania do Senhor'), ['solenidade'], msg('No Brasil, celebrada no domingo entre 2 e 8 de janeiro.'));
+  add(k.baptism, msg('Batismo do Senhor'), ['solenidade'], msg('Encerra o Tempo do Natal.'));
+  add(addDays(k.easter, -48), msg('Carnaval'), ['facultativo']);
+  add(addDays(k.easter, -47), msg('Carnaval'), ['facultativo']);
+  add(k.ashWednesday, msg('Quarta-feira de Cinzas'), ['solenidade', 'facultativo'], msg('Início da Quaresma. Dia de jejum e abstinência. Ponto facultativo até as 14h.'));
+  add(k.palmSunday, msg('Domingo de Ramos da Paixão do Senhor'), ['solenidade']);
+  add(k.holyThursday, msg('Quinta-feira Santa — Ceia do Senhor'), ['solenidade'], msg('Início do Tríduo Pascal.'));
+  add(k.goodFriday, msg('Sexta-feira Santa — Paixão do Senhor'), ['solenidade', 'feriado'], msg('Dia de jejum e abstinência.'));
+  add(k.holySaturday, msg('Sábado Santo — Vigília Pascal'), ['solenidade']);
+  add(k.easter, msg('Domingo de Páscoa da Ressurreição do Senhor'), ['solenidade']);
+  add(k.divineMercy, msg('2º Domingo da Páscoa — Divina Misericórdia'), ['solenidade']);
+  add(k.ascension, msg('Ascensão do Senhor'), ['solenidade'], msg('No Brasil, transferida para o domingo.'));
+  add(k.pentecost, msg('Domingo de Pentecostes'), ['solenidade'], msg('Encerra o Tempo Pascal.'));
+  add(k.trinity, msg('Santíssima Trindade'), ['solenidade']);
+  add(k.corpusChristi, msg('Corpus Christi — Santíssimo Corpo e Sangue de Cristo'), ['santo', 'solenidade', 'facultativo']);
+  add(k.sacredHeart, msg('Sagrado Coração de Jesus'), ['solenidade']);
+  add(k.christKing, msg('Nosso Senhor Jesus Cristo, Rei do Universo'), ['solenidade'], msg('Último domingo do Tempo Comum.'));
+  add(k.advent1, msg('1º Domingo do Advento'), ['solenidade'], msg('Início do Ano Litúrgico.'));
 
   // Sagrada Família: domingo na oitava do Natal ou, se não houver, 30 de dezembro.
   const holyFamilySunday = sundayOnOrAfter(makeDate(year, 12, 26));
   add(
     holyFamilySunday.getFullYear() === year ? holyFamilySunday : makeDate(year, 12, 30),
-    'Sagrada Família de Jesus, Maria e José',
+    msg('Sagrada Família de Jesus, Maria e José'),
     ['solenidade']
   );
 
@@ -231,35 +247,35 @@ export function getYearEvents(year) {
   let joseph = makeDate(year, 3, 19);
   if (joseph >= k.palmSunday && joseph <= k.easter) joseph = addDays(k.palmSunday, -1);
   else if (joseph.getDay() === 0) joseph = addDays(joseph, 1);
-  add(joseph, 'São José, Esposo da Virgem Maria', ['solenidade']);
+  add(joseph, msg('São José, Esposo da Virgem Maria'), ['solenidade']);
 
   let annunciation = makeDate(year, 3, 25);
   if (annunciation >= k.palmSunday && annunciation <= k.divineMercy) annunciation = addDays(k.divineMercy, 1);
   else if (annunciation.getDay() === 0) annunciation = addDays(annunciation, 1);
-  add(annunciation, 'Anunciação do Senhor', ['solenidade']);
+  add(annunciation, msg('Anunciação do Senhor'), ['solenidade']);
 
   // ── Datas fixas ──
-  add(makeDate(year, 1, 1), 'Santa Maria, Mãe de Deus', ['santo', 'solenidade']);
-  add(makeDate(year, 1, 1), 'Confraternização Universal', ['feriado']);
-  add(makeDate(year, 2, 2), 'Apresentação do Senhor', ['solenidade']);
-  add(makeDate(year, 4, 21), 'Tiradentes', ['feriado']);
-  add(makeDate(year, 5, 1), 'Dia do Trabalho', ['feriado']);
-  add(makeDate(year, 5, 1), 'São José Operário', ['solenidade']);
-  add(makeDate(year, 5, 13), 'Nossa Senhora de Fátima', ['solenidade']);
-  add(makeDate(year, 6, 24), 'Natividade de São João Batista', ['solenidade']);
-  add(sundayOnOrAfter(makeDate(year, 6, 29)), 'São Pedro e São Paulo, Apóstolos', ['solenidade'], 'No Brasil, celebrada no domingo seguinte a 29 de junho.');
-  add(makeDate(year, 8, 6), 'Transfiguração do Senhor', ['solenidade']);
-  add(sundayOnOrAfter(makeDate(year, 8, 15)), 'Assunção de Nossa Senhora', ['solenidade'], 'No Brasil, celebrada no domingo seguinte a 15 de agosto.');
-  add(makeDate(year, 9, 7), 'Independência do Brasil', ['feriado']);
-  add(makeDate(year, 9, 14), 'Exaltação da Santa Cruz', ['solenidade']);
-  add(makeDate(year, 10, 7), 'Nossa Senhora do Rosário', ['solenidade']);
-  add(makeDate(year, 10, 12), 'Nossa Senhora da Conceição Aparecida', ['solenidade', 'feriado'], 'Padroeira do Brasil.');
-  add(sundayOnOrAfter(makeDate(year, 11, 1)), 'Todos os Santos', ['solenidade'], 'No Brasil, celebrada no domingo seguinte a 1º de novembro.');
-  add(makeDate(year, 11, 2), 'Finados — Comemoração dos Fiéis Defuntos', ['solenidade', 'feriado']);
-  add(makeDate(year, 11, 15), 'Proclamação da República', ['feriado']);
-  add(makeDate(year, 11, 20), 'Dia Nacional de Zumbi e da Consciência Negra', ['feriado']);
-  add(makeDate(year, 12, 8), 'Imaculada Conceição de Nossa Senhora', ['santo', 'solenidade']);
-  add(makeDate(year, 12, 25), 'Natal do Senhor', ['santo', 'solenidade', 'feriado']);
+  add(makeDate(year, 1, 1), msg('Santa Maria, Mãe de Deus'), ['santo', 'solenidade']);
+  add(makeDate(year, 1, 1), msg('Confraternização Universal'), ['feriado']);
+  add(makeDate(year, 2, 2), msg('Apresentação do Senhor'), ['solenidade']);
+  add(makeDate(year, 4, 21), msg('Tiradentes'), ['feriado']);
+  add(makeDate(year, 5, 1), msg('Dia do Trabalho'), ['feriado']);
+  add(makeDate(year, 5, 1), msg('São José Operário'), ['solenidade']);
+  add(makeDate(year, 5, 13), msg('Nossa Senhora de Fátima'), ['solenidade']);
+  add(makeDate(year, 6, 24), msg('Natividade de São João Batista'), ['solenidade']);
+  add(sundayOnOrAfter(makeDate(year, 6, 29)), msg('São Pedro e São Paulo, Apóstolos'), ['solenidade'], msg('No Brasil, celebrada no domingo seguinte a 29 de junho.'));
+  add(makeDate(year, 8, 6), msg('Transfiguração do Senhor'), ['solenidade']);
+  add(sundayOnOrAfter(makeDate(year, 8, 15)), msg('Assunção de Nossa Senhora'), ['solenidade'], msg('No Brasil, celebrada no domingo seguinte a 15 de agosto.'));
+  add(makeDate(year, 9, 7), msg('Independência do Brasil'), ['feriado']);
+  add(makeDate(year, 9, 14), msg('Exaltação da Santa Cruz'), ['solenidade']);
+  add(makeDate(year, 10, 7), msg('Nossa Senhora do Rosário'), ['solenidade']);
+  add(makeDate(year, 10, 12), msg('Nossa Senhora da Conceição Aparecida'), ['solenidade', 'feriado'], msg('Padroeira do Brasil.'));
+  add(sundayOnOrAfter(makeDate(year, 11, 1)), msg('Todos os Santos'), ['solenidade'], msg('No Brasil, celebrada no domingo seguinte a 1º de novembro.'));
+  add(makeDate(year, 11, 2), msg('Finados — Comemoração dos Fiéis Defuntos'), ['solenidade', 'feriado']);
+  add(makeDate(year, 11, 15), msg('Proclamação da República'), ['feriado']);
+  add(makeDate(year, 11, 20), msg('Dia Nacional de Zumbi e da Consciência Negra'), ['feriado']);
+  add(makeDate(year, 12, 8), msg('Imaculada Conceição de Nossa Senhora'), ['santo', 'solenidade']);
+  add(makeDate(year, 12, 25), msg('Natal do Senhor'), ['santo', 'solenidade', 'feriado']);
 
   // ── Festas dos santos com página no site ──
   for (const saint of saints) {
@@ -282,7 +298,8 @@ export function getYearEvents(year) {
     if (sundaySolemnity) {
       sundaySolemnity.types = ['domingo', ...sundaySolemnity.types];
     } else {
-      add(day, sundayName(day, k), ['domingo']);
+      const { key: nameKey, n } = sundayLabel(day, k);
+      add(day, fill(nameKey, n), ['domingo'], undefined, [], n === null ? {} : { nameKey, nameVars: { n } });
     }
   }
 
