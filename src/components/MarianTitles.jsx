@@ -1,7 +1,8 @@
 import { useMemo, useState } from 'react';
 import { motion } from 'framer-motion';
 import { CalendarDays, MapPin } from 'lucide-react';
-import { marianTitles, MARIAN_TYPES } from '../data/marianTitles';
+import { MARIAN_TYPES } from '../data/marianTitles';
+import { useMarianTitles } from '../i18n/content';
 import { marianImages } from '../data/imageCredits';
 import ImageCredit from './ImageCredit';
 import { LoadMoreButton } from './LoadMore';
@@ -21,8 +22,9 @@ const TYPE_HELP = {
 export default function MarianTitles() {
   const t = useT('faith');
   const [type, setType] = useState(ALL);
+  const marianTitles = useMarianTitles();
 
-  const shown = useMemo(() => marianTitles.filter((t) => type === ALL || t.type === type), [type]);
+  const shown = useMemo(() => marianTitles.filter((m) => type === ALL || m.type === type), [type, marianTitles]);
   const { listed, remaining, showMore } = useLoadMore(shown, PAGE_SIZE, { showAll: type !== ALL });
 
   return (

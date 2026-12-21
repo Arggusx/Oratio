@@ -1,9 +1,9 @@
 import { Link } from '../i18n/router';
-import { saints } from '../data/saints';
 import { marianTitles } from '../data/marianTitles';
 import { saintImages, marianImages } from '../data/imageCredits';
 import ImageCredit from '../components/ImageCredit';
 import { useT } from '../i18n';
+import { useSaints } from '../i18n/content';
 
 // Obras de onde vêm os textos dos cânticos publicados com letra (todos em domínio público).
 const CANTICO_SOURCES = [
@@ -54,6 +54,7 @@ function CreditList({ items }) {
 
 export default function Creditos() {
   const t = useT('legal');
+  const { saints } = useSaints();
   const saintItems = saints
     .filter((s) => saintImages[s.slug])
     .map((s) => ({ id: s.slug, name: s.name, image: saintImages[s.slug], to: `/home/santos/${s.slug}` }));

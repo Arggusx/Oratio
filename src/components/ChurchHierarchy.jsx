@@ -1,6 +1,7 @@
 import { useEffect, useRef } from 'react';
 import { motion } from 'framer-motion';
-import { brazilFacts, churchLevels, hierarchy } from '../data/hierarchy';
+import { brazilFacts, churchLevels } from '../data/hierarchy';
+import { useHierarchy } from '../i18n/content';
 import { useT } from '../i18n';
 
 /**
@@ -52,6 +53,7 @@ function RankFigure({ rank }) {
  */
 export default function ChurchHierarchy() {
   const t = useT('faith');
+  const hierarchy = useHierarchy();
   return (
     <section className="hierarchy" aria-labelledby="hierarchy-title">
       <header className="miracles-intro">
@@ -106,8 +108,8 @@ export default function ChurchHierarchy() {
           <ol className="hierarchy-levels">
             {churchLevels.map((level) => (
               <li key={level.title}>
-                <strong>{level.title}</strong>
-                <small>{level.who}</small>
+                <strong>{t(level.title)}</strong>
+                <small>{t(level.who)}</small>
               </li>
             ))}
           </ol>
@@ -118,8 +120,8 @@ export default function ChurchHierarchy() {
           <dl className="hierarchy-brazil">
             {brazilFacts.map((fact) => (
               <div key={fact.title}>
-                <dt>{fact.title}</dt>
-                <dd>{fact.text}</dd>
+                <dt>{t(fact.title)}</dt>
+                <dd>{t(fact.text)}</dd>
               </div>
             ))}
           </dl>

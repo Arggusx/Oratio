@@ -1,0 +1,115 @@
+/* "One Mary, many titles" em inglês (ids de src/data/marianTitles.js). */
+export const marianTitles = {
+  'mae-de-deus': {
+    title: 'Mary, the Holy Mother of God',
+    feast: 'January 1',
+    origin: 'Council of Ephesus, 431',
+    text: 'It is the oldest and most important title. Since Jesus is true God and true man in one person, Mary, who bore him, is the Mother of God (in Greek, “Theotokos”). The title does not say that she existed before God, but that the Son born of her is God.',
+  },
+  'sempre-virgem': {
+    title: 'Ever-Virgin Mary',
+    origin: 'Faith professed since the first centuries',
+    text: 'The Church believes that Mary conceived Jesus by the power of the Holy Spirit and remained a virgin before, during and after giving birth. That is why the liturgy calls her “ever Virgin”, an expression found in very ancient prayers.',
+  },
+  'imaculada-conceicao': {
+    title: 'The Immaculate Conception',
+    feast: 'December 8',
+    origin: 'Pope Pius IX, 1854',
+    text: 'Mary was preserved from original sin from the first instant of her existence, in the womb of her mother, Saint Anne, in view of the merits of Jesus. Note: the title refers to the conception of Mary, not the virginal conception of Jesus. Our Lady of the Conception and Our Lady of Aparecida are representations of this mystery.',
+  },
+  assuncao: {
+    title: 'Our Lady of the Assumption',
+    feast: 'August 15 (in Brazil, on the following Sunday)',
+    origin: 'Pope Pius XII, 1950',
+    text: 'At the end of her earthly life, Mary was taken up body and soul into the glory of Heaven. She is the first to share fully in the Resurrection of Jesus, a sign of what God prepares for all who follow him.',
+  },
+  rainha: {
+    title: 'The Queenship of Mary',
+    feast: 'August 22',
+    origin: 'Feast instituted by Pius XII, 1954',
+    text: 'As Mother of the King, Jesus, Mary is honored as Queen of Heaven and earth. It is the fifth glorious mystery of the Rosary, the Coronation of Mary, which is why so many images show her wearing a crown.',
+  },
+  guadalupe: {
+    title: 'Our Lady of Guadalupe',
+    feast: 'December 12',
+    origin: 'Mexico, 1531',
+    text: 'She appeared to the indigenous Saint Juan Diego on a hill near Mexico City. As a sign for the bishop, her image was imprinted on Juan Diego’s cloak (tilma), which is still kept in the Basilica of Guadalupe. She appears with mestizo features, pregnant, and is the patroness of the Americas.',
+  },
+  gracas: {
+    title: 'Our Lady of Graces',
+    feast: 'November 27',
+    origin: 'Paris, France, 1830',
+    text: 'She appeared to Saint Catherine Labouré, a sister, and asked that a medal be struck with the prayer “O Mary, conceived without sin, pray for us who have recourse to thee”. Because of the graces obtained, it became known as the Miraculous Medal. The rays coming from Mary’s hands represent the graces she bestows.',
+  },
+  'la-salette': {
+    title: 'Our Lady of La Salette',
+    feast: 'September 19',
+    origin: 'French Alps, 1846',
+    text: 'She appeared weeping to two shepherd children, Maximin and Mélanie, in the mountains of La Salette. She asked for conversion, prayer and respect for Sunday and for the name of God. She is remembered as the Lady who weeps for the sins of the world.',
+  },
+  lourdes: {
+    title: 'Our Lady of Lourdes',
+    feast: 'February 11',
+    origin: 'Lourdes, France, 1858',
+    text: 'She appeared 18 times to young Saint Bernadette at the grotto of Massabielle. When Bernadette asked her name, she answered: “I am the Immaculate Conception”, four years after the dogma was proclaimed. A spring flowed from the grotto, and millions of sick people go there on pilgrimage. Her day is the World Day of the Sick.',
+  },
+  fatima: {
+    title: 'Our Lady of Fatima',
+    feast: 'May 13',
+    origin: 'Fatima, Portugal, 1917',
+    text: 'She appeared six times to the shepherd children Lucia, Francisco and Jacinta, asking for prayer, penance and the daily Rosary for peace in the world. At the last apparition, on October 13, thousands of people witnessed the “miracle of the sun”. Francisco and Jacinta were canonized in 2017.',
+  },
+  aparecida: {
+    title: 'Our Lady of Aparecida',
+    feast: 'October 12',
+    origin: 'Paraíba do Sul River (São Paulo state), 1717',
+    text: 'Three fishermen cast their net and found a small image of Our Lady of the Conception, first the body and then the head; afterwards, the catch was abundant. The image darkened over time, and she has been the patroness of Brazil since 1930. Her shrine is one of the largest Marian shrines in the world.',
+  },
+  nazare: {
+    title: 'Our Lady of Nazareth',
+    feast: 'Círio: 2nd Sunday of October',
+    origin: 'Belém (Pará state), around 1700',
+    text: 'According to tradition, the image was found by a man named Plácido on the bank of a creek in Belém. In her honor the Círio de Nazaré takes place, one of the largest Catholic processions in the world, gathering millions of people every year.',
+  },
+  carmo: {
+    title: 'Our Lady of Mount Carmel',
+    feast: 'July 16',
+    origin: 'Mount Carmel and the Carmelite Order',
+    text: 'The title comes from Mount Carmel, in the Holy Land, where the first Carmelite hermits lived. According to tradition, Our Lady gave the scapular to Saint Simon Stock in 1251, as a sign of her protection for those who wear it with faith.',
+  },
+  rosario: {
+    title: 'Our Lady of the Rosary',
+    feast: 'October 7',
+    origin: 'Pope Saint Pius V, 1571',
+    text: 'It remembers Mary as the one who teaches us to contemplate the life of Jesus in the Rosary. The feast was created after the battle of Lepanto, on October 7, 1571, whose victory was attributed to the praying of the Rosary throughout Christendom.',
+  },
+  navegantes: {
+    title: 'Our Lady of Navigators',
+    feast: 'February 2',
+    origin: 'Devotion of fishermen and sailors',
+    text: 'Protector of those who live from the sea and rivers. In Brazil, her feast is marked by boat processions, such as the one in Porto Alegre, and coincides with the feast of the Presentation of the Lord, also called Our Lady of Candlemas.',
+  },
+  dores: {
+    title: 'Our Lady of Sorrows',
+    feast: 'September 15',
+    origin: 'Celebrated the day after the Exaltation of the Holy Cross',
+    text: 'It contemplates Mary at the foot of the cross and the seven sorrows of her life, from the prophecy of Simeon to the burial of Jesus. That is why she is usually shown with her heart pierced by seven swords.',
+  },
+  auxiliadora: {
+    title: 'Mary Help of Christians',
+    feast: 'May 24',
+    origin: 'Pope Pius VII, 1815',
+    text: 'It invokes Mary as “help of Christians”. Pope Pius VII instituted the feast after returning to Rome, freed from the imprisonment imposed by Napoleon. It was spread widely by Saint John Bosco and the Salesians.',
+  },
+  'perpetuo-socorro': {
+    title: 'Our Lady of Perpetual Help',
+    feast: 'June 27',
+    origin: 'Byzantine icon venerated in Rome',
+    text: 'It comes from an ancient icon in which the Child Jesus is frightened at the sight of the angels holding the instruments of the Passion and runs into his Mother’s arms, dropping a sandal. In 1866, Pope Pius IX entrusted the icon to the Redemptorist missionaries, who spread the devotion around the world.',
+  },
+  desatadora: {
+    title: 'Mary, Undoer of Knots',
+    origin: 'Augsburg, Germany, around 1700',
+    text: 'It comes from a painting that shows Mary untying the knots of a ribbon, an image of the problems and sins that bind us. The devotion reached South America through the then Father Jorge Mario Bergoglio, the future Pope Francis, and is very popular in Brazil.',
+  },
+};

@@ -578,7 +578,7 @@ export default function RosaryGuide({ layoutData }) {
           width="607"
           height="885"
           loading="lazy"
-          alt="Guia visual ilustrado para rezar o terço"
+          alt={t('Guia visual ilustrado para rezar o terço')}
         />
       </div>
     </div>

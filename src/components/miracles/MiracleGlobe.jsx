@@ -1,12 +1,12 @@
 import { lazy, Suspense, useCallback, useEffect, useId, useMemo, useRef, useState } from 'react';
 import Globe from 'globe.gl';
 import { Box, Loader2, MapPin, Search, X } from 'lucide-react';
-import { eucharisticMiracles } from '../../data/eucharisticMiracles';
+import { useMiracles } from '../../i18n/content';
 import { useJourney } from '../../utils/journeyStore';
 import { formatKm, nearestMiracles, normalize, searchMiracles, searchPlaces } from '../../utils/miracleSearch';
 import MiracleCard from '../MiracleCard';
 import PlacePhotos from './PlacePhotos';
-import { useT } from '../../i18n';
+import { useLocale, useT } from '../../i18n';
 
 // A vista 3D de rua (MapLibre) só é baixada quando alguém aproxima até o fim ou pede "Ver em 3D".
 const MiracleSite3D = lazy(() => import('./MiracleSite3D'));
@@ -94,6 +94,8 @@ function createMarker(m, onPick) {
 
 export default function MiracleGlobe({ onClose, initialId = null }) {
   const t = useT('faith');
+  const { info } = useLocale();
+  const eucharisticMiracles = useMiracles();
   const { miracles: visited } = useJourney();
   const stageRef = useRef(null);
   const worldRef = useRef(null);
@@ -186,7 +188,7 @@ export default function MiracleGlobe({ onClose, initialId = null }) {
       nearestMiracles(eucharisticMiracles, [lat, lng], 1)[0].miracle;
     setSelectedId(m.id);
     open3D(miracle3D(m));
-  }, [open3D]);
+  }, [open3D, eucharisticMiracles]);
   const open3DAtCenterRef = useRef(open3DAtCenter);
   open3DAtCenterRef.current = open3DAtCenter;
 
@@ -390,7 +392,7 @@ export default function MiracleGlobe({ onClose, initialId = null }) {
 
   /* ---------- Busca ---------- */
 
-  const miracleResults = useMemo(() => searchMiracles(eucharisticMiracles, query), [query]);
+  const miracleResults = useMemo(() => searchMiracles(eucharisticMiracles, query), [query, eucharisticMiracles]);
 
   // Lugares: só depois de uma pausa na digitação, cancelando a consulta anterior.
   useEffect(() => {
@@ -495,7 +497,7 @@ export default function MiracleGlobe({ onClose, initialId = null }) {
     return () => document.removeEventListener('keydown', onKey);
   }, []);
 
-  const nearby = useMemo(() => (place ? nearestMiracles(eucharisticMiracles, place.coords) : []), [place]);
+  const nearby = useMemo(() => (place ? nearestMiracles(eucharisticMiracles, place.coords) : []), [place, eucharisticMiracles]);
   const showList = listOpen && normalize(query).length > 0 && query !== chosenText.current;
   const activeKey = options[active]?.key;
 
@@ -672,7 +674,7 @@ export default function MiracleGlobe({ onClose, initialId = null }) {
                           {m.place} · {m.country}
                         </small>
                       </span>
-                      <span className="globe-nearby-km">{formatKm(km)}</span>
+                      <span className="globe-nearby-km">{formatKm(km, info.tag, t('aqui'))}</span>
                     </button>
                   </li>
                 ))}

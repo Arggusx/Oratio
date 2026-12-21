@@ -1,13 +1,12 @@
 import { useParams } from 'react-router-dom';
 import { Link, Navigate } from '../i18n/router';
 import { ArrowLeft, ArrowRight, Check, Play, RotateCcw } from 'lucide-react';
-import { getNovena, novenas } from '../data/novenas';
-import { getSaint } from '../data/saints';
 import { journey, planDayToday, useJourney } from '../utils/journeyStore';
 import { useCommunityStats } from '../utils/community';
 import GameIntro from '../components/GameIntro';
 import { JORNADA_ATIVA } from '../utils/features';
 import { useT } from '../i18n';
+import { useNovenas, useSaints } from '../i18n/content';
 
 /** Nove contas que acendem conforme os dias rezados; a de hoje fica marcada. */
 export function NovenaBeads({ plan, size = 'md' }) {
@@ -33,6 +32,7 @@ export function NovenaBeads({ plan, size = 'md' }) {
 function NovenaList() {
   const t = useT('prayers');
   const { novenas: plans } = useJourney();
+  const novenas = useNovenas();
   return (
     <main className="page">
       <div className="page-title-row">
@@ -66,6 +66,7 @@ function NovenaPage({ novena }) {
   const { novenas: plans } = useJourney();
   const plan = plans[novena.id];
   const today = planDayToday(plan);
+  const { getSaint } = useSaints();
   const saint = novena.saint ? getSaint(novena.saint) : null;
   const finished = plan?.done.length === 9;
   const stats = useCommunityStats();
@@ -133,7 +134,10 @@ function NovenaPage({ novena }) {
 
       <section className="novena-prayer">
         <h2 className="saint-section-title">{t('Oração de todos os dias')}</h2>
-        <p className="prayer-full-text">{novena.prayer}</p>
+        <p className="prayer-full-text" lang={novena.prayerPtOnly ? 'pt-BR' : undefined}>{novena.prayer}</p>
+        {novena.prayerPtOnly && (
+          <p className="prayer-accordion-note">{t('Sem versão tradicional neste idioma: a oração aparece em português.')}</p>
+        )}
       </section>
 
       <ol className="novena-days">
@@ -166,8 +170,9 @@ function NovenaPage({ novena }) {
 
 export default function Novenas() {
   const { id } = useParams();
+  const novenas = useNovenas();
   if (!id) return <NovenaList />;
-  const novena = getNovena(id);
+  const novena = novenas.find((n) => n.id === id);
   if (!novena) return <Navigate to="/home/novenas" replace />;
   return <NovenaPage novena={novena} />;
 }

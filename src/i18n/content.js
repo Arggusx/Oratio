@@ -12,6 +12,12 @@ import * as rosaryPt from '../data/rosaryData';
 import { mysteriesData } from '../data/mysteries';
 import { prayers as prayersPt } from '../data/prayers';
 import { buildOffering as buildOfferingPt, rosaryIntentions } from '../data/rosaryIntentions';
+import { saints as saintsPt } from '../data/saints';
+import { symbols as symbolsPt } from '../data/symbols';
+import { hierarchy as hierarchyPt } from '../data/hierarchy';
+import { marianTitles as marianPt } from '../data/marianTitles';
+import { novenas as novenasPt } from '../data/novenas';
+import { eucharisticMiracles as miraclesPt } from '../data/eucharisticMiracles';
 
 const mergeById = (list, over) => (over ? list.map((item) => ({ ...item, ...(over[item.id] ?? {}) })) : list);
 
@@ -25,6 +31,57 @@ function localizeMysteries(over) {
       return [key, { ...group, ...o, mysteries: mergeById(group.mysteries, byId) }];
     }),
   );
+}
+
+/**
+ * Lista de src/data/<nome>.js com o que houver em src/data/<idioma>/<nome>.js,
+ * juntando cada item pelo id (o que não tiver tradução fica em português).
+ */
+function useMergedList(name, list, key = 'id') {
+  const over = useLocalizedData(name)?.[name] ?? null;
+  return useMemo(() => (over ? list.map((x) => (over[x[key]] ? { ...x, ...over[x[key]] } : x)) : list), [over, list, key]);
+}
+
+export const useSymbols = () => useMergedList('symbols', symbolsPt);
+export const useHierarchy = () => useMergedList('hierarchy', hierarchyPt);
+export const useMarianTitles = () => useMergedList('marianTitles', marianPt);
+
+/**
+ * Milagres eucarísticos no idioma atual. countryId guarda o país em português, que serve de id nos filtros;
+ * o link aponta para a exposição de Carlo Acutis no idioma, quando ela existe.
+ */
+export function useMiracles() {
+  const mod = useLocalizedData('eucharisticMiracles');
+  return useMemo(() => {
+    if (!mod) return miraclesPt.map((m) => ({ ...m, countryId: m.country }));
+    const { eucharisticMiracles: over, countries = {}, exhibitionPath } = mod;
+    return miraclesPt.map((m) => ({
+      ...m,
+      ...(over[m.id] ?? {}),
+      countryId: m.country,
+      country: countries[m.country] ?? m.country,
+      link: exhibitionPath ? m.link.replace('/pr/Liste/', exhibitionPath) : m.link,
+    }));
+  }, [mod]);
+}
+
+/** Novenas no idioma atual; a oração sem tradução fica em português (prayerPtOnly). */
+export function useNovenas() {
+  const over = useLocalizedData('novenas')?.novenas ?? null;
+  return useMemo(
+    () => (over ? novenasPt.map((n) => ({ ...n, ...(over[n.id] ?? {}), prayerPtOnly: !over[n.id]?.prayer })) : novenasPt),
+    [over],
+  );
+}
+
+/** Santos (src/data/saints.js) no idioma atual, com getSaint(slug). */
+export function useSaints() {
+  const en = useLocalizedData('saints')?.saints ?? null;
+  return useMemo(() => {
+    const list = en ? saintsPt.map((s) => (en[s.slug] ? { ...s, ...en[s.slug] } : s)) : saintsPt;
+    const bySlug = new Map(list.map((s) => [s.slug, s]));
+    return { saints: list, getSaint: (slug) => bySlug.get(slug) ?? null };
+  }, [en]);
 }
 
 /** Orações (src/data/prayers.js) no idioma atual. */

@@ -1,3 +1,5 @@
+import { msg } from '../i18n/msg.js';
+
 // Quem é quem na Igreja: do Papa aos leigos, com a cor que cada um usa, como chamar e o que faz.
 // "order" marca os três graus do sacramento da Ordem (bispo, padre e diácono); cardeal, arcebispo, monsenhor
 // e cônego são títulos ou funções, não outros graus. "color" é a cor do solidéu ou da veste.
@@ -83,24 +85,24 @@ export const hierarchy = [
 
 // Como a Igreja se organiza, do mundo inteiro até a comunidade da esquina.
 export const churchLevels = [
-  { title: 'Igreja universal', who: 'o Papa, com todos os bispos' },
-  { title: 'Província eclesiástica', who: 'o arcebispo metropolitano' },
-  { title: 'Diocese ou arquidiocese', who: 'o bispo ou o arcebispo' },
-  { title: 'Paróquia', who: 'o pároco' },
-  { title: 'Comunidade ou capela', who: 'padres, diáconos e leigos' },
+  { title: msg('Igreja universal'), who: msg('o Papa, com todos os bispos') },
+  { title: msg('Província eclesiástica'), who: msg('o arcebispo metropolitano') },
+  { title: msg('Diocese ou arquidiocese'), who: msg('o bispo ou o arcebispo') },
+  { title: msg('Paróquia'), who: msg('o pároco') },
+  { title: msg('Comunidade ou capela'), who: msg('padres, diáconos e leigos') },
 ];
 
 // A Igreja no Brasil.
 export const brazilFacts = [
-  { title: 'Núncio apostólico', text: 'O representante do Papa no Brasil, uma espécie de embaixador, que mora em Brasília.' },
+  { title: msg('Núncio apostólico'), text: msg('O representante do Papa no Brasil, uma espécie de embaixador, que mora em Brasília.') },
   {
-    title: 'CNBB',
-    text: 'A Conferência Nacional dos Bispos do Brasil reúne todos os bispos do país. Foi fundada em 1952, por iniciativa de Dom Helder Câmara.',
+    title: msg('CNBB'),
+    text: msg('A Conferência Nacional dos Bispos do Brasil reúne todos os bispos do país. Foi fundada em 1952, por iniciativa de Dom Helder Câmara.'),
   },
   {
-    title: 'Primaz do Brasil',
-    text: 'É o título do arcebispo de São Salvador da Bahia, porque Salvador foi a primeira diocese do país, criada em 1551.',
+    title: msg('Primaz do Brasil'),
+    text: msg('É o título do arcebispo de São Salvador da Bahia, porque Salvador foi a primeira diocese do país, criada em 1551.'),
   },
-  { title: 'Dioceses', text: 'O Brasil tem mais de 270 arquidioceses, dioceses e prelazias, e milhares de paróquias.' },
-  { title: 'Padroeira', text: 'Nossa Senhora Aparecida. O Santuário Nacional, em Aparecida (SP), é o maior santuário mariano do mundo.' },
+  { title: msg('Dioceses'), text: msg('O Brasil tem mais de 270 arquidioceses, dioceses e prelazias, e milhares de paróquias.') },
+  { title: msg('Padroeira'), text: msg('Nossa Senhora Aparecida. O Santuário Nacional, em Aparecida (SP), é o maior santuário mariano do mundo.') },
 ];

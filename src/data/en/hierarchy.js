@@ -1,0 +1,63 @@
+/* Hierarquia da Igreja em inglês (ids de src/data/hierarchy.js). */
+export const hierarchy = {
+  papa: {
+    title: 'Pope',
+    colorName: 'White',
+    order: 'Bishop',
+    what: 'He is the bishop of Rome, successor of Saint Peter and shepherd of the whole Church. He strengthens his brothers in the faith and looks after the unity of the Church throughout the world.',
+    address: 'Holy Father · His Holiness',
+    note: 'The current Pope is Leo XIV, elected in 2025.',
+  },
+  cardeal: {
+    title: 'Cardinals',
+    colorName: 'Red',
+    what: 'They are the Pope’s closest advisers. Those under 80 elect the new Pope in the conclave. The red recalls that they are ready to serve the faith even to the shedding of blood.',
+    address: 'Cardinal · His Eminence',
+    note: 'Cardinal is a title given by the Pope, not a degree of Holy Orders: almost all are bishops.',
+  },
+  arcebispo: {
+    title: 'Archbishops',
+    colorName: 'Violet',
+    order: 'Bishop',
+    what: 'They are bishops at the head of an archdiocese. The metropolitan archbishop also coordinates the ecclesiastical province, which brings together the neighboring dioceses.',
+    address: 'Archbishop · His Excellency, the Most Reverend',
+  },
+  bispo: {
+    title: 'Bishops',
+    colorName: 'Violet',
+    order: 'Bishop',
+    what: 'They are the successors of the apostles and have the fullness of the sacrament of Holy Orders. The diocesan bishop leads a diocese: he teaches, sanctifies and governs. Auxiliary bishops help in large dioceses.',
+    address: 'Bishop · His Excellency, the Most Reverend',
+    note: 'Only a bishop can ordain priests and deacons; he is usually the one who confirms.',
+  },
+  padre: {
+    title: 'Priests',
+    colorName: 'Black',
+    order: 'Presbyter',
+    what: 'They are the bishop’s co-workers. They celebrate Mass, forgive sins in Confession, anoint the sick and care for a community. The pastor is the priest responsible for a parish; the parochial vicar helps him.',
+    address: 'Father · Reverend',
+    note: 'Monsignor and canon are honorary titles given to some priests, not another degree of Holy Orders.',
+  },
+  diacono: {
+    title: 'Deacons',
+    colorName: 'Diagonal stole',
+    order: 'Deacon',
+    what: 'They are ordained for service: they proclaim the Gospel, preach, baptize, witness marriages and look after works of charity. They do not celebrate Mass or hear confessions.',
+    address: 'Deacon · Reverend Mr.',
+    note: 'A transitional deacon will become a priest; a permanent deacon remains a deacon and may be married.',
+  },
+  religiosos: {
+    title: 'Religious and consecrated persons',
+    colorName: 'Habit',
+    what: 'Sisters, nuns, friars and monks who take vows of poverty, chastity and obedience, living in community according to the charism of a founder, such as Saint Francis or Saint Benedict.',
+    address: 'Sister · Brother · Mother',
+    note: 'Consecrated life is not a degree of Holy Orders: many friars and monks are also priests, and sisters are not.',
+  },
+  leigos: {
+    title: 'The laity',
+    colorName: 'All the baptized',
+    what: 'They are all the baptized who have not received Holy Orders: the vast majority of the Church. They are called to holiness in the family, at work and in society, and serve as catechists, lectors and ministers of Communion.',
+    address: 'Brother · Sister',
+    note: 'The hierarchy exists to serve the people of God, not to stand above them.',
+  },
+};
