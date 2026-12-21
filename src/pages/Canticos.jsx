@@ -1,5 +1,5 @@
 import { useMemo, useState } from 'react';
-import { Link } from 'react-router-dom';
+import { Link } from '../i18n/router';
 import { motion } from 'framer-motion';
 import { ArrowRight, Lock, Music, Search } from 'lucide-react';
 import {
@@ -18,6 +18,7 @@ import { useSeason } from '../utils/useSeasonTheme';
 import FilterPanel from '../components/FilterPanel';
 import { LoadMoreButton } from '../components/LoadMore';
 import Angel from '../components/anim/Angel';
+import { useT } from '../i18n';
 
 // Quantos cânticos aparecem antes do botão "Ver mais".
 const PAGE_SIZE = 12;
@@ -32,10 +33,10 @@ const sorted = [...canticos].sort(
 const matches = (c, { moment, season }) => (!moment || c.moments.includes(moment)) && fitsSeason(c, season);
 
 // Os cartões são funções de renderização (e não componentes com props), como nas outras listas do site.
-function cardHead(cantico) {
+function cardHead(cantico, t) {
   return (
     <span className="cantico-card-body">
-      <span className="cantico-card-moments">{cantico.moments.map(momentLabel).join(' · ')}</span>
+      <span className="cantico-card-moments">{cantico.moments.map((m) => t(momentLabel(m))).join(' · ')}</span>
       <strong className="cantico-card-title" lang={cantico.language}>
         {cantico.title}
       </strong>
@@ -44,7 +45,7 @@ function cardHead(cantico) {
       <span className="cantico-card-seasons">
         {cantico.seasons.map((s) => (
           <span key={s} className="cantico-season-tag">
-            {seasonLabel(s)}
+            {t(seasonLabel(s))}
           </span>
         ))}
       </span>
@@ -53,13 +54,13 @@ function cardHead(cantico) {
 }
 
 /** Todo cartão abre a página do cântico; o protegido avisa que a letra não está aqui. */
-function canticoCard(cantico) {
+function canticoCard(cantico, t) {
   const withLyrics = hasLyrics(cantico);
-  let cta = 'Onde encontrar a letra';
-  if (withLyrics) cta = cantico.translation ? 'Letra e tradução' : 'Ler a letra';
+  let cta = t('Onde encontrar a letra');
+  if (withLyrics) cta = cantico.translation ? t('Letra e tradução') : t('Ler a letra');
   return (
     <Link to={`/home/canticos/${cantico.id}`} className={`cantico-card ${withLyrics ? '' : 'is-protected'}`}>
-      {cardHead(cantico)}
+      {cardHead(cantico, t)}
       <span className="cantico-card-cta">
         <span className="cantico-card-cta-label">
           {!withLyrics && <Lock size={14} aria-hidden="true" />}
@@ -72,6 +73,7 @@ function canticoCard(cantico) {
 }
 
 export default function Canticos() {
+  const t = useT('hymns');
   const { theme } = useSeason();
   const todaySeason = canticoSeasons.some((s) => s.id === seasonFromTheme(theme)) ? seasonFromTheme(theme) : null;
 
@@ -92,14 +94,13 @@ export default function Canticos() {
     <main className="page canticos-page">
       <div className="page-title-row">
         <div>
-          <span className="eyebrow">Música sacra</span>
-          <h1 className="section-title">Cânticos da Missa</h1>
+          <span className="eyebrow">{t('Música sacra')}</span>
+          <h1 className="section-title">{t('Cânticos da Missa')}</h1>
         </div>
         <Angel />
       </div>
       <p className="lead">
-        Cânticos para cada momento da Missa, da entrada ao canto final, com os tempos do ano em que cabem melhor.
-        Os hinos antigos têm a letra completa e a tradução; os demais trazem o autor e onde encontrar a letra.
+        {t('Cânticos para cada momento da Missa, da entrada ao canto final, com os tempos do ano em que cabem melhor. Os hinos antigos têm a letra completa e a tradução; os demais trazem o autor e onde encontrar a letra.')}
       </p>
 
       <div className="search-wrapper" style={{ marginTop: '1.5rem' }}>
@@ -109,15 +110,15 @@ export default function Canticos() {
           type="search"
           value={query}
           onChange={(e) => setQuery(e.target.value)}
-          placeholder="Buscar pelo título (ex.: Salve Regina, Te Deum)"
-          aria-label="Buscar cântico pelo título"
+          placeholder={t('Buscar pelo título (ex.: Salve Regina, Te Deum)')}
+          aria-label={t('Buscar cântico pelo título')}
         />
       </div>
 
       <FilterPanel
         groups={[
-          { id: 'moment', label: 'Momento da Missa', options: massMoments },
-          { id: 'season', label: 'Tempo litúrgico', options: canticoSeasons },
+          { id: 'moment', label: t('Momento da Missa'), options: massMoments.map((o) => ({ ...o, label: t(o.label) })) },
+          { id: 'season', label: t('Tempo litúrgico'), options: canticoSeasons.map((o) => ({ ...o, label: t(o.label) })) },
         ]}
         values={filters}
         onApply={setFilters}
@@ -125,8 +126,8 @@ export default function Canticos() {
       />
 
       <p className="canticos-count" aria-live="polite">
-        {shown.length === 1 ? '1 cântico' : `${shown.length} cânticos`}
-        {filters.season && filters.season === todaySeason && ` para o tempo de hoje (${seasonLabel(todaySeason)})`}
+        {shown.length === 1 ? t('1 cântico') : t('{n} cânticos', { n: shown.length })}
+        {filters.season && filters.season === todaySeason && ` ${t('para o tempo de hoje ({tempo})', { tempo: t(seasonLabel(todaySeason)) })}`}
       </p>
 
       <ul className="card-list canticos-list">
@@ -138,29 +139,25 @@ export default function Canticos() {
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.35, delay: Math.min((index % PAGE_SIZE) * 0.03, 0.3) }}
           >
-            {canticoCard(c)}
+            {canticoCard(c, t)}
           </motion.li>
         ))}
       </ul>
 
-      <LoadMoreButton remaining={remaining} onClick={showMore} label="Ver mais cânticos" />
+      <LoadMoreButton remaining={remaining} onClick={showMore} label={t('Ver mais cânticos')} />
 
       {shown.length === 0 && (
         <p className="lead canticos-empty">
-          Nenhum cântico encontrado. Tente outro título ou tire um dos filtros.
+          {t('Nenhum cântico encontrado. Tente outro título ou tire um dos filtros.')}
         </p>
       )}
 
       <aside className="canticos-note">
         <Music size={20} aria-hidden="true" />
         <div>
-          <h2>Por que alguns cânticos não têm letra?</h2>
+          <h2>{t('Por que alguns cânticos não têm letra?')}</h2>
           <p>
-            A maior parte dos cânticos católicos brasileiros tem autor vivo ou editora com os direitos da obra.
-            Por respeito a eles, publicamos a letra só de textos em domínio público: hinos latinos antigos, cantos
-            gregorianos e salmos em tradução feita aqui. Para os demais, indicamos onde encontrar a letra e a
-            partitura, com links para ouvir e achar a letra. As fontes estão nos <Link to="/creditos">créditos</Link>.
-          </p>
+            {t.rich('A maior parte dos cânticos católicos brasileiros tem autor vivo ou editora com os direitos da obra. Por respeito a eles, publicamos a letra só de textos em domínio público: hinos latinos antigos, cantos gregorianos e salmos em tradução feita aqui. Para os demais, indicamos onde encontrar a letra e a partitura, com links para ouvir e achar a letra. As fontes estão nos <link>créditos</link>.', { link: (c) => <Link to="/creditos">{c}</Link> })}</p>
         </div>
       </aside>
     </main>

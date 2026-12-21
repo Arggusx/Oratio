@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
-import { Link, useSearchParams } from 'react-router-dom';
+import { useSearchParams } from 'react-router-dom';
+import { Link } from '../i18n/router';
 import { motion } from 'framer-motion';
 import {
   ArrowRight,
@@ -35,6 +36,7 @@ import { journey, prayerWeeks, todayKey, useJourney } from '../utils/journeyStor
 import { saints } from '../data/saints';
 import { completeMonths as litMonths } from '../data/saintMonths';
 import { eucharisticMiracles } from '../data/eucharisticMiracles';
+import { useT } from '../i18n';
 
 // Os jogos da Jornada, na ordem da barra de jogos. "to" leva para outra página; os outros abrem aqui mesmo.
 const GAMES = [
@@ -55,26 +57,27 @@ const dayLabel = (date) => date.toLocaleDateString('pt-BR', { weekday: 'long', d
 
 /** Diário de oração: as últimas semanas, com uma vela acesa em cada dia rezado e uma graça por semana. */
 function PrayerDiary() {
+  const t = useT('journey');
   const { prayedDays } = useJourney();
   const weeks = prayerWeeks(prayedDays);
 
   return (
     <section className="journey-card" aria-labelledby="diary-title">
       <header className="journey-card-head">
-        <h2 id="diary-title">Caminho de oração</h2>
-        <p>Cada dia em que você reza o terço acende uma vela. Seis semanas de caminho, sempre recomeçando.</p>
+        <h2 id="diary-title">{t('Caminho de oração')}</h2>
+        <p>{t('Cada dia em que você reza o terço acende uma vela. Seis semanas de caminho, sempre recomeçando.')}</p>
       </header>
 
       <GameIntro
         id="diario"
         steps={[
-          'Reze o terço e, no fim, toque em "Marcar terço de hoje" (ou aqui embaixo).',
-          'A vela do dia acende. As velas formam o seu caminho das últimas seis semanas.',
-          'Faltou um dia? Em cada semana, uma graça (a estrelinha) cobre um dia vazio. Não há castigo: o caminho continua.',
+          t('Reze o terço e, no fim, toque em "Marcar terço de hoje" (ou aqui embaixo).'),
+          t('A vela do dia acende. As velas formam o seu caminho das últimas seis semanas.'),
+          t('Faltou um dia? Em cada semana, uma graça (a estrelinha) cobre um dia vazio. Não há castigo: o caminho continua.'),
         ]}
       />
 
-      <div className="diary-grid" role="table" aria-label="Dias rezados nas últimas semanas">
+      <div className="diary-grid" role="table" aria-label={t('Dias rezados nas últimas semanas')}>
         <div className="diary-row diary-head" role="row">
           {weekdayInitials.map((d, i) => (
             <span key={i} role="columnheader">
@@ -105,13 +108,13 @@ function PrayerDiary() {
 
       <ul className="diary-legend" aria-hidden="true">
         <li>
-          <DiaryCandle status="prayed" /> Rezou
+          <DiaryCandle status="prayed" />{' '}{t('Rezou')}
         </li>
         <li>
-          <DiaryCandle status="grace" /> Graça
+          <DiaryCandle status="grace" />{' '}{t('Graça')}
         </li>
         <li>
-          <DiaryCandle status="empty" /> Sem marcação
+          <DiaryCandle status="empty" />{' '}{t('Sem marcação')}
         </li>
       </ul>
 
@@ -149,26 +152,27 @@ function MissionCard({ kicker, title, color, beads, status, hint, to, cta, quick
  * Tudo fica nesta tela; só sai daqui quando a pessoa escolhe o que quer fazer.
  */
 function Missions() {
+  const t = useT('journey');
   const state = useJourney();
   const plans = state.novenas;
 
   return (
     <section className="journey-card" aria-labelledby="missions-title">
       <header className="journey-card-head">
-        <h2 id="missions-title">Missões</h2>
-        <p>Suas novenas e ilhas num só lugar. As contas mostram o que você já fez; escolha por onde seguir.</p>
+        <h2 id="missions-title">{t('Missões')}</h2>
+        <p>{t('Suas novenas e ilhas num só lugar. As contas mostram o que você já fez; escolha por onde seguir.')}</p>
       </header>
 
       <GameIntro
         id="missoes"
         steps={[
-          'Cada cartão é uma missão: uma novena (nove dias de oração) ou uma ilha das trilhas.',
-          'As contas acesas mostram o que você já fez; a conta com borda é a próxima.',
-          'Nas novenas começadas, marque o dia rezado aqui mesmo. Para ler o dia ou seguir na ilha, toque no botão do cartão.',
+          t('Cada cartão é uma missão: uma novena (nove dias de oração) ou uma ilha das trilhas.'),
+          t('As contas acesas mostram o que você já fez; a conta com borda é a próxima.'),
+          t('Nas novenas começadas, marque o dia rezado aqui mesmo. Para ler o dia ou seguir na ilha, toque no botão do cartão.'),
         ]}
       />
 
-      <h3 className="mission-group-title">Novenas</h3>
+      <h3 className="mission-group-title">{t('Novenas')}</h3>
       <ul className="card-list mission-cards">
         {novenas.map((n) => {
           const plan = plans[n.id];
@@ -189,7 +193,7 @@ function Missions() {
                 plan &&
                 nextDay && (
                   <button type="button" className="journey-mark" onClick={() => journey.togglePlanDay('novenas', n.id, nextDay)}>
-                    <Check size={14} aria-hidden="true" /> Rezei o {nextDay}º dia
+                    <Check size={14} aria-hidden="true" />{t.rich('Rezei o {nextDay}º dia', { nextDay })}
                   </button>
                 )
               }
@@ -198,16 +202,16 @@ function Missions() {
         })}
       </ul>
 
-      <h3 className="mission-group-title">Ilhas</h3>
+      <h3 className="mission-group-title">{t('Ilhas')}</h3>
       <ul className="card-list mission-cards">
-        {trails.map((t) => {
-          const progress = islandProgress(t, state);
+        {trails.map((island) => {
+          const progress = islandProgress(island, state);
           return (
             <MissionCard
-              key={t.id}
+              key={island.id}
               kicker="Ilha"
-              title={t.title}
-              color={t.color}
+              title={island.title}
+              color={island.color}
               beads={progress.stops.map((st, i) => ({
                 done: progress.isDone(st),
                 now: progress.started && i === progress.nextIndex,
@@ -220,8 +224,8 @@ function Missions() {
                     ? `${progress.done} de ${progress.total} paradas`
                     : 'Ainda não começou'
               }
-              hint={progress.nextTitle ? `Próxima: ${progress.nextTitle}` : t.short}
-              to={`/home/trilhas/${t.id}`}
+              hint={progress.nextTitle ? `Próxima: ${progress.nextTitle}` : island.short}
+              to={`/home/trilhas/${island.id}`}
               cta={progress.complete ? 'Ver a ilha' : progress.started ? 'Continuar' : 'Começar'}
             />
           );
@@ -344,6 +348,7 @@ const greeting = () => {
 
 /** Medalhão do peregrino: saudação, nome (opcional), números do caminho e a moldura escolhida. */
 function ProfileCard() {
+  const t = useT('journey');
   const state = useJourney();
   const { name, frame, photo } = state.profile;
   const [photoStatus, setPhotoStatus] = useState('');
@@ -360,7 +365,7 @@ function ProfileCard() {
   ];
 
   return (
-    <section className="journey-profile" aria-label="Seu medalhão">
+    <section className="journey-profile" aria-label={t('Seu medalhão')}>
       <div className="journey-profile-top">
         {/* Tocar no medalhão escolhe uma foto. Ela é reduzida aqui mesmo e fica só neste aparelho. */}
         <label className="journey-photo" title={photo ? 'Trocar a foto' : 'Pôr uma foto'}>
@@ -393,8 +398,8 @@ function ProfileCard() {
               className="search"
               defaultValue={name}
               maxLength={24}
-              placeholder="Seu nome (opcional)"
-              aria-label="Seu nome"
+              placeholder={t('Seu nome (opcional)')}
+              aria-label={t('Seu nome')}
               autoFocus
               onBlur={(e) => {
                 journey.setProfile({ name: e.target.value.trim() });
@@ -404,15 +409,15 @@ function ProfileCard() {
             />
           ) : (
             <button type="button" className="journey-profile-name" onClick={() => setEditing(true)}>
-              {name || 'Peregrino'} <small>editar</small>
+              {name || 'Peregrino'} <small>{t('editar')}</small>
             </button>
           )}
           {photo ? (
             <button type="button" className="journey-photo-remove" onClick={() => journey.setProfile({ photo: '' })}>
-              Remover foto
+              {t('Remover foto')}
             </button>
           ) : (
-            <small className="journey-photo-hint">Toque no medalhão para pôr uma foto. Ela fica só neste aparelho.</small>
+            <small className="journey-photo-hint">{t('Toque no medalhão para pôr uma foto. Ela fica só neste aparelho.')}</small>
           )}
           {photoStatus && <small className="journey-photo-hint">{photoStatus}</small>}
         </div>
@@ -428,8 +433,8 @@ function ProfileCard() {
       </dl>
 
       <div className="journey-frames-box">
-        <small>Molduras · uma por ilha concluída</small>
-        <div className="journey-frames" role="group" aria-label="Escolher moldura">
+        <small>{t('Molduras · uma por ilha concluída')}</small>
+        <div className="journey-frames" role="group" aria-label={t('Escolher moldura')}>
           {allFrames.map((f) => {
             const has = earned.includes(f.id);
             const trail = trails.find((t) => islandRewards[t.id]?.frame.id === f.id);
@@ -452,7 +457,7 @@ function ProfileCard() {
       </div>
 
       <Link to="/comunidade" className="journey-profile-community">
-        Quem está rezando com você <ArrowRight size={14} aria-hidden="true" />
+        {t('Quem está rezando com você')}{' '}<ArrowRight size={14} aria-hidden="true" />
       </Link>
     </section>
   );
@@ -460,6 +465,7 @@ function ProfileCard() {
 
 /** O cartão grande do topo, com a ilha (ou a novena) desenhada e as contas do progresso. */
 function ContinueCard({ item }) {
+  const t = useT('journey');
   return (
     <Link to={item.to} className="journey-continue" style={{ '--game': item.color }}>
       <span className="journey-continue-art" aria-hidden="true">
@@ -473,7 +479,7 @@ function ContinueCard({ item }) {
           <span className="journey-continue-progress">
             <MiniBeads total={item.total} done={item.done} color={item.color} />
             <small>
-              {item.done} de {item.total}
+              {t('{n} de {total}', { n: item.done, total: item.total })}
             </small>
           </span>
         )}
@@ -486,11 +492,12 @@ function ContinueCard({ item }) {
 }
 
 function TodayList({ items }) {
+  const t = useT('journey');
   const left = items.filter((i) => !i.done).length;
   return (
     <section className="journey-today" aria-labelledby="today-title">
       <header>
-        <h2 id="today-title">Para hoje</h2>
+        <h2 id="today-title">{t('Para hoje')}</h2>
         <small>{left === 0 ? 'tudo feito' : `${items.length - left} de ${items.length} feito`}</small>
       </header>
       <ol>
@@ -511,7 +518,7 @@ function TodayList({ items }) {
       </ol>
       {left === 0 && (
         <p className="journey-today-done">
-          <PartyPopper size={16} aria-hidden="true" /> Tudo feito por hoje. Se quiser, siga num dos jogos abaixo.
+          <PartyPopper size={16} aria-hidden="true" />{' '}{t('Tudo feito por hoje. Se quiser, siga num dos jogos abaixo.')}
         </p>
       )}
     </section>
@@ -566,6 +573,7 @@ function Shelf({ title, hint, layout, children }) {
  * No celular: tudo em uma coluna, começando pelo medalhão com a saudação.
  */
 function JourneyHome({ onOpen }) {
+  const t = useT('journey');
   const state = useJourney();
   const hero = continueItem(state);
   const islandsDone = completedIslands(state).map((t) => t.id);
@@ -588,7 +596,7 @@ function JourneyHome({ onOpen }) {
       </div>
 
       <div className="journey-hub-shelves">
-        <Shelf title="Rezar" hint="O seu dia a dia de oração" layout="rows">
+        <Shelf title={t('Rezar')} hint="O seu dia a dia de oração" layout="rows">
           <GameTile
             id="diario"
             onOpen={onOpen}
@@ -605,7 +613,7 @@ function JourneyHome({ onOpen }) {
               <MiniBeads total={9} done={novenaDone} color="#C8963E" />
             ) : (
               <span className="game-tile-count">
-                {novenas.length} novenas · {trails.length} ilhas
+                {t('{novenas} novenas · {ilhas} ilhas', { novenas: novenas.length, ilhas: trails.length })}
               </span>
             )}
           </GameTile>
@@ -620,25 +628,25 @@ function JourneyHome({ onOpen }) {
           </GameTile>
         </Shelf>
 
-        <Shelf title="Aprender" hint="Ilhas com estudo e quizzes" layout="feature">
+        <Shelf title={t('Aprender')} hint="Ilhas com estudo e quizzes" layout="feature">
           <GameTile
             id="trilhas"
             className="is-big"
             status={`${islandsDone.length} de ${trails.length} ilhas concluídas${startedIslands ? ` · ${startedIslands} começadas` : ''}`}
           >
             <span className="game-tile-islands">
-              {trails.map((t) => (
-                <span key={t.id} title={t.title}>
+              {trails.map((island) => (
+                <span key={island.id} title={island.title}>
                   <TrailIsland
-                    icon={t.icon}
-                    color={t.color}
-                    state={islandsDone.includes(t.id) ? 'done' : state.trails[t.id] ? 'current' : 'locked'}
+                    icon={island.icon}
+                    color={island.color}
+                    state={islandsDone.includes(island.id) ? 'done' : state.trails[island.id] ? 'current' : 'locked'}
                   />
                 </span>
               ))}
             </span>
             <span className="game-tile-cta">
-              Ver as ilhas <ArrowRight size={14} aria-hidden="true" />
+              {t('Ver as ilhas')}{' '}<ArrowRight size={14} aria-hidden="true" />
             </span>
           </GameTile>
           <GameTile
@@ -647,17 +655,17 @@ function JourneyHome({ onOpen }) {
             status={quizDone ? `${quizDone} quizzes das ilhas já feitos` : 'Perguntas de todas as ilhas'}
           >
             <span className="game-tile-chips" aria-hidden="true">
-              <span>Fácil</span>
-              <span>Médio</span>
-              <span>Difícil</span>
+              <span>{t('Fácil')}</span>
+              <span>{t('Médio')}</span>
+              <span>{t('Difícil')}</span>
             </span>
             <span className="game-tile-cta">
-              Jogar <ArrowRight size={14} aria-hidden="true" />
+              {t('Jogar')}{' '}<ArrowRight size={14} aria-hidden="true" />
             </span>
           </GameTile>
         </Shelf>
 
-        <Shelf title="Colecionar" hint="Lembranças do caminho" layout="bento">
+        <Shelf title={t('Colecionar')} hint="Lembranças do caminho" layout="bento">
           <GameTile
             id="mapa"
             onOpen={onOpen}
@@ -686,6 +694,7 @@ function JourneyHome({ onOpen }) {
 
 /** Barra com todos os jogos, para trocar de um para outro sem voltar à tela inicial. */
 function GameSwitcher({ current, onOpen }) {
+  const t = useT('journey');
   const navRef = useRef(null);
   // No celular a barra rola para o lado: deixa o jogo aberto no meio dela.
   useEffect(() => {
@@ -695,7 +704,7 @@ function GameSwitcher({ current, onOpen }) {
   }, [current]);
 
   return (
-    <nav ref={navRef} className="game-switcher" aria-label="Jogos da Jornada">
+    <nav ref={navRef} className="game-switcher" aria-label={t('Jogos da Jornada')}>
       {GAMES.map((g) => {
         const content = (
           <>
@@ -730,6 +739,7 @@ function GameSwitcher({ current, onOpen }) {
  * Nada de pontos nem ranking: as luzes, a coleção e o mapa são lembranças do caminho.
  */
 export default function Jornada() {
+  const t = useT('journey');
   const [searchParams, setSearchParams] = useSearchParams();
   const section = SECTIONS.find((s) => s.id === searchParams.get('secao'));
   const open = (id) => {
@@ -743,7 +753,7 @@ export default function Jornada() {
         <>
           <button type="button" className="saint-back-link journey-back" onClick={() => setSearchParams({})}>
             <ChevronLeft size={16} aria-hidden="true" />
-            Jornada
+            {t('Jornada')}
           </button>
           <GameSwitcher current={section.id} onOpen={open} />
           <motion.div
@@ -764,13 +774,12 @@ export default function Jornada() {
         <>
           <div className="page-title-row">
             <div>
-              <span className="eyebrow">Sua peregrinação</span>
-              <h1 className="section-title">Jornada</h1>
+              <span className="eyebrow">{t('Sua peregrinação')}</span>
+              <h1 className="section-title">{t('Jornada')}</h1>
             </div>
           </div>
           <p className="lead">
-            O que fazer hoje e o seu caminho até aqui, sem pontos e sem ranking. Fica neste aparelho e, se você quiser, na
-            sua conta.
+            {t('O que fazer hoje e o seu caminho até aqui, sem pontos e sem ranking. Fica neste aparelho e, se você quiser, na sua conta.')}
           </p>
           {/* Logo no topo: quem entra na Jornada vê na hora que pode guardar o progresso na conta. */}
           <AccountPanel />

@@ -1735,3 +1735,11 @@
 :root[data-season='pentecostes'] .site-bg-glow {
   opacity: 0.26;
 }
+
+/* Fonte da oração (nos idiomas em que o texto vem de uma tradução tradicional). */
+.prayer-now-source {
+  margin: 0.5rem 0 0;
+  font-size: 0.75rem;
+  font-style: italic;
+  color: var(--color-text-muted);
+}

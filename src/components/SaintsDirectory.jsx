@@ -1,5 +1,5 @@
 import { useMemo, useState } from 'react';
-import { Link } from 'react-router-dom';
+import { Link } from '../i18n/router';
 import { motion } from 'framer-motion';
 import { ArrowRight, CalendarDays, Search } from 'lucide-react';
 import { saints, intentions, formatFeast } from '../data/saints';
@@ -8,6 +8,7 @@ import { normalizeText } from '../utils/liturgicalCalendar';
 import { LoadMoreButton } from './LoadMore';
 import FilterPanel from './FilterPanel';
 import { useLoadMore } from '../utils/useLoadMore';
+import { useLocale, useT } from '../i18n';
 
 // Quantos santos aparecem antes do botão "Ver mais".
 const PAGE_SIZE = 12;
@@ -41,6 +42,8 @@ export function SaintInitial({ saint, large = false }) {
  * Usado na página /home/santos e na aba "Santos" de Terço e Orações.
  */
 export default function SaintsDirectory() {
+  const t = useT('saints');
+  const { info } = useLocale();
   const [query, setQuery] = useState('');
   const [activeIntention, setActiveIntention] = useState(null);
 
@@ -65,13 +68,13 @@ export default function SaintsDirectory() {
           className="search"
           value={query}
           onChange={(e) => setQuery(e.target.value)}
-          placeholder="Buscar santo ou padroeiro de… (ex.: viagens, olhos)"
-          aria-label="Buscar santo ou padroeiro"
+          placeholder={t('Buscar santo ou padroeiro de… (ex.: viagens, olhos)')}
+          aria-label={t('Buscar santo ou padroeiro')}
         />
       </div>
 
       <FilterPanel
-        groups={[{ id: 'intention', label: 'Para que você quer rezar?', options: intentions }]}
+        groups={[{ id: 'intention', label: t('Para que você quer rezar?'), options: intentions.map((o) => ({ ...o, label: t(o.label) })) }]}
         values={{ intention: activeIntention }}
         onApply={(v) => setActiveIntention(v.intention)}
         countResults={(draft) => searched.filter((s) => !draft.intention || s.intentions.includes(draft.intention)).length}
@@ -93,13 +96,13 @@ export default function SaintsDirectory() {
                   <span className="saint-card-title">{s.title}</span>
                   <span className="saint-card-feast">
                     <CalendarDays size={13} aria-hidden="true" />
-                    {formatFeast(s.feast)}
+                    {formatFeast(s.feast, info.tag)}
                   </span>
-                  <span className="saint-card-patron">Padroeiro(a): {s.patronOf.slice(0, 2).join(', ')}</span>
+                  <span className="saint-card-patron">{t('Padroeiro(a): {lista}', { lista: s.patronOf.slice(0, 2).join(', ') })}</span>
                 </span>
               </span>
               <span className="saint-card-cta">
-                Ver história e orações
+                {t('Ver história e orações')}
                 <ArrowRight size={16} aria-hidden="true" />
               </span>
             </Link>
@@ -107,11 +110,11 @@ export default function SaintsDirectory() {
         ))}
       </div>
 
-      <LoadMoreButton remaining={remaining} onClick={showMore} label="Ver mais santos" />
+      <LoadMoreButton remaining={remaining} onClick={showMore} label={t('Ver mais santos')} />
 
       {shown.length === 0 && (
         <p className="lead" style={{ textAlign: 'center', marginTop: '2rem' }}>
-          Nenhum santo encontrado.
+          {t('Nenhum santo encontrado.')}
         </p>
       )}
     </div>

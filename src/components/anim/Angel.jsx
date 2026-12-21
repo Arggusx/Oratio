@@ -1,11 +1,13 @@
 import { useState } from 'react';
+import { useT } from '../../i18n';
 
 /** Anjinho que flutua, pisca e bate as asas; ao ser clicado, dá uma voltinha. */
 export default function Angel() {
+  const t = useT('prayers');
   const [spin, setSpin] = useState(0);
 
   return (
-    <button type="button" className="angel" onClick={() => setSpin((n) => n + 1)} aria-label="Brincar com o anjinho">
+    <button type="button" className="angel" onClick={() => setSpin((n) => n + 1)} aria-label={t('Brincar com o anjinho')}>
       <svg key={spin} viewBox="0 0 80 80" width="64" height="64" aria-hidden="true" focusable="false" className={spin ? 'is-spinning' : ''}>
         <g className="angel-float">
           <ellipse className="angel-halo" cx="40" cy="12" rx="11" ry="3.5" />

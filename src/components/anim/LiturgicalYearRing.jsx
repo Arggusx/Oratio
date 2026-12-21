@@ -1,5 +1,6 @@
 import { useMemo, useState } from 'react';
 import { addDays, getLiturgicalSeason, makeDate } from '../../utils/liturgicalCalendar';
+import { msg, useLocale, useT } from '../../i18n';
 
 const COLORS = {
   advento: '#7A5A9E',
@@ -10,18 +11,17 @@ const COLORS = {
   comum: '#5E8C63',
 };
 
-const LABELS = {
-  advento: 'Advento',
-  natal: 'Natal',
-  quaresma: 'Quaresma',
-  triduo: 'Tríduo Pascal',
-  pascoa: 'Tempo Pascal',
-  comum: 'Tempo Comum',
+const SEASON_NAMES = {
+  advento: msg('Advento'),
+  natal: msg('Natal'),
+  quaresma: msg('Quaresma'),
+  triduo: msg('Tríduo Pascal'),
+  pascoa: msg('Tempo Pascal'),
+  comum: msg('Tempo Comum'),
 };
 
 const R = 80;
 
-const ddmm = (date) => date.toLocaleDateString('pt-BR', { day: '2-digit', month: '2-digit' });
 const C = 2 * Math.PI * R;
 
 /**
@@ -32,6 +32,10 @@ export default function LiturgicalYearRing() {
   const today = new Date();
   const year = today.getFullYear();
   const [hovered, setHovered] = useState(null);
+  const t = useT('calendar');
+  const { tag } = useLocale().info;
+  const ddmm = (date) => date.toLocaleDateString(tag, { day: '2-digit', month: '2-digit' });
+  const LABELS = Object.fromEntries(Object.entries(SEASON_NAMES).map(([k, v]) => [k, t(v)]));
 
   const { segments, todayFraction } = useMemo(() => {
     const start = makeDate(year, 1, 1);
@@ -54,14 +58,14 @@ export default function LiturgicalYearRing() {
       todayFraction: dayIndex / days,
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [year]);
+  }, [year, tag]);
 
   const angle = todayFraction * 2 * Math.PI - Math.PI / 2;
   const season = getLiturgicalSeason(today);
 
   return (
     <div className="fx-ring-wrap">
-      <svg viewBox="0 0 220 220" width="220" height="220" aria-label={`Ano litúrgico: hoje é ${LABELS[season]}`}>
+      <svg viewBox="0 0 220 220" width="220" height="220" aria-label={t('Ano litúrgico: hoje é {tempo}', { tempo: LABELS[season] })}>
         <g transform="rotate(-90 110 110)">
           {segments.map((s, i) => (
             <circle
@@ -89,7 +93,7 @@ export default function LiturgicalYearRing() {
               strokeDashoffset={-s.from * C}
               tabIndex={0}
               role="img"
-              aria-label={`${LABELS[s.season]}: ${s.range}, ${s.length} dias`}
+              aria-label={t('{tempo}: {datas}, {n} dias', { tempo: LABELS[s.season], datas: s.range, n: s.length })}
               onMouseEnter={() => setHovered(s)}
               onMouseLeave={() => setHovered(null)}
               onFocus={() => setHovered(s)}
@@ -108,7 +112,7 @@ export default function LiturgicalYearRing() {
               {hovered.range}
             </text>
             <text className="fx-ring-sub" x="110" y="136" textAnchor="middle">
-              {hovered.length === 1 ? '1 dia' : `${hovered.length} dias`}
+              {hovered.length === 1 ? t('1 dia') : t('{n} dias', { n: hovered.length })}
             </text>
           </>
         ) : (
@@ -117,7 +121,7 @@ export default function LiturgicalYearRing() {
               {LABELS[season]}
             </text>
             <text className="fx-ring-sub" x="110" y="124" textAnchor="middle">
-              {today.toLocaleDateString('pt-BR', { day: 'numeric', month: 'long' })}
+              {today.toLocaleDateString(tag, { day: 'numeric', month: 'long' })}
             </text>
           </>
         )}

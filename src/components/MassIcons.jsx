@@ -1,4 +1,5 @@
 import { useId } from 'react';
+import { useT } from '../i18n';
 
 /* ============================================================
    Ícones ilustrados da seção "O que fazer na Missa".
@@ -27,8 +28,9 @@ function IconBase({ children, title }) {
 }
 
 export function IhsIcon() {
+  const t = useT('mass');
   return (
-    <IconBase title="Monograma IHS">
+    <IconBase title={t('Monograma IHS')}>
       {(gold) => (
         <>
           <path d="M24 4v14M19 8.5h10" stroke={gold} strokeWidth="2.6" strokeLinecap="round" />
@@ -43,7 +45,7 @@ export function IhsIcon() {
             stroke={GOLD_DARK}
             strokeWidth="0.4"
           >
-            IHS
+            {t('IHS')}
           </text>
         </>
       )}
@@ -52,8 +54,9 @@ export function IhsIcon() {
 }
 
 export function MaryIcon() {
+  const t = useT('mass');
   return (
-    <IconBase title="Nossa Senhora">
+    <IconBase title={t('Nossa Senhora')}>
       {(gold) => (
         <>
           {/* manto */}
@@ -71,8 +74,9 @@ export function MaryIcon() {
 }
 
 export function SaintIcon() {
+  const t = useT('mass');
   return (
-    <IconBase title="Santo">
+    <IconBase title={t('Santo')}>
       {(gold) => (
         <>
           <circle cx="24" cy="13" r="9" fill="none" stroke={gold} strokeWidth="2.4" />
@@ -88,10 +92,11 @@ export function SaintIcon() {
 }
 
 export function TrinityIcon() {
+  const t = useT('mass');
   // Triquetra: três "vesicas" entrelaçadas dentro de um círculo.
   const lens = (ax, ay, bx, by) => `M${ax} ${ay} A17 17 0 0 1 ${bx} ${by} A17 17 0 0 1 ${ax} ${ay}Z`;
   return (
-    <IconBase title="Santíssima Trindade">
+    <IconBase title={t('Santíssima Trindade')}>
       {(gold) => (
         <>
           <circle cx="24" cy="26" r="10.5" fill="none" stroke={gold} strokeWidth="2" />
@@ -107,8 +112,9 @@ export function TrinityIcon() {
 }
 
 export function OpenBookIcon() {
+  const t = useT('mass');
   return (
-    <IconBase title="Livro aberto">
+    <IconBase title={t('Livro aberto')}>
       {(gold) => (
         <>
           <path d="M5 13 Q15 9 24 14 Q33 9 43 13 V38 Q33 34 24 39 Q15 34 5 38Z" fill="#FBF3E2" stroke={gold} strokeWidth="2" strokeLinejoin="round" />
@@ -122,8 +128,9 @@ export function OpenBookIcon() {
 }
 
 export function AltarIcon() {
+  const t = useT('mass');
   return (
-    <IconBase title="Altar">
+    <IconBase title={t('Altar')}>
       {(gold) => (
         <>
           {/* vela */}
@@ -143,8 +150,9 @@ export function AltarIcon() {
 }
 
 export function ScrollIcon() {
+  const t = useT('mass');
   return (
-    <IconBase title="Pergaminho">
+    <IconBase title={t('Pergaminho')}>
       {(gold) => (
         <>
           <path d="M12 9 H36 V39 H12Z" fill="#F4E4C1" stroke={gold} strokeWidth="1.6" />
@@ -158,8 +166,9 @@ export function ScrollIcon() {
 }
 
 export function SacredHeartIcon() {
+  const t = useT('mass');
   return (
-    <IconBase title="Coração em chamas">
+    <IconBase title={t('Coração em chamas')}>
       {(gold) => (
         <>
           <path d="M24 17 C21.5 12.5 23 8.5 24 4 C25.5 8 28 11.5 24 17Z" fill="#F97316" />
@@ -178,8 +187,9 @@ export function SacredHeartIcon() {
 }
 
 export function GospelBookIcon() {
+  const t = useT('mass');
   return (
-    <IconBase title="Evangeliário">
+    <IconBase title={t('Evangeliário')}>
       {(gold) => (
         <>
           <rect x="11" y="6" width="26" height="34" rx="2.5" fill="#7A3E1D" stroke={gold} strokeWidth="1.6" />
@@ -195,6 +205,7 @@ export function GospelBookIcon() {
 }
 
 export function MonstranceIcon() {
+  const t = useT('mass');
   const rays = Array.from({ length: 16 }, (_, i) => {
     const a = (i / 16) * Math.PI * 2;
     const long = i % 2 === 0;
@@ -211,7 +222,7 @@ export function MonstranceIcon() {
     );
   });
   return (
-    <IconBase title="Ostensório com o Santíssimo">
+    <IconBase title={t('Ostensório com o Santíssimo')}>
       {(gold) => (
         <>
           <g stroke={gold} strokeWidth="1.8" strokeLinecap="round">{rays}</g>
@@ -227,6 +238,7 @@ export function MonstranceIcon() {
 }
 
 export function RadiantCrossIcon() {
+  const t = useT('mass');
   const rays = Array.from({ length: 12 }, (_, i) => {
     const a = (i / 12) * Math.PI * 2 + Math.PI / 12;
     return (
@@ -234,7 +246,7 @@ export function RadiantCrossIcon() {
     );
   });
   return (
-    <IconBase title="Cruz">
+    <IconBase title={t('Cruz')}>
       {(gold) => (
         <>
           <g stroke={gold} strokeWidth="1.4" strokeLinecap="round" opacity="0.85">{rays}</g>

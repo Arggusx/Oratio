@@ -21,7 +21,11 @@ const vite = await createServer({
 });
 
 try {
-  const { metaFor, SITE_URL } = await vite.ssrLoadModule('/src/utils/usePageMeta.js');
+  const { metaFor, alternatesFor, absoluteUrl } = await vite.ssrLoadModule('/src/utils/usePageMeta.js');
+  const { loadNamespace } = await vite.ssrLoadModule('/src/i18n/translate.js');
+  const { toCanonical } = await vite.ssrLoadModule('/src/i18n/routes.js');
+  const { LOCALES, LOCALE_IDS } = await vite.ssrLoadModule('/src/i18n/locales.js');
+  for (const locale of LOCALE_IDS) await loadNamespace(locale, 'meta');
 
   const template = readFileSync(new URL('index.html', dist), 'utf8');
   const sitemap = readFileSync(new URL('sitemap.xml', dist), 'utf8');
@@ -48,21 +52,31 @@ try {
     return out;
   }
 
+  // <link rel="alternate" hreflang> das versões em outros idiomas.
+  const hreflangTags = (canonical) =>
+    alternatesFor(canonical)
+      .map(({ hreflang, href }) => `  <link rel="alternate" hreflang="${hreflang}" href="${escapeAttr(href)}" />\n`)
+      .join('');
+
   const seen = new Set();
   for (const path of paths) {
     if (seen.has(path)) continue;
     seen.add(path);
 
-    const { title, description, noindex } = metaFor(path);
-    const url = `${SITE_URL}${path}`;
+    const { locale, path: canonical } = toCanonical(path);
+    const { title, description, noindex } = metaFor(canonical, locale);
+    const url = absoluteUrl(path);
 
     let html = template.replace(/<title>[^<]*<\/title>/, `<title>${escapeText(title)}</title>`);
+    html = html.replace(/<html lang="[^"]*"/, `<html lang="${LOCALES[locale].tag}"`);
+    html = replaceTag(html, /<meta property="og:locale"[^>]*>/, 'content', LOCALES[locale].ogLocale);
     html = replaceTag(html, /<meta name="description"[^>]*>/, 'content', description);
     html = replaceTag(html, /<meta property="og:title"[^>]*>/, 'content', title);
     html = replaceTag(html, /<meta property="og:description"[^>]*>/, 'content', description);
     html = replaceTag(html, /<meta property="og:url"[^>]*>/, 'content', url);
     html = replaceTag(html, /<link rel="canonical"[^>]*>/, 'href', url);
     if (noindex) html = html.replace('</head>', '  <meta name="robots" content="noindex" />\n</head>');
+    else html = html.replace('</head>', `${hreflangTags(canonical)}</head>`);
 
     const dir = new URL(`.${path}/`, dist);
     mkdirSync(dir, { recursive: true });

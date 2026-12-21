@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { Link, Navigate, useNavigate, useParams } from 'react-router-dom';
+import { useParams } from 'react-router-dom';
+import { Link, Navigate, useNavigate } from '../i18n/router';
 import { ArrowLeft, ArrowRight, Check, ChevronLeft, RotateCcw, Shuffle, X } from 'lucide-react';
 import IslandPath from '../components/IslandPath';
 import GameIntro from '../components/GameIntro';
@@ -11,6 +12,7 @@ import { RewardReveal } from '../components/journey/Rewards';
 import { LEVELS } from '../data/quizLevels';
 import { journey, useJourney } from '../utils/journeyStore';
 import { JORNADA_ATIVA } from '../utils/features';
+import { useT } from '../i18n';
 
 function TrailProgress({ trail, progress }) {
   return (
@@ -27,6 +29,7 @@ function TrailProgress({ trail, progress }) {
 
 /** "Escolha uma ilha": cada trilha é uma ilha. A que está em andamento fica em destaque. */
 function TrailList() {
+  const t = useT('quiz');
   const state = useJourney();
   const progress = Object.fromEntries(trails.map((t) => [t.id, islandProgress(t, state)]));
   const inProgress = trails.find((t) => progress[t.id].started && progress[t.id].done < progress[t.id].total);
@@ -40,22 +43,20 @@ function TrailList() {
       {JORNADA_ATIVA ? (
         <Link to="/jornada" className="saint-back-link page-back-link">
           <ChevronLeft size={16} aria-hidden="true" />
-          Jornada
+          {t('Jornada')}
         </Link>
       ) : (
         <Link to="/home/escola-da-fe" className="saint-back-link page-back-link">
           <ChevronLeft size={16} aria-hidden="true" />
-          Escola da Fé
+          {t('Escola da Fé')}
         </Link>
       )}
-      <span className="eyebrow">{trails.length} ilhas · quiz católico</span>
+      <span className="eyebrow">{t('{n} ilhas · quiz católico', { n: trails.length })}</span>
       <h1 className="section-title">
-        Trilhas da fé: escolha uma <span className="trail-title-accent">ilha</span>
+        {t.rich('Trilhas da fé: escolha uma <ilha>ilha</ilha>', { ilha: (c) => <span className="trail-title-accent">{c}</span> })}
       </h1>
       <p className="lead">
-        Cada assunto é uma ilha. A primeira parada do caminho explica tudo o que você vai aprender; as outras são
-        quizzes, cada um mais difícil que o anterior, até o desafio final. A próxima parada abre quando você conclui a
-        atual.
+        {t('Cada assunto é uma ilha. A primeira parada do caminho explica tudo o que você vai aprender; as outras são quizzes, cada um mais difícil que o anterior, até o desafio final. A próxima parada abre quando você conclui a atual.')}
       </p>
 
       <Link to={`/home/trilhas/${featured.id}`} className="trail-card is-featured" style={{ '--trail': featured.color }}>
@@ -63,7 +64,7 @@ function TrailList() {
           <TrailIsland icon={featured.icon} color={featured.color} />
         </span>
         <span className="trail-card-body">
-          <span className="trail-chip">{inProgress ? 'Em andamento' : 'Comece por aqui'}</span>
+          <span className="trail-chip">{inProgress ? t('Em andamento') : t('Comece por aqui')}</span>
           <strong>{featured.title}</strong>
           <span className="trail-card-desc">{featured.short}</span>
           <TrailProgress trail={featured} progress={featuredProgress} />
@@ -74,23 +75,23 @@ function TrailList() {
         </span>
       </Link>
 
-      <h2 className="trail-section-title">Outras ilhas</h2>
+      <h2 className="trail-section-title">{t('Outras ilhas')}</h2>
       <div className="trail-grid">
-        {others.map((t) => (
-          <Link key={t.id} to={`/home/trilhas/${t.id}`} className="trail-card" style={{ '--trail': t.color }}>
+        {others.map((other) => (
+          <Link key={other.id} to={`/home/trilhas/${other.id}`} className="trail-card" style={{ '--trail': other.color }}>
             <span className="trail-card-art">
-              <TrailIsland icon={t.icon} color={t.color} />
+              <TrailIsland icon={other.icon} color={other.color} />
             </span>
-            <strong>{t.title}</strong>
-            <span className="trail-card-desc">{t.short}</span>
-            <TrailProgress trail={t} progress={progress[t.id]} />
+            <strong>{other.title}</strong>
+            <span className="trail-card-desc">{other.short}</span>
+            <TrailProgress trail={other} progress={progress[other.id]} />
           </Link>
         ))}
       </div>
 
       <Link to="/home/quiz/aleatorio" className="trail-random-link">
         <Shuffle size={16} aria-hidden="true" />
-        Desafio aleatório: misture as perguntas de todas as ilhas
+        {t('Desafio aleatório: misture as perguntas de todas as ilhas')}
       </Link>
     </main>
   );
@@ -101,6 +102,7 @@ function TrailList() {
  * vão perguntar, cada um com uma sugestão para viver no dia a dia.
  */
 function StudySheet({ trail, done, onComplete, onClose }) {
+  const t = useT('quiz');
   const dialogRef = useRef(null);
 
   useEffect(() => {
@@ -119,15 +121,15 @@ function StudySheet({ trail, done, onComplete, onClose }) {
     <dialog ref={dialogRef} className="filter-sheet trail-sheet" aria-labelledby="trail-sheet-title">
       <header className="filter-sheet-head">
         <div>
-          <span className="novena-day-number">Estudo da ilha · {trail.steps.length} assuntos</span>
+          <span className="novena-day-number">{t('Estudo da ilha · {n} assuntos', { n: trail.steps.length })}</span>
           <h2 id="trail-sheet-title">{trail.title}</h2>
         </div>
-        <button type="button" className="filter-sheet-close" onClick={() => dialogRef.current?.close()} aria-label="Fechar">
+        <button type="button" className="filter-sheet-close" onClick={() => dialogRef.current?.close()} aria-label={t('Fechar')}>
           <X size={20} />
         </button>
       </header>
       <div className="filter-sheet-body">
-        <p className="trail-study-intro">{trail.intro} Os quizzes do caminho perguntam sobre tudo o que está aqui.</p>
+        <p className="trail-study-intro">{t.rich('{intro} Os quizzes do caminho perguntam sobre tudo o que está aqui.', { intro: trail.intro })}</p>
         <ol className="trail-study">
           {trail.steps.map((step, i) => (
             <li key={step.title}>
@@ -138,7 +140,7 @@ function StudySheet({ trail, done, onComplete, onClose }) {
                 <h3>{step.title}</h3>
                 <p className="trail-sheet-text">{step.text}</p>
                 <p className="trail-today">
-                  <strong>Para viver:</strong> {step.today}
+                  <strong>{t('Para viver:')}</strong> {step.today}
                 </p>
               </div>
             </li>
@@ -148,12 +150,12 @@ function StudySheet({ trail, done, onComplete, onClose }) {
       <footer className="filter-sheet-foot">
         {done ? (
           <span className="trail-sheet-done">
-            <Check size={16} aria-hidden="true" /> Estudo concluído
+            <Check size={16} aria-hidden="true" />{' '}{t('Estudo concluído')}
           </span>
         ) : (
           <button type="button" className="btn filter-sheet-apply" onClick={onComplete}>
             <Check size={16} aria-hidden="true" />
-            Concluí o estudo
+            {t('Concluí o estudo')}
           </button>
         )}
       </footer>
@@ -166,6 +168,7 @@ function StudySheet({ trail, done, onComplete, onClose }) {
  * Só a próxima parada está aberta; a seguinte libera quando a atual é concluída.
  */
 function TrailPage({ trail }) {
+  const t = useT('quiz');
   const navigate = useNavigate();
   const state = useJourney();
   const plans = state.trails;
@@ -209,12 +212,12 @@ function TrailPage({ trail }) {
       <header className="trail-head">
         <div>
           <span className="eyebrow">
-            Ilha · {stops.filter(isDone).length}/{stops.length} paradas
+            {t('Ilha · {feitas}/{total} paradas', { feitas: stops.filter(isDone).length, total: stops.length })}
           </span>
           <h1>{trail.title}</h1>
         </div>
         <Link to="/home/trilhas" className="fx-small-btn">
-          <ArrowLeft size={16} aria-hidden="true" /> Ilhas
+          <ArrowLeft size={16} aria-hidden="true" />{' '}{t('Ilhas')}
         </Link>
       </header>
       <p className="trail-hint">{trail.intro}</p>
@@ -222,9 +225,9 @@ function TrailPage({ trail }) {
       <GameIntro
         id="trilha"
         steps={[
-          'A primeira parada é o estudo da ilha: ele explica todos os assuntos do caminho. Leia com calma e toque em "Concluí o estudo".',
-          'As outras paradas são quizzes (o ponto de interrogação) sobre esse estudo. Cada um é mais difícil que o anterior, até o desafio final.',
-          'Cada parada só abre depois da anterior. Errou? Volte ao estudo quando quiser e jogue de novo.',
+          t('A primeira parada é o estudo da ilha: ele explica todos os assuntos do caminho. Leia com calma e toque em "Concluí o estudo".'),
+          t('As outras paradas são quizzes (o ponto de interrogação) sobre esse estudo. Cada um é mais difícil que o anterior, até o desafio final.'),
+          t('Cada parada só abre depois da anterior. Errou? Volte ao estudo quando quiser e jogue de novo.'),
         ]}
       />
 
@@ -234,13 +237,13 @@ function TrailPage({ trail }) {
         stops={stops.map((st, i) => {
           const state = isDone(st) ? 'done' : i === current ? 'current' : 'locked';
           const level = st.kind === 'quiz' ? LEVELS.find((l) => l.id === st.level) : null;
-          const label = level ? `Quiz · ${level.size} perguntas` : `${trail.steps.length} assuntos`;
+          const label = level ? t('Quiz · {n} perguntas', { n: level.size }) : t('{n} assuntos', { n: trail.steps.length });
           return {
             key: level ? `quiz-${level.id}` : st.step.title,
             icon: level ? level.icon : st.step.icon,
-            title: level ? level.title : st.step.title,
+            title: level ? t(level.title) : st.step.title,
             state,
-            kicker: state === 'current' ? (plan ? 'Continuar aqui' : 'Começar aqui') : label,
+            kicker: state === 'current' ? (plan ? t('Continuar aqui') : t('Começar aqui')) : label,
           };
         })}
         onSelect={openStop}
@@ -251,11 +254,11 @@ function TrailPage({ trail }) {
       {finished && (
         <section className="novena-progress trail-finish">
           <p>
-            <strong>Trilha concluída!</strong> Que o que você aprendeu continue dando frutos na sua oração.
+            {t.rich('<b>Trilha concluída!</b> Que o que você aprendeu continue dando frutos na sua oração.', { b: (c) => <strong>{c}</strong> })}
           </p>
           {next && (
             <Link to={`/home/trilhas/${next.id}`} className="btn">
-              Próxima ilha: {next.title}
+              {t('Próxima ilha: {nome}', { nome: next.title })}
               <ArrowRight size={16} aria-hidden="true" />
             </Link>
           )}
@@ -264,7 +267,7 @@ function TrailPage({ trail }) {
 
       {plan && (
         <button type="button" className="filter-clear-link trail-restart" onClick={() => journey.stopPlan('trails', trail.id)}>
-          <RotateCcw size={14} aria-hidden="true" /> Recomeçar a trilha do zero
+          <RotateCcw size={14} aria-hidden="true" />{' '}{t('Recomeçar a trilha do zero')}
         </button>
       )}
 

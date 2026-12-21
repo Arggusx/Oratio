@@ -1,6 +1,7 @@
 import { useEffect, useRef } from 'react';
 import { motion } from 'framer-motion';
 import { brazilFacts, churchLevels, hierarchy } from '../data/hierarchy';
+import { useT } from '../i18n';
 
 /**
  * Figura de cada degrau: um busto com o solidéu (ou a veste) na cor de quem é.
@@ -50,16 +51,15 @@ function RankFigure({ rank }) {
  * como a Igreja se organiza e o que é próprio da Igreja no Brasil.
  */
 export default function ChurchHierarchy() {
+  const t = useT('faith');
   return (
     <section className="hierarchy" aria-labelledby="hierarchy-title">
       <header className="miracles-intro">
         <h2 id="hierarchy-title" className="mass-intro-title">
-          Quem é quem na Igreja
+          {t('Quem é quem na Igreja')}
         </h2>
         <p>
-          Papa, cardeal, bispo, padre, diácono… Cada um tem uma missão diferente, e todos existem para servir o povo de
-          Deus. O sacramento da Ordem tem só três graus: <strong>bispo, padre e diácono</strong>. Os outros nomes são
-          títulos ou funções.
+          {t.rich('Papa, cardeal, bispo, padre, diácono… Cada um tem uma missão diferente, e todos existem para servir o povo de Deus. O sacramento da Ordem tem só três graus: <b>bispo, padre e diácono</b>. Os outros nomes são títulos ou funções.', { b: (c) => <strong>{c}</strong> })}
         </p>
       </header>
 
@@ -78,16 +78,16 @@ export default function ChurchHierarchy() {
             <div className="hierarchy-step-body">
               <div className="hierarchy-step-head">
                 <h3>{rank.title}</h3>
-                {rank.order && <span className="hierarchy-order">Ordem · {rank.order}</span>}
+                {rank.order && <span className="hierarchy-order">{t.rich('Ordem · {order}', { order: rank.order })}</span>}
               </div>
               <p>{rank.what}</p>
               <dl className="hierarchy-facts">
                 <div>
-                  <dt>Como chamar</dt>
+                  <dt>{t('Como chamar')}</dt>
                   <dd>{rank.address}</dd>
                 </div>
                 <div>
-                  <dt>Cor</dt>
+                  <dt>{t('Cor')}</dt>
                   <dd>
                     <span className="hierarchy-swatch" aria-hidden="true" />
                     {rank.colorName}
@@ -102,7 +102,7 @@ export default function ChurchHierarchy() {
 
       <div className="hierarchy-extra">
         <section className="hierarchy-box" aria-labelledby="hierarchy-org">
-          <h3 id="hierarchy-org">Como a Igreja se organiza</h3>
+          <h3 id="hierarchy-org">{t('Como a Igreja se organiza')}</h3>
           <ol className="hierarchy-levels">
             {churchLevels.map((level) => (
               <li key={level.title}>
@@ -114,7 +114,7 @@ export default function ChurchHierarchy() {
         </section>
 
         <section className="hierarchy-box is-brazil" aria-labelledby="hierarchy-brazil">
-          <h3 id="hierarchy-brazil">A Igreja no Brasil</h3>
+          <h3 id="hierarchy-brazil">{t('A Igreja no Brasil')}</h3>
           <dl className="hierarchy-brazil">
             {brazilFacts.map((fact) => (
               <div key={fact.title}>

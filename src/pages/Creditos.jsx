@@ -1,8 +1,9 @@
-import { Link } from 'react-router-dom';
+import { Link } from '../i18n/router';
 import { saints } from '../data/saints';
 import { marianTitles } from '../data/marianTitles';
 import { saintImages, marianImages } from '../data/imageCredits';
 import ImageCredit from '../components/ImageCredit';
+import { useT } from '../i18n';
 
 // Obras de onde vêm os textos dos cânticos publicados com letra (todos em domínio público).
 const CANTICO_SOURCES = [
@@ -52,6 +53,7 @@ function CreditList({ items }) {
 }
 
 export default function Creditos() {
+  const t = useT('legal');
   const saintItems = saints
     .filter((s) => saintImages[s.slug])
     .map((s) => ({ id: s.slug, name: s.name, image: saintImages[s.slug], to: `/home/santos/${s.slug}` }));
@@ -63,36 +65,31 @@ export default function Creditos() {
     <main className="page credits-page">
       <div className="page-title-row">
         <div>
-          <span className="eyebrow">Transparência</span>
-          <h1 className="section-title">Créditos</h1>
+          <span className="eyebrow">{t('Transparência')}</span>
+          <h1 className="section-title">{t('Créditos')}</h1>
         </div>
       </div>
       <p className="lead">
-        As pinturas, ícones e fotografias dos santos e de Nossa Senhora vêm do Wikimedia Commons. A maioria está
-        em domínio público, por serem obras antigas; as demais têm licenças livres que permitem o uso com o
-        devido crédito. Todas foram reduzidas e convertidas para WebP para carregar mais rápido.
+        {t('As pinturas, ícones e fotografias dos santos e de Nossa Senhora vêm do Wikimedia Commons. A maioria está em domínio público, por serem obras antigas; as demais têm licenças livres que permitem o uso com o devido crédito. Todas foram reduzidas e convertidas para WebP para carregar mais rápido.')}
       </p>
       <p className="credits-note">
-        Imagens com licença CC BY-SA continuam sob a mesma licença. Se você é autor de alguma delas e encontrou
-        um erro no crédito, avise pelo botão de feedback.
+        {t('Imagens com licença CC BY-SA continuam sob a mesma licença. Se você é autor de alguma delas e encontrou um erro no crédito, avise pelo botão de feedback.')}
       </p>
 
       <section className="saint-section">
-        <h2 className="saint-section-title">Santos</h2>
+        <h2 className="saint-section-title">{t('Santos')}</h2>
         <CreditList items={saintItems} />
       </section>
 
       <section className="saint-section">
-        <h2 className="saint-section-title">Títulos de Nossa Senhora</h2>
+        <h2 className="saint-section-title">{t('Títulos de Nossa Senhora')}</h2>
         <CreditList items={marianItems} />
       </section>
 
       <section className="saint-section">
-        <h2 className="saint-section-title">Textos dos cânticos</h2>
+        <h2 className="saint-section-title">{t('Textos dos cânticos')}</h2>
         <p className="credits-note">
-          Na página de <Link to="/home/canticos">Cânticos da Missa</Link>, só os textos em domínio público têm a
-          letra publicada. As traduções para o português foram feitas para o Oratio. Os cânticos com autor vivo ou
-          editora aparecem sem a letra, com a indicação de onde encontrá-la.
+          {t.rich('Na página de <link>Cânticos da Missa</link>, só os textos em domínio público têm a letra publicada. As traduções para o português foram feitas para o Oratio. Os cânticos com autor vivo ou editora aparecem sem a letra, com a indicação de onde encontrá-la.', { link: (c) => <Link to="/home/canticos">{c}</Link> })}
         </p>
         <ul className="credits-sources">
           {CANTICO_SOURCES.map((s) => (
@@ -105,11 +102,9 @@ export default function Creditos() {
       </section>
 
       <section className="saint-section">
-        <h2 className="saint-section-title">Textos da Missa</h2>
+        <h2 className="saint-section-title">{t('Textos da Missa')}</h2>
         <p className="credits-note">
-          No Ordinário da Missa, as respostas do povo são trechos curtos do Missal Romano, na tradução oficial da
-          CNBB, de uso comum nas celebrações. As regras de cada dia seguem a Instrução Geral do Missal Romano. As
-          antífonas, as orações e as leituras do dia vêm da API Liturgia Diária.
+          {t('No Ordinário da Missa, as respostas do povo são trechos curtos do Missal Romano, na tradução oficial da CNBB, de uso comum nas celebrações. As regras de cada dia seguem a Instrução Geral do Missal Romano. As antífonas, as orações e as leituras do dia vêm da API Liturgia Diária.')}
         </p>
       </section>
     </main>

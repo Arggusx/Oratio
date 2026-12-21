@@ -1,10 +1,11 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { useNavigate } from '../../i18n/router';
 import { Expand, Minus, Plus, RotateCcw, X } from 'lucide-react';
 import { eucharisticMiracles } from '../../data/eucharisticMiracles';
 import { miracleMapRegions } from '../../data/miracleMapRegions';
 import { useJourney } from '../../utils/journeyStore';
 import GameIntro from '../GameIntro';
+import { useT } from '../../i18n';
 
 const MAP = miracleMapRegions.mundo;
 const FULL = { x: 0, y: 0, w: MAP.width, h: MAP.height };
@@ -72,6 +73,7 @@ export function MapDrawing({ view = FULL, visited, selected, onSelect, onHover, 
  * tocar nele leva até o milagre no catálogo da Escola da Fé.
  */
 function MapViewer({ visited, onClose }) {
+  const t = useT('journey');
   const navigate = useNavigate();
   const dialogRef = useRef(null);
   const svgBox = useRef(null);
@@ -193,7 +195,7 @@ function MapViewer({ visited, onClose }) {
   };
 
   return (
-    <dialog ref={dialogRef} className="map-viewer" aria-label="Mapa dos milagres">
+    <dialog ref={dialogRef} className="map-viewer" aria-label={t('Mapa dos milagres')}>
       <div
         ref={svgBox}
         className="map-viewer-canvas"
@@ -225,22 +227,22 @@ function MapViewer({ visited, onClose }) {
       </div>
 
       <div className="map-viewer-controls">
-        <button ref={zoomInRef} type="button" onClick={() => zoomAt(1.5)} aria-label="Aproximar">
+        <button ref={zoomInRef} type="button" onClick={() => zoomAt(1.5)} aria-label={t('Aproximar')}>
           <Plus size={18} />
         </button>
-        <button type="button" onClick={() => zoomAt(1 / 1.5)} aria-label="Afastar">
+        <button type="button" onClick={() => zoomAt(1 / 1.5)} aria-label={t('Afastar')}>
           <Minus size={18} />
         </button>
-        <button type="button" onClick={() => setView(FULL)} aria-label="Ver o mapa inteiro">
+        <button type="button" onClick={() => setView(FULL)} aria-label={t('Ver o mapa inteiro')}>
           <RotateCcw size={16} />
         </button>
-        <button type="button" onClick={() => dialogRef.current?.close()} aria-label="Fechar o mapa">
+        <button type="button" onClick={() => dialogRef.current?.close()} aria-label={t('Fechar o mapa')}>
           <X size={18} />
         </button>
       </div>
 
       <p className="map-viewer-hint">
-        Arraste para se mover · roda do mouse ou pinça para aproximar · toque num alfinete para ler o milagre
+        {t('Arraste para se mover · roda do mouse ou pinça para aproximar · toque num alfinete para ler o milagre')}
       </p>
     </dialog>
   );
@@ -251,6 +253,7 @@ function MapViewer({ visited, onClose }) {
  * onde dá para se mover e aproximar, com um alfinete em cada milagre (os visitados acendem).
  */
 export default function MiracleMap() {
+  const t = useT('journey');
   const { miracles: visited } = useJourney();
   const [open, setOpen] = useState(false);
   const close = useCallback(() => setOpen(false), []);
@@ -258,11 +261,11 @@ export default function MiracleMap() {
   return (
     <section className="journey-card" aria-labelledby="map-title">
       <header className="journey-card-head">
-        <h2 id="map-title">Mapa dos milagres</h2>
+        <h2 id="map-title">{t('Mapa dos milagres')}</h2>
         <p>
-          Uma peregrinação pelos lugares onde a Igreja reconhece milagres eucarísticos. Você já visitou{' '}
+          {t('Uma peregrinação pelos lugares onde a Igreja reconhece milagres eucarísticos. Você já visitou')}{' '}
           <strong>
-            {visited.length} de {eucharisticMiracles.length}
+            {t('{n} de {total}', { n: visited.length, total: eucharisticMiracles.length })}
           </strong>
           .
         </p>
@@ -271,20 +274,20 @@ export default function MiracleMap() {
       <GameIntro
         id="mapa"
         steps={[
-          'Toque em "Abrir o mapa" para vê-lo em tela cheia. Arraste para se mover e use a roda do mouse, a pinça ou os botões + e − para aproximar.',
-          'Cada alfinete é um lugar onde aconteceu um milagre eucarístico. Passe o mouse para ver o nome; toque nele para ler a história no catálogo.',
-          'No catálogo, toque em "Marcar no meu mapa": o alfinete acende em dourado.',
+          t('Toque em "Abrir o mapa" para vê-lo em tela cheia. Arraste para se mover e use a roda do mouse, a pinça ou os botões + e − para aproximar.'),
+          t('Cada alfinete é um lugar onde aconteceu um milagre eucarístico. Passe o mouse para ver o nome; toque nele para ler a história no catálogo.'),
+          t('No catálogo, toque em "Marcar no meu mapa": o alfinete acende em dourado.'),
         ]}
       />
 
       <button type="button" className="map-card" onClick={() => setOpen(true)}>
         <MapDrawing view={FULL} visited={visited} selected={null} onSelect={() => {}} interactive={false} />
         <span className="map-card-cta">
-          <Expand size={16} aria-hidden="true" /> Abrir o mapa
+          <Expand size={16} aria-hidden="true" />{' '}{t('Abrir o mapa')}
         </span>
       </button>
 
-      <p className="map-credit">Mapa: Natural Earth (domínio público).</p>
+      <p className="map-credit">{t('Mapa: Natural Earth (domínio público).')}</p>
 
       {open && <MapViewer visited={visited} onClose={close} />}
     </section>

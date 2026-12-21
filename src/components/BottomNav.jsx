@@ -1,5 +1,6 @@
-import { NavLink } from 'react-router-dom';
+import { NavLink } from '../i18n/router';
 import { BookOpen, CalendarDays, Compass, Home } from 'lucide-react';
+import { msg, useT } from '../i18n';
 
 // Contas e cruz: ícone de "Terço e Orações" (o lucide não tem um terço).
 function RosaryIcon({ size = 22 }) {
@@ -18,17 +19,18 @@ function RosaryIcon({ size = 22 }) {
 
 // Cinco itens com o Terço no meio, em destaque. A Escola da Fé fica no topo (Header) no celular.
 const items = [
-  { label: 'Início', to: '/', Icon: Home },
-  { label: 'Leituras', to: '/home/leituras', Icon: BookOpen },
-  { label: 'Terço', to: '/home/oracoes', Icon: RosaryIcon, main: true },
-  { label: 'Calendário', to: '/home/calendario', Icon: CalendarDays },
-  { label: 'Jornada', to: '/jornada', Icon: Compass },
+  { label: msg('Início'), to: '/', Icon: Home },
+  { label: msg('Leituras'), to: '/home/leituras', Icon: BookOpen },
+  { label: msg('Terço'), to: '/home/oracoes', Icon: RosaryIcon, main: true },
+  { label: msg('Calendário'), to: '/home/calendario', Icon: CalendarDays },
+  { label: msg('Jornada'), to: '/jornada', Icon: Compass },
 ];
 
 /** Navegação principal no celular: fica fixa no rodapé da tela, ao alcance do polegar. */
 export default function BottomNav() {
+  const t = useT();
   return (
-    <nav className="bottom-nav" aria-label="Menu principal">
+    <nav className="bottom-nav" aria-label={t('Menu principal')}>
       {items.map(({ label, to, Icon, main }) => (
         <NavLink
           key={to}
@@ -43,7 +45,7 @@ export default function BottomNav() {
           ) : (
             <Icon size={22} aria-hidden="true" />
           )}
-          <span>{label}</span>
+          <span>{t(label)}</span>
         </NavLink>
       ))}
     </nav>

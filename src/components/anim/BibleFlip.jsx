@@ -1,7 +1,9 @@
 import { useState } from 'react';
+import { useT } from '../../i18n';
 
 /** Bíblia aberta cujas páginas viram sozinhas de tempos em tempos; um clique vira mais uma. */
 export default function BibleFlip() {
+  const t = useT('readings');
   const [flips, setFlips] = useState(0);
 
   return (
@@ -9,8 +11,8 @@ export default function BibleFlip() {
       type="button"
       className="bible"
       onClick={() => setFlips((n) => n + 1)}
-      aria-label="Virar a página da Bíblia"
-      title="Virar a página"
+      aria-label={t('Virar a página da Bíblia')}
+      title={t('Virar a página')}
     >
       <svg viewBox="0 0 96 64" width="84" height="56" aria-hidden="true" focusable="false">
         <path className="bible-cover" d="M4 14h88v42H4z" />

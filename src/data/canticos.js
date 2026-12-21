@@ -10,39 +10,41 @@
    sobre a licença, o cântico é tratado como protegido.
    ============================================================ */
 
+import { msg } from '../i18n/msg.js';
+
 /** Momentos da Missa, na ordem em que acontecem. */
 export const massMoments = [
-  { id: 'entrada', label: 'Entrada' },
-  { id: 'ato-penitencial', label: 'Ato penitencial' },
-  { id: 'gloria', label: 'Glória' },
-  { id: 'aclamacao', label: 'Aclamação ao Evangelho' },
-  { id: 'ofertorio', label: 'Ofertório' },
-  { id: 'santo', label: 'Santo' },
-  { id: 'cordeiro', label: 'Cordeiro de Deus' },
-  { id: 'comunhao', label: 'Comunhão' },
-  { id: 'acao-de-gracas', label: 'Ação de graças' },
-  { id: 'final', label: 'Final' },
-  { id: 'mariano', label: 'Mariano' },
+  { id: 'entrada', label: msg('Entrada') },
+  { id: 'ato-penitencial', label: msg('Ato penitencial') },
+  { id: 'gloria', label: msg('Glória') },
+  { id: 'aclamacao', label: msg('Aclamação ao Evangelho') },
+  { id: 'ofertorio', label: msg('Ofertório') },
+  { id: 'santo', label: msg('Santo') },
+  { id: 'cordeiro', label: msg('Cordeiro de Deus') },
+  { id: 'comunhao', label: msg('Comunhão') },
+  { id: 'acao-de-gracas', label: msg('Ação de graças') },
+  { id: 'final', label: msg('Final') },
+  { id: 'mariano', label: msg('Mariano') },
 ];
 
 /** Tempos litúrgicos. "qualquer" vale para todos e não aparece no filtro. */
 export const canticoSeasons = [
-  { id: 'advento', label: 'Advento' },
-  { id: 'natal', label: 'Natal' },
-  { id: 'quaresma', label: 'Quaresma e Semana Santa' },
-  { id: 'pascoa', label: 'Páscoa' },
-  { id: 'pentecostes', label: 'Pentecostes' },
-  { id: 'comum', label: 'Tempo Comum' },
+  { id: 'advento', label: msg('Advento') },
+  { id: 'natal', label: msg('Natal') },
+  { id: 'quaresma', label: msg('Quaresma e Semana Santa') },
+  { id: 'pascoa', label: msg('Páscoa') },
+  { id: 'pentecostes', label: msg('Pentecostes') },
+  { id: 'comum', label: msg('Tempo Comum') },
 ];
 
 export const LICENSE_LABELS = {
-  'dominio-publico': 'Domínio público',
-  protegido: 'Protegido por direito autoral',
+  'dominio-publico': msg('Domínio público'),
+  protegido: msg('Protegido por direito autoral'),
 };
 
 export const momentLabel = (id) => massMoments.find((m) => m.id === id)?.label ?? id;
 export const seasonLabel = (id) =>
-  id === 'qualquer' ? 'Qualquer tempo' : (canticoSeasons.find((s) => s.id === id)?.label ?? id);
+  id === 'qualquer' ? msg('Qualquer tempo') : (canticoSeasons.find((s) => s.id === id)?.label ?? id);
 
 /**
  * Tempo do tema do site (useSeasonTheme) → tempo do catálogo.

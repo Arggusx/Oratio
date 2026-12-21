@@ -1,5 +1,6 @@
 import { useSeason } from '../../utils/useSeasonTheme';
 import { daysUntilEaster } from '../../utils/liturgicalCalendar';
+import { useT } from '../../i18n';
 
 const STAR = 'M12 2l1.8 7.2L21 12l-7.2 2.8L12 22l-1.8-7.2L3 12l7.2-2.8z';
 
@@ -80,6 +81,7 @@ function Halo() {
 
 function LentCountdown() {
   const days = daysUntilEaster();
+  const t = useT();
   return (
     <span className="photo-badge">
       <span className="photo-badge-icon" aria-hidden="true">
@@ -87,7 +89,7 @@ function LentCountdown() {
           <path d="M12 3v18M6 9h12" />
         </svg>
       </span>
-      {days === 1 ? 'Falta 1 dia para a Páscoa' : `Faltam ${days} dias para a Páscoa`}
+      {days === 1 ? t('Falta 1 dia para a Páscoa') : t('Faltam {n} dias para a Páscoa', { n: days })}
     </span>
   );
 }

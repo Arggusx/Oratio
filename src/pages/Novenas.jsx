@@ -1,24 +1,27 @@
-import { Link, Navigate, useParams } from 'react-router-dom';
+import { useParams } from 'react-router-dom';
+import { Link, Navigate } from '../i18n/router';
 import { ArrowLeft, ArrowRight, Check, Play, RotateCcw } from 'lucide-react';
 import { getNovena, novenas } from '../data/novenas';
 import { getSaint } from '../data/saints';
 import { journey, planDayToday, useJourney } from '../utils/journeyStore';
-import { plural, useCommunityStats } from '../utils/community';
+import { useCommunityStats } from '../utils/community';
 import GameIntro from '../components/GameIntro';
 import { JORNADA_ATIVA } from '../utils/features';
+import { useT } from '../i18n';
 
 /** Nove contas que acendem conforme os dias rezados; a de hoje fica marcada. */
 export function NovenaBeads({ plan, size = 'md' }) {
+  const t = useT('prayers');
   const today = planDayToday(plan);
   return (
-    <ol className={`novena-beads is-${size}`} aria-label={`${plan?.done.length ?? 0} de 9 dias rezados`}>
+    <ol className={`novena-beads is-${size}`} aria-label={t('{n} de 9 dias rezados', { n: plan?.done.length ?? 0 })}>
       {Array.from({ length: 9 }, (_, i) => {
         const day = i + 1;
         const done = plan?.done.includes(day);
         return (
           <li key={day} className={`novena-bead ${done ? 'is-done' : ''} ${plan && day === today ? 'is-today' : ''}`}>
             <span className="sr-only">
-              Dia {day}: {done ? 'rezado' : 'por rezar'}
+              {done ? t('Dia {n}: rezado', { n: day }) : t('Dia {n}: por rezar', { n: day })}
             </span>
           </li>
         );
@@ -28,18 +31,20 @@ export function NovenaBeads({ plan, size = 'md' }) {
 }
 
 function NovenaList() {
+  const t = useT('prayers');
   const { novenas: plans } = useJourney();
   return (
     <main className="page">
       <div className="page-title-row">
         <div>
-          <span className="eyebrow">Nove dias de oração</span>
-          <h1 className="section-title">Novenas</h1>
+          <span className="eyebrow">{t('Nove dias de oração')}</span>
+          <h1 className="section-title">{t('Novenas')}</h1>
         </div>
       </div>
       <p className="lead">
-        Uma novena é a oração feita por nove dias seguidos por uma intenção. Escolha uma, comece hoje e acompanhe o
-        seu progresso {JORNADA_ATIVA ? 'na Jornada' : 'aqui, dia a dia'}.
+        {JORNADA_ATIVA
+          ? t('Uma novena é a oração feita por nove dias seguidos por uma intenção. Escolha uma, comece hoje e acompanhe o seu progresso na Jornada.')
+          : t('Uma novena é a oração feita por nove dias seguidos por uma intenção. Escolha uma, comece hoje e acompanhe o seu progresso aqui, dia a dia.')}
       </p>
       <div className="novena-list">
         {novenas.map((n) => (
@@ -57,6 +62,7 @@ function NovenaList() {
 }
 
 function NovenaPage({ novena }) {
+  const t = useT('prayers');
   const { novenas: plans } = useJourney();
   const plan = plans[novena.id];
   const today = planDayToday(plan);
@@ -69,60 +75,64 @@ function NovenaPage({ novena }) {
     <main className="page novena-page">
       <Link to="/home/novenas" className="saint-back-link">
         <ArrowLeft size={16} />
-        Todas as novenas
+        {t('Todas as novenas')}
       </Link>
-      <span className="eyebrow">Novena</span>
+      <span className="eyebrow">{t('Novena')}</span>
       <h1 className="section-title">{novena.title}</h1>
       <p className="lead">{novena.intro}</p>
       <p className="novena-when">{novena.when}</p>
       {saint && (
         <Link to={`/home/santos/${saint.slug}`} className="prayer-saint-link">
-          Conheça {saint.name}
+          {t('Conheça {nome}', { nome: saint.name })}
           <ArrowRight size={15} />
         </Link>
       )}
 
       {together > 0 && (
         <p className="community-inline is-block">
-          {plural(together, 'pessoa está fazendo', 'pessoas estão fazendo')} esta novena com você.{' '}
-          {!plan && 'Comece hoje e reze junto.'}
+          {together === 1
+            ? t('{n} pessoa está fazendo esta novena com você.', { n: together })
+            : t('{n} pessoas estão fazendo esta novena com você.', { n: together })}{' '}
+          {!plan && t('Comece hoje e reze junto.')}
         </p>
       )}
 
       <GameIntro
         id="novena"
         steps={[
-          'Toque em "Começar esta novena" no dia em que quiser começar.',
-          'A cada dia, leia o tema, reze a oração da novena e toque em "Rezei este dia": uma das nove contas acende.',
+          t('Toque em "Começar esta novena" no dia em que quiser começar.'),
+          t('A cada dia, leia o tema, reze a oração da novena e toque em "Rezei este dia": uma das nove contas acende.'),
           JORNADA_ATIVA
-            ? 'Esqueceu um dia? Marque quando rezar; o importante é chegar ao fim. O progresso aparece em Jornada > Missões.'
-            : 'Esqueceu um dia? Marque quando rezar; o importante é chegar ao fim. O progresso fica salvo neste aparelho.',
+            ? t('Esqueceu um dia? Marque quando rezar; o importante é chegar ao fim. O progresso aparece em Jornada > Missões.')
+            : t('Esqueceu um dia? Marque quando rezar; o importante é chegar ao fim. O progresso fica salvo neste aparelho.'),
         ]}
       />
 
-      <section className="novena-progress" aria-label="Seu progresso nesta novena">
+      <section className="novena-progress" aria-label={t('Seu progresso nesta novena')}>
         {plan ? (
           <>
             <NovenaBeads plan={plan} />
             <p>
               {finished
-                ? 'Novena concluída. Que Deus atenda o seu pedido!'
-                : `${plan.done.length} de 9 dias rezados${today >= 1 && today <= 9 ? ` · hoje é o ${today}º dia` : ''}.`}
+                ? t('Novena concluída. Que Deus atenda o seu pedido!')
+                : today >= 1 && today <= 9
+                  ? t('{n} de 9 dias rezados · hoje é o {dia}º dia.', { n: plan.done.length, dia: today })
+                  : t('{n} de 9 dias rezados.', { n: plan.done.length })}
             </p>
             <button type="button" className="filter-clear-link" onClick={() => journey.stopPlan('novenas', novena.id)}>
-              <RotateCcw size={14} aria-hidden="true" /> Recomeçar do zero
+              <RotateCcw size={14} aria-hidden="true" />{' '}{t('Recomeçar do zero')}
             </button>
           </>
         ) : (
           <button type="button" className="btn" onClick={() => journey.startPlan('novenas', novena.id)}>
             <Play size={16} aria-hidden="true" />
-            Começar esta novena
+            {t('Começar esta novena')}
           </button>
         )}
       </section>
 
       <section className="novena-prayer">
-        <h2 className="saint-section-title">Oração de todos os dias</h2>
+        <h2 className="saint-section-title">{t('Oração de todos os dias')}</h2>
         <p className="prayer-full-text">{novena.prayer}</p>
       </section>
 
@@ -132,7 +142,7 @@ function NovenaPage({ novena }) {
           const done = plan?.done.includes(day);
           return (
             <li key={title} className={`novena-day ${done ? 'is-done' : ''} ${plan && day === today ? 'is-today' : ''}`}>
-              <span className="novena-day-number">{day}º dia</span>
+              <span className="novena-day-number">{t('{n}º dia', { n: day })}</span>
               <h3>{title}</h3>
               <p>{text}</p>
               {plan && (
@@ -143,7 +153,7 @@ function NovenaPage({ novena }) {
                   aria-pressed={done}
                 >
                   <Check size={15} aria-hidden="true" />
-                  {done ? 'Dia rezado' : 'Rezei este dia'}
+                  {done ? t('Dia rezado') : t('Rezei este dia')}
                 </button>
               )}
             </li>

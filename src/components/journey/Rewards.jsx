@@ -1,8 +1,9 @@
 import { useEffect, useRef } from 'react';
 import { buildFrameLayers } from '../../data/frameLayers';
-import { Link } from 'react-router-dom';
+import { Link } from '../../i18n/router';
 import TrailIsland from '../TrailIsland';
 import { DEFAULT_FRAME, allFrames } from '../../data/rewards';
+import { useT } from '../../i18n';
 
 // As duas camadas SVG (trás e frente) de cada moldura, montadas uma vez só.
 const LAYERS = buildFrameLayers(allFrames);
@@ -98,6 +99,7 @@ export function Stamp({ trail, reward, stamped, date }) {
 
 /** Janela que aparece ao concluir uma ilha: o carimbo e a moldura ganhos. */
 export function RewardReveal({ trail, reward, onClose, onUseFrame }) {
+  const t = useT('journey');
   const dialogRef = useRef(null);
   useEffect(() => {
     const dialog = dialogRef.current;
@@ -112,16 +114,16 @@ export function RewardReveal({ trail, reward, onClose, onUseFrame }) {
       <div className="reward-rays-clip" aria-hidden="true">
         <div className="reward-rays" />
       </div>
-      <span className="eyebrow">Ilha concluída</span>
+      <span className="eyebrow">{t('Ilha concluída')}</span>
       <h2 id="reward-title">{trail.title}</h2>
       <div className="reward-items">
         <figure>
           <Stamp trail={trail} reward={reward} stamped />
-          <figcaption>Carimbo no seu Passaporte do Peregrino</figcaption>
+          <figcaption>{t('Carimbo no seu Passaporte do Peregrino')}</figcaption>
         </figure>
         <figure>
           <AvatarFrame frameId={reward.frame.id} size={120} />
-          <figcaption>Nova moldura: {reward.frame.name}</figcaption>
+          <figcaption>{t.rich('Nova moldura: {name}', { name: reward.frame.name })}</figcaption>
         </figure>
       </div>
       <div className="reward-actions">
@@ -133,10 +135,10 @@ export function RewardReveal({ trail, reward, onClose, onUseFrame }) {
             dialogRef.current?.close();
           }}
         >
-          Usar a moldura nova
+          {t('Usar a moldura nova')}
         </button>
         <Link to="/jornada?secao=passaporte" className="fx-small-btn" onClick={() => dialogRef.current?.close()}>
-          Ver o passaporte
+          {t('Ver o passaporte')}
         </Link>
       </div>
     </dialog>

@@ -1,7 +1,8 @@
 /* O projeto não usa PropTypes (os componentes aqui são internos à página). */
 /* eslint-disable react/prop-types */
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { Link, useSearchParams } from 'react-router-dom';
+import { useSearchParams } from 'react-router-dom';
+import { Link } from '../i18n/router';
 import { BookOpen, CalendarDays, Check, CloudOff, Info, Minus, X } from 'lucide-react';
 import Bell from '../components/anim/Bell';
 import RosaryLoader from '../components/anim/RosaryLoader';
@@ -12,6 +13,7 @@ import { fetchLiturgy } from '../utils/liturgyApi';
 import { fromKey, toKey } from '../utils/liturgicalCalendar';
 import { getMassRules } from '../utils/massRules';
 import { useSeason } from '../utils/useSeasonTheme';
+import { msg, useLocale, useT } from '../i18n';
 
 const PATH = '/home/ordinario-da-missa';
 const DATE_PARAM = /^\d{4}-\d{2}-\d{2}$/;
@@ -26,11 +28,11 @@ const READING_LABEL = {
 };
 
 const PROPER_LABEL = {
-  entrada: 'Antífona de entrada',
-  coleta: 'Oração do dia',
-  oferendas: 'Oração sobre as oferendas',
-  comunhao: 'Antífona da comunhão',
-  posComunhao: 'Oração depois da comunhão',
+  entrada: msg('Antífona de entrada'),
+  coleta: msg('Oração do dia'),
+  oferendas: msg('Oração sobre as oferendas'),
+  comunhao: msg('Antífona da comunhão'),
+  posComunhao: msg('Oração depois da comunhão'),
 };
 
 function properText(api, key) {
@@ -51,8 +53,8 @@ function properText(api, key) {
   }
 }
 
-const formatDay = (date) =>
-  date.toLocaleDateString('pt-BR', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' });
+const formatDay = (date, tag) =>
+  date.toLocaleDateString(tag, { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' });
 
 /** Uma fala do diálogo. O que o povo diz fica em destaque. */
 function Line({ who, text }) {
@@ -78,14 +80,14 @@ function RuleBadge({ say, children }) {
 
 /** Leituras do dia: só as referências e o refrão do salmo, com o caminho para a página de Leituras. */
 function ReadingsSummary({ keys, api, isToday }) {
+  const t = useT('mass');
   const items = keys
     .map((key) => ({ key, reading: api?.leituras?.[key]?.[0] }))
     .filter(({ reading }) => reading);
   if (!api) {
     return (
       <p className="missa-proper-missing">
-        Os textos do dia estão na página de <Link to="/home/leituras">Leituras</Link>.
-      </p>
+        {t.rich('Os textos do dia estão na página de <link>Leituras</link>.', { link: (c) => <Link to="/home/leituras">{c}</Link> })}</p>
     );
   }
   if (!items.length) return null;
@@ -106,7 +108,7 @@ function ReadingsSummary({ keys, api, isToday }) {
       {isToday && (
         <Link className="missa-readings-link" to="/home/leituras">
           <BookOpen size={15} aria-hidden="true" />
-          Ler os textos de hoje
+          {t('Ler os textos de hoje')}
         </Link>
       )}
     </div>
@@ -114,6 +116,7 @@ function ReadingsSummary({ keys, api, isToday }) {
 }
 
 function Step({ step, rules, api, isToday }) {
+  const t = useT('mass');
   const { gloria, credo, acclamation } = rules;
 
   // Partes que hoje não entram: ficam como uma linha discreta, com o motivo.
@@ -158,7 +161,7 @@ function Step({ step, rules, api, isToday }) {
       {step.rule === 'credo' && <p className="missa-why">{credo.reason}</p>}
       {step.rule === 'acclamation' && acclamation.reason && <p className="missa-why">{acclamation.reason}</p>}
       {sequence && (
-        <p className="missa-why">Hoje, antes da aclamação, canta-se a {sequence.titulo.toLowerCase()}.</p>
+        <p className="missa-why">{t('Hoje, antes da aclamação, canta-se a {sequencia}.', { sequencia: sequence.titulo.toLowerCase() })}</p>
       )}
 
       {lines.length > 0 && (
@@ -167,7 +170,7 @@ function Step({ step, rules, api, isToday }) {
             <Line key={i} {...line} />
           ))}
           {step.rule === 'acclamation' && acclamation.lent && (
-            <p className="missa-step-note">Ou outra aclamação do Lecionário, seguida do versículo do dia.</p>
+            <p className="missa-step-note">{t('Ou outra aclamação do Lecionário, seguida do versículo do dia.')}</p>
           )}
         </div>
       )}
@@ -182,7 +185,7 @@ function Step({ step, rules, api, isToday }) {
 
       {step.proper && proper && (
         <div className="missa-proper">
-          <span className="missa-proper-label">{PROPER_LABEL[step.proper]} · próprio do dia</span>
+          <span className="missa-proper-label">{t.rich('{valor} · próprio do dia', { valor: t(PROPER_LABEL[step.proper]) })}</span>
           <p>{proper}</p>
         </div>
       )}
@@ -197,7 +200,7 @@ function Step({ step, rules, api, isToday }) {
 
       {step.altPrayer && (
         <details className="missa-alt">
-          <summary>Símbolo dos Apóstolos</summary>
+          <summary>{t('Símbolo dos Apóstolos')}</summary>
           <p>{prayerText(step.altPrayer)}</p>
         </details>
       )}
@@ -211,10 +214,14 @@ function Step({ step, rules, api, isToday }) {
  * e abre um painel com o calendário e o atalho "Hoje".
  */
 function DayPicker({ dateKey, todayKey, onChange }) {
+  const t = useT('mass');
   const dialogRef = useRef(null);
   const [draft, setDraft] = useState(dateKey);
   const isToday = dateKey === todayKey;
-  const label = isToday ? 'Hoje' : dateKey.split('-').reverse().join('/');
+  const { info } = useLocale();
+  const label = isToday
+    ? t('Hoje')
+    : new Date(`${dateKey}T12:00`).toLocaleDateString(info.tag, { day: '2-digit', month: '2-digit', year: 'numeric' });
 
   const open = () => {
     setDraft(dateKey);
@@ -230,11 +237,11 @@ function DayPicker({ dateKey, todayKey, onChange }) {
     <div className="filter-bar missa-day-picker">
       <button type="button" className="filter-open" onClick={open} aria-haspopup="dialog">
         <CalendarDays size={16} aria-hidden="true" />
-        Dia: {label}
+        {t('Dia: {dia}', { dia: label })}
       </button>
       {!isToday && (
         <button type="button" className="filter-clear-link" onClick={() => onChange(todayKey)}>
-          Voltar para hoje
+          {t('Voltar para hoje')}
         </button>
       )}
 
@@ -245,23 +252,23 @@ function DayPicker({ dateKey, todayKey, onChange }) {
         onClick={(e) => e.target === dialogRef.current && close()}
       >
         <header className="filter-sheet-head">
-          <h2 id="missa-day-title-sheet">Dia da Missa</h2>
-          <button type="button" className="filter-sheet-close" onClick={close} aria-label="Fechar sem mudar">
+          <h2 id="missa-day-title-sheet">{t('Dia da Missa')}</h2>
+          <button type="button" className="filter-sheet-close" onClick={close} aria-label={t('Fechar sem mudar')}>
             <X size={20} />
           </button>
         </header>
         <div className="filter-sheet-body">
           <label className="missa-date-field">
-            Escolha o dia
+            {t('Escolha o dia')}
             <input type="date" value={draft} onChange={(e) => setDraft(e.target.value)} />
           </label>
         </div>
         <footer className="filter-sheet-foot">
           <button type="button" className="filter-sheet-clear" onClick={() => apply(todayKey)}>
-            Hoje
+            {t('Hoje')}
           </button>
           <button type="button" className="btn filter-sheet-apply" onClick={() => apply(draft)}>
-            Ver este dia
+            {t('Ver este dia')}
           </button>
         </footer>
       </dialog>
@@ -270,6 +277,8 @@ function DayPicker({ dateKey, todayKey, onChange }) {
 }
 
 export default function OrdinarioMissa() {
+  const t = useT('mass');
+  const { info } = useLocale();
   const [params, setParams] = useSearchParams();
   const season = useSeason();
   const todayKey = toKey(new Date());
@@ -308,21 +317,20 @@ export default function OrdinarioMissa() {
     <main className="page missa-page">
       <div className="page-title-row">
         <div>
-          <span className="eyebrow">Santa Missa</span>
-          <h1 className="section-title">Ordinário da Missa</h1>
+          <span className="eyebrow">{t('Santa Missa')}</span>
+          <h1 className="section-title">{t('Ordinário da Missa')}</h1>
         </div>
         <Bell />
       </div>
       <p className="lead">
-        As partes fixas da Missa, na ordem da celebração, com o que o povo responde em destaque. O Glória, o Credo e
-        a aclamação ao Evangelho seguem o tempo litúrgico e a celebração do dia.
+        {t('As partes fixas da Missa, na ordem da celebração, com o que o povo responde em destaque. O Glória, o Credo e a aclamação ao Evangelho seguem o tempo litúrgico e a celebração do dia.')}
       </p>
       <div className="page-share">
         <ShareButton
           path={PATH}
-          title="Ordinário da Missa"
-          text="As partes da Missa de hoje, com as respostas do povo:"
-          label="Compartilhar o Ordinário da Missa"
+          title={t('Ordinário da Missa')}
+          text={t('As partes da Missa de hoje, com as respostas do povo:')}
+          label={t('Compartilhar o Ordinário da Missa')}
         />
       </div>
 
@@ -330,19 +338,19 @@ export default function OrdinarioMissa() {
 
       {loading ? (
         <div className="missa-loading" aria-busy="true">
-          <RosaryLoader label="Buscando a liturgia do dia…" />
+          <RosaryLoader label={t('Buscando a liturgia do dia…')} />
         </div>
       ) : (
         <>
           <section className={`missa-day color-${rules.colorName.toLowerCase()}`} aria-labelledby="missa-day-title">
-            <p className="eyebrow">{formatDay(rules.date)}</p>
+            <p className="eyebrow">{formatDay(rules.date, info.tag)}</p>
             <h2 id="missa-day-title" className="missa-day-title">
-              {rules.celebration ?? `${rules.isSunday ? 'Domingo' : 'Dia de semana'} · ${rules.seasonLabel}`}
+              {rules.celebration ?? `${rules.isSunday ? t('Domingo') : t('Dia de semana')} · ${rules.seasonLabel}`}
             </h2>
             <div className="missa-chips">
               <span className="missa-chip">
                 <span className="missa-color-dot" aria-hidden="true" />
-                Cor litúrgica: {rules.colorName.toLowerCase()}
+                {t('Cor litúrgica: {cor}', { cor: rules.colorName.toLowerCase() })}
               </span>
               <span className="missa-chip">{rules.gradeLabel}</span>
               <span className="missa-chip">{rules.seasonLabel}</span>
@@ -361,7 +369,7 @@ export default function OrdinarioMissa() {
               <RuleBadge say={!rules.acclamation.lent}>
                 {rules.acclamation.lent
                   ? rules.acclamation.reason
-                  : 'Antes do Evangelho canta-se o Aleluia.'}
+                  : t('Antes do Evangelho canta-se o Aleluia.')}
               </RuleBadge>
               {rules.notes.map((note) => (
                 <li key={note} className="missa-rule is-note">
@@ -375,20 +383,20 @@ export default function OrdinarioMissa() {
 
             {rules.preview && (
               <p className="missa-notice">
-                Pré-visualização do tempo “{rules.seasonLabel}”: as regras acima são as de um{' '}
-                {rules.isSunday ? 'domingo' : 'dia de semana'} desse tempo, sem a celebração do dia.
+                {rules.isSunday
+                  ? t('Pré-visualização do tempo “{tempo}”: as regras acima são as de um domingo desse tempo, sem a celebração do dia.', { tempo: rules.seasonLabel })
+                  : t('Pré-visualização do tempo “{tempo}”: as regras acima são as de um dia de semana desse tempo, sem a celebração do dia.', { tempo: rules.seasonLabel })}
               </p>
             )}
             {!api && !rules.preview && (
               <p className="missa-notice">
                 <CloudOff size={14} aria-hidden="true" />
-                Não foi possível buscar a liturgia deste dia. Mostramos o Ordinário pelo calendário, sem as festas e
-                as partes próprias do dia.
+                {t('Não foi possível buscar a liturgia deste dia. Mostramos o Ordinário pelo calendário, sem as festas e as partes próprias do dia.')}
               </p>
             )}
           </section>
 
-          <nav className="missa-nav" aria-label="Partes da Missa">
+          <nav className="missa-nav" aria-label={t('Partes da Missa')}>
             {MASS_ORDER.map((part) => (
               <a key={part.id} href={`#${part.id}`} className="missa-nav-link">
                 {part.title}
@@ -398,7 +406,7 @@ export default function OrdinarioMissa() {
 
           {MASS_ORDER.map((part, index) => (
             <section key={part.id} id={part.id} className="missa-part" aria-labelledby={`${part.id}-titulo`}>
-              <span className="eyebrow">Parte {index + 1}</span>
+              <span className="eyebrow">{t('Parte {n}', { n: index + 1 })}</span>
               <h2 id={`${part.id}-titulo`} className="missa-part-title">
                 {part.title}
               </h2>
@@ -412,15 +420,12 @@ export default function OrdinarioMissa() {
           ))}
 
           <p className="missa-more">
-            Quer entender os gestos? Veja{' '}
-            <Link to="/home/escola-da-fe?secao=missa">o que fazer na Missa, na Escola da Fé</Link>.
-          </p>
+            {t.rich('Quer entender os gestos? Veja <link>o que fazer na Missa, na Escola da Fé</link>.', { link: (c) => <Link to="/home/escola-da-fe?secao=missa">{c}</Link> })}</p>
         </>
       )}
 
       <p className="liturgy-source">
-        Regras: Instrução Geral do Missal Romano (nn. 53, 64, 68 e 346). Respostas do povo: Missal Romano, tradução
-        da CNBB. Próprio do dia: API Liturgia Diária.
+        {t('Regras: Instrução Geral do Missal Romano (nn. 53, 64, 68 e 346). Respostas do povo: Missal Romano, tradução da CNBB. Próprio do dia: API Liturgia Diária.')}
       </p>
     </main>
   );

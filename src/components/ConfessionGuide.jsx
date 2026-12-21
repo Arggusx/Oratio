@@ -1,9 +1,10 @@
 import { useState } from 'react';
-import { Link } from 'react-router-dom';
+import { Link } from '../i18n/router';
 import { Check, ChevronDown, Copy, Download, Plus, Printer, Share2, ShieldCheck, Trash2, X } from 'lucide-react';
 import { examination, confessionSteps } from '../data/examination';
 import { prayers } from '../data/prayers';
 import ScrollRail from './ScrollRail';
+import { useLocale, useT } from '../i18n';
 
 const contrition = prayers.find((p) => p.id === 'ato-de-contricao');
 
@@ -11,18 +12,16 @@ const allItems = examination.flatMap((part) =>
   part.commandments.flatMap((c) => c.items.map((text, i) => ({ key: `${c.id}-${i}`, text, commandment: c })))
 );
 
-const today = () => new Date().toLocaleDateString('pt-BR');
-
 /** A lista marcada em texto simples, agrupada por mandamento, para copiar, baixar ou compartilhar. */
-function listAsText(selected, custom) {
+function listAsText(selected, custom, t, today) {
   const groups = new Map();
   for (const item of selected) {
     const title = `${item.commandment.title} (${item.commandment.subtitle})`;
     groups.set(title, [...(groups.get(title) ?? []), item.text]);
   }
-  if (custom.length > 0) groups.set('Outros', custom.map((c) => c.text));
-  const body = [...groups].map(([title, items]) => [title, ...items.map((t) => `- ${t}`)].join('\n')).join('\n\n');
-  return `Exame de consciência - ${today()}\n\n${body}\n`;
+  if (custom.length > 0) groups.set(t('Outros'), custom.map((c) => c.text));
+  const body = [...groups].map(([title, items]) => [title, ...items.map((item) => `- ${item}`)].join('\n')).join('\n\n');
+  return `${t('Exame de consciência')} - ${today}\n\n${body}\n`;
 }
 
 /**
@@ -33,6 +32,10 @@ function listAsText(selected, custom) {
  * ele fica parado no meio da tela junto com os passos da confissão.
  */
 export default function ConfessionGuide({ header = null }) {
+  const t = useT('confession');
+  const { info } = useLocale();
+  const today = new Date().toLocaleDateString(info.tag);
+  const asText = () => listAsText(selected, custom, t, today);
   const [exported, setExported] = useState('');
   const [checked, setChecked] = useState(() => new Set());
   const [custom, setCustom] = useState([]);
@@ -69,22 +72,22 @@ export default function ConfessionGuide({ header = null }) {
 
   const copyList = async () => {
     try {
-      await navigator.clipboard.writeText(listAsText(selected, custom));
-      flash('Lista copiada');
+      await navigator.clipboard.writeText(asText());
+      flash(t('Lista copiada'));
     } catch {
-      flash('Não foi possível copiar');
+      flash(t('Não foi possível copiar'));
     }
   };
 
   const downloadList = () => {
-    const blob = new Blob([listAsText(selected, custom)], { type: 'text/plain;charset=utf-8' });
+    const blob = new Blob([asText()], { type: 'text/plain;charset=utf-8' });
     const url = URL.createObjectURL(blob);
     const a = document.createElement('a');
     a.href = url;
-    a.download = `exame-de-consciencia-${today().replaceAll('/', '-')}.txt`;
+    a.download = `${t('exame-de-consciencia')}-${today.replaceAll('/', '-')}.txt`;
     a.click();
     URL.revokeObjectURL(url);
-    flash('Arquivo baixado');
+    flash(t('Arquivo baixado'));
   };
 
   // Imprime só a lista (ou salva em PDF pela janela de impressão do navegador).
@@ -97,7 +100,7 @@ export default function ConfessionGuide({ header = null }) {
   const canShare = typeof navigator !== 'undefined' && typeof navigator.share === 'function';
   const shareList = async () => {
     try {
-      await navigator.share({ title: 'Exame de consciência', text: listAsText(selected, custom) });
+      await navigator.share({ title: t('Exame de consciência'), text: asText() });
     } catch {
       // A pessoa fechou a janela de compartilhar: nada a fazer.
     }
@@ -107,7 +110,7 @@ export default function ConfessionGuide({ header = null }) {
     <div className="confession-guide">
       <section className="confession-steps" aria-labelledby="confession-steps-title">
         <ScrollRail
-          label="Os passos da confissão"
+          label={t('Os passos da confissão')}
           className="confession-rail"
           intro={
             <>
@@ -115,13 +118,11 @@ export default function ConfessionGuide({ header = null }) {
               <p className="confession-privacy">
                 <ShieldCheck size={18} aria-hidden="true" />
                 <span>
-                  <strong>Nada do que você marcar é salvo nem enviado.</strong> A lista fica só nesta tela e some
-                  quando você fecha ou recarrega a página. Se quiser levá-la com você, use os botões de exportar no
-                  fim: o arquivo fica no seu aparelho.
+                  {t.rich('<b>Nada do que você marcar é salvo nem enviado.</b> A lista fica só nesta tela e some quando você fecha ou recarrega a página. Se quiser levá-la com você, use os botões de exportar no fim: o arquivo fica no seu aparelho.', { b: (c) => <strong>{c}</strong> })}
                 </span>
               </p>
               <h2 id="confession-steps-title" className="saint-section-title">
-                Como se confessar
+                {t('Como se confessar')}
               </h2>
             </>
           }
@@ -130,7 +131,7 @@ export default function ConfessionGuide({ header = null }) {
             <article key={title} className="confession-step">
               <span className="confession-step-number" aria-hidden="true">{i + 1}</span>
               <strong>
-                <span className="sr-only">Passo {i + 1}: </span>
+                <span className="sr-only">{t('Passo {n}:', { n: i + 1 })} </span>
                 {title}
               </strong>
               <span>{text}</span>
@@ -140,10 +141,9 @@ export default function ConfessionGuide({ header = null }) {
       </section>
 
       <section aria-labelledby="exam-title">
-        <h2 id="exam-title" className="saint-section-title">Examine-se</h2>
+        <h2 id="exam-title" className="saint-section-title">{t('Examine-se')}</h2>
         <p className="confession-hint">
-          Toque num mandamento para abrir as perguntas. Lembre-se de que só há pecado quando há conhecimento e
-          liberdade: o que foi feito sem querer ou sem saber não pesa da mesma forma.
+          {t('Toque num mandamento para abrir as perguntas. Lembre-se de que só há pecado quando há conhecimento e liberdade: o que foi feito sem querer ou sem saber não pesa da mesma forma.')}
         </p>
 
         {examination.map((part) => (
@@ -185,20 +185,20 @@ export default function ConfessionGuide({ header = null }) {
         ))}
 
         <form className="exam-custom" onSubmit={addCustom}>
-          <label htmlFor="exam-custom-input">Não encontrou na lista? Escreva com as suas palavras:</label>
+          <label htmlFor="exam-custom-input">{t('Não encontrou na lista? Escreva com as suas palavras:')}</label>
           <div className="exam-custom-row">
             <input
               id="exam-custom-input"
               className="search"
               value={draft}
               onChange={(e) => setDraft(e.target.value)}
-              placeholder="Ex.: Fui impaciente com meu irmão"
+              placeholder={t('Ex.: Fui impaciente com meu irmão')}
               maxLength={200}
               autoComplete="off"
             />
             <button type="submit" className="btn" disabled={!draft.trim()}>
               <Plus size={16} aria-hidden="true" />
-              Adicionar
+              {t('Adicionar')}
             </button>
           </div>
         </form>
@@ -208,15 +208,15 @@ export default function ConfessionGuide({ header = null }) {
 
       <section className="exam-summary" aria-labelledby="exam-summary-title" aria-live="polite">
         <div className="exam-summary-head">
-          <h2 id="exam-summary-title" className="saint-section-title">Minha lista para a confissão</h2>
+          <h2 id="exam-summary-title" className="saint-section-title">{t('Minha lista para a confissão')}</h2>
           {total > 0 && (
             <button type="button" className="filter-clear-link" onClick={clearAll}>
-              <Trash2 size={14} aria-hidden="true" /> Limpar tudo
+              <Trash2 size={14} aria-hidden="true" />{' '}{t('Limpar tudo')}
             </button>
           )}
         </div>
         {total === 0 ? (
-          <p className="calendar-empty">Os itens que você marcar ou escrever aparecem aqui, em ordem.</p>
+          <p className="calendar-empty">{t('Os itens que você marcar ou escrever aparecem aqui, em ordem.')}</p>
         ) : (
           <ol className="exam-summary-list">
             {selected.map((item) => (
@@ -243,17 +243,17 @@ export default function ConfessionGuide({ header = null }) {
         {total > 0 && (
           <div className="exam-export">
             <button type="button" className="fx-small-btn" onClick={copyList}>
-              <Copy size={15} aria-hidden="true" /> Copiar
+              <Copy size={15} aria-hidden="true" />{' '}{t('Copiar')}
             </button>
             <button type="button" className="fx-small-btn" onClick={downloadList}>
-              <Download size={15} aria-hidden="true" /> Baixar (.txt)
+              <Download size={15} aria-hidden="true" />{' '}{t('Baixar (.txt)')}
             </button>
             <button type="button" className="fx-small-btn" onClick={printList}>
-              <Printer size={15} aria-hidden="true" /> Imprimir ou PDF
+              <Printer size={15} aria-hidden="true" />{' '}{t('Imprimir ou PDF')}
             </button>
             {canShare && (
               <button type="button" className="fx-small-btn" onClick={shareList}>
-                <Share2 size={15} aria-hidden="true" /> Compartilhar
+                <Share2 size={15} aria-hidden="true" />{' '}{t('Compartilhar')}
               </button>
             )}
             <span className="exam-export-status" role="status">
@@ -271,9 +271,10 @@ export default function ConfessionGuide({ header = null }) {
       )}
 
       <p className="confession-footer">
-        Depois da confissão, a lista não importa mais: os pecados perdoados são esquecidos por Deus (Is 43,25). Veja
-        também <Link to="/home/oracoes?secao=oracoes">as orações</Link> e as dúvidas sobre os sacramentos na{' '}
-        <Link to="/home/escola-da-fe">Escola da Fé</Link>.
+        {t.rich('Depois da confissão, a lista não importa mais: os pecados perdoados são esquecidos por Deus (Is 43,25). Veja também <oracoes>as orações</oracoes> e as dúvidas sobre os sacramentos na <escola>Escola da Fé</escola>.', {
+          oracoes: (c) => <Link to="/home/oracoes?secao=oracoes">{c}</Link>,
+          escola: (c) => <Link to="/home/escola-da-fe">{c}</Link>,
+        })}
       </p>
     </div>
   );

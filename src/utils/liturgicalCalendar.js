@@ -5,14 +5,15 @@
    ============================================================ */
 
 import { saints } from '../data/saints';
+import { msg } from '../i18n/msg.js';
 
 export const EVENT_TYPES = {
-  domingo: { label: 'Domingo de preceito', color: '#B84A13' },
-  santo: { label: 'Dia santo de guarda', color: '#73537B' },
-  solenidade: { label: 'Celebração litúrgica', color: '#C8963E' },
-  festaSanto: { label: 'Festa de santo', color: '#B95E78' },
-  feriado: { label: 'Feriado nacional', color: '#5B8060' },
-  facultativo: { label: 'Ponto facultativo', color: '#8AA8D0' },
+  domingo: { label: msg('Domingo de preceito'), color: '#B84A13' },
+  santo: { label: msg('Dia santo de guarda'), color: '#73537B' },
+  solenidade: { label: msg('Celebração litúrgica'), color: '#C8963E' },
+  festaSanto: { label: msg('Festa de santo'), color: '#B95E78' },
+  feriado: { label: msg('Feriado nacional'), color: '#5B8060' },
+  facultativo: { label: msg('Ponto facultativo'), color: '#8AA8D0' },
 };
 
 const DAY_MS = 24 * 60 * 60 * 1000;

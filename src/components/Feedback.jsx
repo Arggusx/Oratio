@@ -1,8 +1,10 @@
 import { useEffect, useRef, useState } from 'react';
-import { Link, useLocation } from 'react-router-dom';
+import { useLocation } from 'react-router-dom';
+import { Link } from '../i18n/router';
 import { AnimatePresence, motion } from 'framer-motion';
 import { Bug, CheckCircle2, Lightbulb, Loader2, MessageCircle, MessageSquareHeart, Send, Sparkles, X } from 'lucide-react';
 import { DoveIcon } from './anim/AnimatedIcons';
+import { msg, useT } from '../i18n';
 
 const FORMSPREE_URL = 'https://formspree.io/f/mqapqejd';
 const MAX_LENGTH = 2000;
@@ -12,35 +14,36 @@ const FOCUSABLE = 'a[href], button:not([disabled]), textarea, input:not([type="h
 const TYPES = [
   {
     id: 'bug',
-    label: 'Reportar um erro',
+    label: msg('Reportar um erro'),
     Icon: Bug,
-    hint: 'Conte o que aconteceu, o que você esperava que acontecesse e, se lembrar, o passo a passo para o erro aparecer.',
-    placeholder: 'Ex.: Na página de Leituras, ao tocar em "Salmo", o texto não aparece no celular.',
+    hint: msg('Conte o que aconteceu, o que você esperava que acontecesse e, se lembrar, o passo a passo para o erro aparecer.'),
+    placeholder: msg('Ex.: Na página de Leituras, ao tocar em "Salmo", o texto não aparece no celular.'),
   },
   {
     id: 'melhoria',
-    label: 'Sugerir melhoria',
+    label: msg('Sugerir melhoria'),
     Icon: Lightbulb,
-    hint: 'Algo que já existe e poderia ficar mais claro, bonito ou fácil de usar.',
-    placeholder: 'Ex.: Seria bom aumentar a letra das orações no modo escuro.',
+    hint: msg('Algo que já existe e poderia ficar mais claro, bonito ou fácil de usar.'),
+    placeholder: msg('Ex.: Seria bom aumentar a letra das orações no modo escuro.'),
   },
   {
     id: 'funcionalidade',
-    label: 'Nova funcionalidade',
+    label: msg('Nova funcionalidade'),
     Icon: Sparkles,
-    hint: 'Uma ideia de algo novo que ajudaria na sua vida de oração.',
-    placeholder: 'Ex.: Um lembrete diário para rezar o terço no horário que eu escolher.',
+    hint: msg('Uma ideia de algo novo que ajudaria na sua vida de oração.'),
+    placeholder: msg('Ex.: Um lembrete diário para rezar o terço no horário que eu escolher.'),
   },
   {
     id: 'outro',
-    label: 'Outro assunto',
+    label: msg('Outro assunto'),
     Icon: MessageSquareHeart,
-    hint: 'Elogios, dúvidas, pedidos de conteúdo ou qualquer outra mensagem.',
-    placeholder: 'Escreva sua mensagem...',
+    hint: msg('Elogios, dúvidas, pedidos de conteúdo ou qualquer outra mensagem.'),
+    placeholder: msg('Escreva sua mensagem...'),
   },
 ];
 
 export default function Feedback() {
+  const t = useT();
   const location = useLocation();
   const [open, setOpen] = useState(false);
   const [type, setType] = useState('bug');
@@ -153,7 +156,7 @@ export default function Feedback() {
               exit={{ opacity: 0, y: 16, scale: 0.98 }}
               transition={{ duration: 0.25, ease: [0.33, 1, 0.68, 1] }}
             >
-              <button className="feedback-close" onClick={close} aria-label="Fechar">
+              <button className="feedback-close" onClick={close} aria-label={t('Fechar')}>
                 <X size={20} />
               </button>
 
@@ -163,13 +166,14 @@ export default function Feedback() {
                     <CheckCircle2 size={44} className="feedback-success-icon" />
                     <DoveIcon fly size={30} />
                   </span>
-                  <h2 id="feedback-title" className="feedback-title">Mensagem enviada!</h2>
+                  <h2 id="feedback-title" className="feedback-title">{t('Mensagem enviada!')}</h2>
                   <p id="feedback-description" className="feedback-subtitle">
-                    Obrigado por ajudar a melhorar o Oratio. Toda mensagem é lida com carinho
-                    {email ? ' e, se for preciso, respondemos no e-mail que você informou.' : '.'}
+                    {email
+                      ? t('Obrigado por ajudar a melhorar o Oratio. Toda mensagem é lida com carinho e, se for preciso, respondemos no e-mail que você informou.')
+                      : t('Obrigado por ajudar a melhorar o Oratio. Toda mensagem é lida com carinho.')}
                   </p>
                   <button className="btn" onClick={close}>
-                    Fechar
+                    {t('Fechar')}
                   </button>
                 </div>
               ) : (
@@ -179,16 +183,16 @@ export default function Feedback() {
                       <MessageSquareHeart size={22} />
                     </span>
                     <div>
-                      <h2 id="feedback-title" className="feedback-title">Fale com a gente</h2>
+                      <h2 id="feedback-title" className="feedback-title">{t('Fale com a gente')}</h2>
                       <p id="feedback-description" className="feedback-subtitle">
-                        Encontrou um erro, tem uma ideia ou quer sugerir uma novidade? Toda mensagem é lida.
+                        {t('Encontrou um erro, tem uma ideia ou quer sugerir uma novidade? Toda mensagem é lida.')}
                       </p>
                     </div>
                   </header>
 
                   <form onSubmit={handleSubmit}>
                     <fieldset className="feedback-types">
-                      <legend className="feedback-label">Sobre o que é a sua mensagem?</legend>
+                      <legend className="feedback-label">{t('Sobre o que é a sua mensagem?')}</legend>
                       <div className="feedback-types-grid">
                         {TYPES.map(({ id, label, Icon }) => (
                           <label key={id} className={`feedback-type ${type === id ? 'is-active' : ''}`}>
@@ -200,17 +204,17 @@ export default function Feedback() {
                               onChange={() => setType(id)}
                             />
                             <Icon size={18} aria-hidden="true" />
-                            <span>{label}</span>
+                            <span>{t(label)}</span>
                           </label>
                         ))}
                       </div>
                     </fieldset>
 
                     <label htmlFor="feedback-message" className="feedback-label">
-                      Sua mensagem
+                      {t('Sua mensagem')}
                     </label>
                     <p className="feedback-hint" id="feedback-hint">
-                      {current.hint}
+                      {t(current.hint)}
                     </p>
                     <textarea
                       id="feedback-message"
@@ -220,7 +224,7 @@ export default function Feedback() {
                       maxLength={MAX_LENGTH}
                       value={message}
                       onChange={(e) => setMessage(e.target.value)}
-                      placeholder={current.placeholder}
+                      placeholder={t(current.placeholder)}
                       aria-describedby="feedback-hint feedback-counter"
                     />
                     <p className="feedback-counter" id="feedback-counter" aria-live="polite">
@@ -228,7 +232,7 @@ export default function Feedback() {
                     </p>
 
                     <label htmlFor="feedback-email" className="feedback-label">
-                      Seu e-mail <span className="feedback-optional">(opcional, só se quiser resposta)</span>
+                      {t('Seu e-mail')} <span className="feedback-optional">{t('(opcional, só se quiser resposta)')}</span>
                     </label>
                     <input
                       id="feedback-email"
@@ -238,7 +242,7 @@ export default function Feedback() {
                       autoComplete="email"
                       value={email}
                       onChange={(e) => setEmail(e.target.value)}
-                      placeholder="voce@exemplo.com"
+                      placeholder={t('voce@exemplo.com')}
                     />
 
                     {/* Ajuda a localizar erros: só o endereço da página, sem dados pessoais. */}
@@ -248,33 +252,27 @@ export default function Feedback() {
 
                     {status === 'error' && (
                       <p className="feedback-error" role="alert">
-                        Não foi possível enviar agora. Verifique sua conexão e tente de novo.
+                        {t('Não foi possível enviar agora. Verifique sua conexão e tente de novo.')}
                       </p>
                     )}
 
                     <p className="feedback-privacy-note">
-                      Junto com a mensagem, enviamos o endereço da página em que você está, para facilitar a
-                      correção de erros. Não inclua dados pessoais sensíveis. Ao enviar, você concorda com a nossa{' '}
-                      <Link to="/privacidade" onClick={close}>
-                        Política de Privacidade
-                      </Link>
-                      .
-                    </p>
+                      {t.rich('Junto com a mensagem, enviamos o endereço da página em que você está, para facilitar a correção de erros. Não inclua dados pessoais sensíveis. Ao enviar, você concorda com a nossa <link>Política de Privacidade</link>.', { link: (c) => <Link to="/privacidade" onClick={close}>{c}</Link> })}</p>
 
                     <div className="feedback-actions">
                       <button type="button" className="btn-block-action" onClick={close}>
-                        Cancelar
+                        {t('Cancelar')}
                       </button>
                       <button className="btn" type="submit" disabled={!message.trim() || status === 'sending'}>
                         {status === 'sending' ? (
                           <>
                             <Loader2 size={16} className="feedback-spin" />
-                            Enviando...
+                            {t('Enviando...')}
                           </>
                         ) : (
                           <>
                             <Send size={16} />
-                            Enviar mensagem
+                            {t('Enviar mensagem')}
                           </>
                         )}
                       </button>

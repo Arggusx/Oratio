@@ -1,5 +1,6 @@
 import { useEffect, useId, useState } from 'react';
 import { motion, useReducedMotion } from 'framer-motion';
+import { useT } from '../i18n';
 
 const STORAGE_KEY = 'oratio:tema';
 const THEME_COLORS = { light: '#FDFBF7', dark: '#17120F' };
@@ -112,6 +113,7 @@ function ThemeIcon({ isDark }) {
 }
 
 export default function ThemeToggle() {
+  const t = useT();
   const [theme, setTheme] = useState(getInitialTheme);
 
   useEffect(() => {
@@ -136,8 +138,8 @@ export default function ThemeToggle() {
       type="button"
       className="theme-toggle"
       onClick={toggle}
-      aria-label={isDark ? 'Ativar modo claro' : 'Ativar modo escuro'}
-      title={isDark ? 'Modo claro' : 'Modo escuro'}
+      aria-label={isDark ? t('Ativar modo claro') : t('Ativar modo escuro')}
+      title={isDark ? t('Modo claro') : t('Modo escuro')}
     >
       <ThemeIcon isDark={isDark} />
     </button>

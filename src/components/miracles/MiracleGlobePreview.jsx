@@ -1,6 +1,7 @@
 import { Globe2, ArrowRight } from 'lucide-react';
 import { eucharisticMiracles } from '../../data/eucharisticMiracles';
 import { JORNADA_ATIVA } from '../../utils/features';
+import { useT } from '../../i18n';
 
 /* Posição de um milagre na textura equirretangular (em % da largura de uma cópia e da altura). */
 const dots = eucharisticMiracles.map((m) => ({
@@ -19,6 +20,7 @@ const preloadMiracleGlobe = () => import('./MiracleGlobe');
  * com os pontos dos milagres por cima. O globo 3D de verdade só é baixado no clique.
  */
 export default function MiracleGlobePreview({ onOpen, visitedCount = 0 }) {
+  const t = useT('faith');
   return (
     <button
       type="button"
@@ -44,16 +46,15 @@ export default function MiracleGlobePreview({ onOpen, visitedCount = 0 }) {
       <span className="globe-preview-text">
         <span className="globe-preview-eyebrow">
           <Globe2 size={14} aria-hidden="true" />
-          Globo 3D
+          {t('Globo 3D')}
         </span>
-        <strong>Veja os milagres no globo</strong>
+        <strong>{t('Veja os milagres no globo')}</strong>
         <span>
-          {eucharisticMiracles.length} milagres em {countryCount} países. Gire, aproxime e busque por milagre ou por
-          lugar.
-          {JORNADA_ATIVA && visitedCount > 0 &&` Você já marcou ${visitedCount}.`}
+          {t('{n} milagres em {paises} países. Gire, aproxime e busque por milagre ou por lugar.', { n: eucharisticMiracles.length, paises: countryCount })}
+          {JORNADA_ATIVA && visitedCount > 0 && ` ${t('Você já marcou {n}.', { n: visitedCount })}`}
         </span>
         <span className="globe-preview-cta">
-          Abrir o globo
+          {t('Abrir o globo')}
           <ArrowRight size={16} aria-hidden="true" />
         </span>
       </span>

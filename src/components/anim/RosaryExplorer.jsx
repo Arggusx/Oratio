@@ -3,6 +3,7 @@ import { ChevronLeft, ChevronRight, BookOpen } from 'lucide-react';
 import RosaryCheck from '../RosaryCheck';
 import { rosaryLoop, rosaryPendant } from '../../utils/rosaryShape';
 import { FATIMA_PRAYER, GLORY_BE, ORDINAL_WORDS, OUR_FATHER } from '../../data/rosaryData';
+import { msg, useT } from '../../i18n';
 
 /**
  * Terço interativo do passo a passo: o terço se monta ao aparecer; tocar numa parte mostra,
@@ -21,7 +22,7 @@ const PART_OF_STEP = ['cruz', 'cruz', 'cruz', 'pai', 'aves', 'gloria', 'dezenas'
 const DECADES_STEP = PART_OF_STEP.indexOf('dezenas');
 const AVES = 10;
 
-const MYSTERY_ADJECTIVE = { gozosos: 'gozoso', luminosos: 'luminoso', dolorosos: 'doloroso', gloriosos: 'glorioso' };
+const MYSTERY_ADJECTIVE = { gozosos: msg('gozoso'), luminosos: msg('luminoso'), dolorosos: msg('doloroso'), gloriosos: msg('glorioso') };
 /** "1º Mistério: A Anunciação" → "A Anunciação". */
 const shortName = (name) => name.split(': ').slice(1).join(': ') || name;
 const capitalize = (text) => text.charAt(0).toUpperCase() + text.slice(1);
@@ -36,6 +37,7 @@ export default function RosaryExplorer({
   onSetDone,
   decadePlan,
 }) {
+  const t = useT('prayers');
   const [picked, setPicked] = useState(null);
   const [assembled, setAssembled] = useState(false);
   const [decade, setDecade] = useState(0); // 0 a 4
@@ -107,12 +109,12 @@ export default function RosaryExplorer({
   };
 
   const m = praying ? mystery.mysteries[decade] : null;
-  const nextLabel = aves < AVES ? 'Rezei a Ave-Maria' : decade < 4 ? 'Próxima dezena' : 'Ir para o encerramento';
+  const nextLabel = aves < AVES ? t('Rezei a Ave-Maria') : decade < 4 ? t('Próxima dezena') : t('Ir para o encerramento');
 
   return (
-    <section className="rosary-x" aria-label="Terço interativo" style={mystery ? { '--accent': mystery.color } : undefined}>
+    <section className="rosary-x" aria-label={t('Terço interativo')} style={mystery ? { '--accent': mystery.color } : undefined}>
       <div className={`rosary-x-figure fx-assembly ${assembled ? '' : 'is-exploded'}`}>
-        <svg viewBox="0 0 240 320" role="group" aria-label="Toque numa parte do terço">
+        <svg viewBox="0 0 240 320" role="group" aria-label={t('Toque numa parte do terço')}>
           <path className="rosary-x-string" d={`M${CX} ${loop.medal.y + 10}V${pendant.cross.y}`} />
 
           {/* dezenas: a área de toque é uma faixa larga e invisível ao longo do laço */}
@@ -156,8 +158,8 @@ export default function RosaryExplorer({
 
       <div className="rosary-x-info" aria-live="polite">
         <span className="rosary-x-count">
-          Passo {current + 1} de {steps.length}
-          {praying && ` · ${decade + 1}ª dezena de 5`}
+          {t('Passo {n} de {total}', { n: current + 1, total: steps.length })}
+          {praying && ` · ${t('{n}ª dezena de 5', { n: decade + 1 })}`}
         </span>
 
         {praying ? (
@@ -168,7 +170,7 @@ export default function RosaryExplorer({
               ))}
             </div>
             <span className="rosary-x-kicker">
-              {capitalize(ORDINAL_WORDS[decade])} mistério {MYSTERY_ADJECTIVE[mysteryKey]}
+              {capitalize(t('{ordinal} mistério {tipo}', { ordinal: t(ORDINAL_WORDS[decade]), tipo: t(MYSTERY_ADJECTIVE[mysteryKey]) }))}
             </span>
             <h4>{shortName(m.name)}</h4>
             <p className="rosary-x-meditation">{m.text}</p>
@@ -177,11 +179,11 @@ export default function RosaryExplorer({
               {aves === 0 ? (
                 <>
                   <span className="rosary-x-instruction">
-                    Anuncie o mistério, faça o seu pedido para esta dezena e reze o Pai-Nosso na conta grande:
+                    {t('Anuncie o mistério, faça o seu pedido para esta dezena e reze o Pai-Nosso na conta grande:')}
                   </span>
                   {decadePlan?.[decade] && (
                     <span className="rosary-x-hint-intention">
-                      <strong>Intenção desta dezena: {decadePlan[decade].intention.short}.</strong>{' '}
+                      <strong>{t('Intenção desta dezena: {intencao}.', { intencao: decadePlan[decade].intention.short })}</strong>{' '}
                       {decadePlan[decade].hint}
                     </span>
                   )}
@@ -189,14 +191,13 @@ export default function RosaryExplorer({
                 </>
               ) : aves < AVES ? (
                 <>
-                  Ave Maria, cheia de graça, o Senhor é convosco, bendita sois vós entre as mulheres e bendito é o fruto do
-                  vosso ventre, Jesus,
+                  {t('Ave Maria, cheia de graça, o Senhor é convosco, bendita sois vós entre as mulheres e bendito é o fruto do vosso ventre, Jesus,')}
                   <span className="rosary-x-clause">{m.clause}</span>
-                  Santa Maria, Mãe de Deus, rogai por nós pecadores, agora e na hora da nossa morte. Amém.
+                  {t('Santa Maria, Mãe de Deus, rogai por nós pecadores, agora e na hora da nossa morte. Amém.')}
                 </>
               ) : (
                 <>
-                  <span className="rosary-x-instruction">Dezena completa. Reze o Glória ao Pai e a Jaculatória de Fátima:</span>
+                  <span className="rosary-x-instruction">{t('Dezena completa. Reze o Glória ao Pai e a Jaculatória de Fátima:')}</span>
                   {GLORY_BE}
                   <br />
                   <br />
@@ -207,13 +208,13 @@ export default function RosaryExplorer({
 
             <div className="rosary-x-counter">
               <strong>{aves}</strong>
-              <span>de 10 Ave-Marias</span>
+              <span>{t('de 10 Ave-Marias')}</span>
             </div>
 
             <div className="rosary-x-actions">
               <button type="button" className="fx-small-btn" onClick={prevAve}>
                 <ChevronLeft size={16} aria-hidden="true" />
-                Voltar
+                {t('Voltar')}
               </button>
               <button type="button" className="rosary-x-open rosary-x-next" onClick={nextAve}>
                 {nextLabel}
@@ -223,7 +224,7 @@ export default function RosaryExplorer({
             {onSetDone && <RosaryCheck checked={done?.has(step.id) ?? false} onChange={(v) => onSetDone(step.id, v)} />}
             <button type="button" className="rosary-x-link" onClick={() => onOpenStep(step.id)}>
               <BookOpen size={15} aria-hidden="true" />
-              Ver o roteiro completo das dezenas
+              {t('Ver o roteiro completo das dezenas')}
             </button>
           </div>
         ) : (
@@ -240,7 +241,7 @@ export default function RosaryExplorer({
             <div className="rosary-x-actions">
               <button type="button" className="fx-small-btn" onClick={() => setPicked(Math.max(current - 1, 0))} disabled={current === 0}>
                 <ChevronLeft size={16} aria-hidden="true" />
-                Anterior
+                {t('Anterior')}
               </button>
               <button
                 type="button"
@@ -248,14 +249,14 @@ export default function RosaryExplorer({
                 onClick={() => setPicked(Math.min(current + 1, steps.length - 1))}
                 disabled={current === steps.length - 1}
               >
-                Próximo
+                {t('Próximo')}
                 <ChevronRight size={16} aria-hidden="true" />
               </button>
             </div>
             <p className="rosary-x-hint">
               {current === DECADES_STEP - 1
-                ? 'No próximo passo você reza as dezenas aqui mesmo, conta por conta.'
-                : 'Toque numa parte do terço para ver o que rezar nela.'}
+                ? t('No próximo passo você reza as dezenas aqui mesmo, conta por conta.')
+                : t('Toque numa parte do terço para ver o que rezar nela.')}
             </p>
           </>
         )}

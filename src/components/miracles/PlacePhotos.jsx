@@ -1,12 +1,15 @@
 import { useEffect, useState } from 'react';
 import { Camera, ExternalLink } from 'lucide-react';
 import { photosNear, streetViewUrl } from '../../utils/placePhotos';
+import { useT } from '../../i18n';
 
 /**
  * Fotos reais perto de um ponto (Wikimedia Commons) e o botão do Street View.
  * "title" muda o cabeçalho ("Fotos do lugar", "Neste ponto"...).
  */
-export default function PlacePhotos({ coords, radius = 250, title = 'Fotos do lugar' }) {
+export default function PlacePhotos({ coords, radius = 250, title }) {
+  const t = useT('faith');
+  title ??= t('Fotos do lugar');
   const [state, setState] = useState({ status: 'loading', photos: [] });
   const [lat, lng] = coords;
 
@@ -28,10 +31,10 @@ export default function PlacePhotos({ coords, radius = 250, title = 'Fotos do lu
         {title}
       </h4>
 
-      {state.status === 'loading' && <p className="place-photos-note">Procurando fotos…</p>}
-      {state.status === 'error' && <p className="place-photos-note">As fotos não carregaram agora.</p>}
+      {state.status === 'loading' && <p className="place-photos-note">{t('Procurando fotos…')}</p>}
+      {state.status === 'error' && <p className="place-photos-note">{t('As fotos não carregaram agora.')}</p>}
       {state.status === 'ready' && state.photos.length === 0 && (
-        <p className="place-photos-note">Ninguém publicou fotos livres deste ponto ainda.</p>
+        <p className="place-photos-note">{t('Ninguém publicou fotos livres deste ponto ainda.')}</p>
       )}
 
       {state.photos.length > 0 && (
@@ -44,7 +47,7 @@ export default function PlacePhotos({ coords, radius = 250, title = 'Fotos do lu
                   {p.author}
                   {p.license && ` · ${p.license}`}
                 </span>
-                <span className="sr-only"> (abre no Wikimedia Commons, em nova aba)</span>
+                <span className="sr-only">{' '}{t('(abre no Wikimedia Commons, em nova aba)')}</span>
               </a>
             </li>
           ))}
@@ -52,11 +55,11 @@ export default function PlacePhotos({ coords, radius = 250, title = 'Fotos do lu
       )}
 
       <a className="place-photos-streetview" href={streetViewUrl(coords)} target="_blank" rel="noopener noreferrer">
-        Ver no Street View
+        {t('Ver no Street View')}
         <ExternalLink size={14} aria-hidden="true" />
-        <span className="sr-only"> (abre o Google Maps em nova aba)</span>
+        <span className="sr-only">{' '}{t('(abre o Google Maps em nova aba)')}</span>
       </a>
-      <p className="place-photos-source">Fotos: Wikimedia Commons</p>
+      <p className="place-photos-source">{t('Fotos: Wikimedia Commons')}</p>
     </section>
   );
 }
