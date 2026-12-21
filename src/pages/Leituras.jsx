@@ -8,7 +8,8 @@ import RosaryLoader from '../components/anim/RosaryLoader';
 import ShareButton from '../components/ShareButton';
 import { ACCLAMATION, DIALOGUE } from '../data/massOrder';
 import { LITURGY_API_URL, LITURGICAL_COLORS as liturgicalColors } from '../utils/liturgyApi';
-import { useT } from '../i18n';
+import ReadingsEnglish from '../components/ReadingsEnglish';
+import { useLocale, useT } from '../i18n';
 
 /* ── Fallback readings when API is unavailable ── */
 const fallback = {
@@ -107,7 +108,13 @@ function PsalmText({ reading }) {
   );
 }
 
+// Fora do português, as leituras vêm da USCCB (referências, áudio e link).
 export default function Leituras() {
+  const { locale } = useLocale();
+  return locale === 'pt' ? <LeiturasPt /> : <ReadingsEnglish />;
+}
+
+function LeiturasPt() {
   const t = useT('readings');
   const [data, setData] = useState(null);
   const [liturgia, setLiturgia] = useState('Liturgia diária');
