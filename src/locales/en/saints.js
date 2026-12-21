@@ -23,4 +23,5 @@ export default {
   'Orações': 'Prayers',
   'Intercessores': 'Intercessors',
   'Conheça a história de alguns santos, a data em que a Igreja os celebra e as orações para pedir sua intercessão. Toque em um santo para abrir a página dele.': 'Learn the story of some saints, the date the Church celebrates them and the prayers to ask for their intercession. Tap a saint to open their page.',
+  'Sem versão tradicional neste idioma: a oração aparece em português.': 'No traditional version in this language: the prayer is shown in Portuguese.',
 };

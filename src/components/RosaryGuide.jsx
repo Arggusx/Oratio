@@ -4,29 +4,13 @@ import { useSearchParams } from 'react-router-dom';
 import { Link } from '../i18n/router';
 import { ArrowRight, ChevronDown, Sparkles, Calendar, HeartHandshake, ListOrdered } from 'lucide-react';
 import { getTodayMysteryKey } from '../utils/liturgicalCalendar';
-import {
-  MAX_INTENTIONS,
-  buildOffering,
-  closingPrayerIds,
-  decadePlan,
-  getRosaryIntention,
-} from '../data/rosaryIntentions';
-import { prayers } from '../data/prayers';
+import { MAX_INTENTIONS, closingPrayerIds, decadePlan } from '../data/rosaryIntentions';
+import { usePrayers, useRosaryContent } from '../i18n/content';
 import RosaryExplorer from './anim/RosaryExplorer';
 import RosaryCheck from './RosaryCheck';
 import RosaryIntention from './RosaryIntention';
 import PrayedTodayButton from './PrayedTodayButton';
-import {
-  closingPrayers,
-  SIGN_OF_THE_CROSS,
-  HOLY_SPIRIT_INVOCATION,
-  OUR_FATHER,
-  GLORY_BE,
-  FATIMA_PRAYER,
-  THANKSGIVING,
-  HAIL_HOLY_QUEEN,
-  ORDINAL_WORDS,
-} from '../data/rosaryData';
+import { ORDINAL_WORDS } from '../data/rosaryData';
 import { msg, useLocale, useT } from '../i18n';
 
 const MYSTERY_ADJECTIVE = {
@@ -141,6 +125,7 @@ function MysteryAnnouncements({ mysteryKey, mystery, isToday }) {
 
 function ClosingPrayers() {
   const t = useT('prayers');
+  const { closingPrayers } = useRosaryContent();
   const [openId, setOpenId] = useState(null);
 
   return (
@@ -171,6 +156,7 @@ function ClosingPrayers() {
               </button>
               <Collapse isOpen={isOpen}>
                 <p className="prayer-full-text closing-prayer-text">{prayer.text}</p>
+                {prayer.source && <p className="prayer-now-source">{prayer.source}</p>}
               </Collapse>
             </div>
           );
@@ -182,6 +168,8 @@ function ClosingPrayers() {
 
 function NordicTimeline({ mystery }) {
   const t = useT('prayers');
+  const { SIGN_OF_THE_CROSS, HOLY_SPIRIT_INVOCATION, OUR_FATHER, GLORY_BE, FATIMA_PRAYER, THANKSGIVING, HAIL_HOLY_QUEEN } =
+    useRosaryContent();
   const [openDecades, setOpenDecades] = useState(() => new Set());
 
   const toggleDecade = (id) => {
@@ -332,6 +320,8 @@ function NordicTimeline({ mystery }) {
 
 export default function RosaryGuide({ layoutData }) {
   const t = useT('prayers');
+  const { getIntention, buildOffering } = useRosaryContent();
+  const prayers = usePrayers();
   const [openStepId, setOpenStepId] = useState(null);
 
   // Mistério selecionado (inicia com o do dia atual)
@@ -362,8 +352,8 @@ export default function RosaryGuide({ layoutData }) {
     () =>
       layoutData.id === 'nordico'
         ? []
-        : [...new Set(intentionParam.split(','))].map(getRosaryIntention).filter(Boolean).slice(0, MAX_INTENTIONS),
-    [intentionParam, layoutData.id]
+        : [...new Set(intentionParam.split(','))].map(getIntention).filter(Boolean).slice(0, MAX_INTENTIONS),
+    [intentionParam, layoutData.id, getIntention]
   );
   const setIntentions = (ids) =>
     setSearchParams(
@@ -390,7 +380,7 @@ export default function RosaryGuide({ layoutData }) {
     });
     const closing = closingIds
       .map((id) => prayers.find((p) => p.id === id))
-      .filter(Boolean)
+      .filter((p) => p && !p.ptOnly)
       .map((p) => `${t('Pelas suas intenções, {santo}:', { santo: p.title })}\n${p.text}`)
       .join('\n\n');
     const last = layoutData.steps.length - 1;
@@ -399,7 +389,7 @@ export default function RosaryGuide({ layoutData }) {
       if (i === last && closing) return { ...step, prayerText: `${step.prayerText}\n\n${closing}` };
       return step;
     });
-  }, [layoutData.steps, selectedIntentions, t]);
+  }, [layoutData.steps, selectedIntentions, t, prayers, buildOffering]);
 
   const activeStepIndex = steps?.findIndex((s) => s.id === openStepId) ?? -1;
 

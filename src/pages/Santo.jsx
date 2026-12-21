@@ -4,7 +4,7 @@ import { Link, Navigate } from '../i18n/router';
 import { ArrowLeft, BookmarkCheck, BookmarkPlus, CalendarDays, ChevronDown } from 'lucide-react';
 import { AmenButton, CopyCheckIcon } from '../components/anim/AnimatedIcons';
 import { getSaint, formatFeast, intentionLabel } from '../data/saints';
-import { prayers } from '../data/prayers';
+import { usePrayers } from '../i18n/content';
 import SaoBentoSection from '../components/SaoBentoSection';
 import { SaintInitial } from '../components/SaintsDirectory';
 import ImageCredit from '../components/ImageCredit';
@@ -54,6 +54,8 @@ function SaintPrayer({ prayer, defaultOpen }) {
             </p>
           )}
           {prayer.note && <p className="prayer-accordion-note">{prayer.note}</p>}
+          {prayer.ptOnly && <p className="prayer-accordion-note">{t('Sem versão tradicional neste idioma: a oração aparece em português.')}</p>}
+          {prayer.source && <p className="prayer-now-source">{prayer.source}</p>}
           <button className={`btn-block-action ${copied ? 'copied' : ''}`} onClick={copy}>
             <CopyCheckIcon done={copied} size={14} />
             <span>{copied ? t('Copiada') : t('Copiar oração')}</span>
@@ -85,6 +87,7 @@ function CollectButton({ slug }) {
 
 export default function Santo() {
   const t = useT('saints');
+  const prayers = usePrayers();
   const { info } = useLocale();
   const { slug } = useParams();
   const saint = getSaint(slug);

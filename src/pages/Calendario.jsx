@@ -10,6 +10,7 @@ import FilterPanel from '../components/FilterPanel';
 import {
   EVENT_TYPES,
   getYearEvents,
+  localizeEvent,
   getLiturgicalSeason,
   makeDate,
   toKey,
@@ -77,7 +78,11 @@ export default function Calendario() {
     panelRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' });
   };
 
-  const events = useMemo(() => getYearEvents(year), [year]);
+  // Nomes e notas no idioma da página (a busca também procura no nome traduzido).
+  const events = useMemo(
+    () => new Map([...getYearEvents(year)].map(([key, list]) => [key, list.map((e) => localizeEvent(e, t, dates.tag))])),
+    [year, t, dates.tag],
+  );
   const normalizedQuery = normalizeText(query.trim());
 
   // Eventos visíveis de cada dia, já aplicando legenda e busca.

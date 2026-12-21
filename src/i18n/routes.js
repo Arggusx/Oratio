@@ -164,7 +164,7 @@ export function switchPath(fullPath, locale) {
  * fora do sitemap e sem hreflang, até a tradução ficar pronta.
  */
 export const TRANSLATED = {
-  en: ['/'],
+  en: ['/', '/home/misterio'],
 };
 
 export function isTranslated(canonicalPath, locale) {

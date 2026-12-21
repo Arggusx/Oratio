@@ -2,7 +2,8 @@ import { useEffect, useMemo, useState } from 'react';
 import { ChevronLeft, ChevronRight, BookOpen } from 'lucide-react';
 import RosaryCheck from '../RosaryCheck';
 import { rosaryLoop, rosaryPendant } from '../../utils/rosaryShape';
-import { FATIMA_PRAYER, GLORY_BE, ORDINAL_WORDS, OUR_FATHER } from '../../data/rosaryData';
+import { ORDINAL_WORDS } from '../../data/rosaryData';
+import { useRosaryContent } from '../../i18n/content';
 import { msg, useT } from '../../i18n';
 
 /**
@@ -38,6 +39,7 @@ export default function RosaryExplorer({
   decadePlan,
 }) {
   const t = useT('prayers');
+  const { FATIMA_PRAYER, GLORY_BE, OUR_FATHER } = useRosaryContent();
   const [picked, setPicked] = useState(null);
   const [assembled, setAssembled] = useState(false);
   const [decade, setDecade] = useState(0); // 0 a 4

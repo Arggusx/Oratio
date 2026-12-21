@@ -11,8 +11,8 @@ import { AmenButton } from '../components/anim/AnimatedIcons';
 import { LoadMoreButton } from '../components/LoadMore';
 import FilterPanel from '../components/FilterPanel';
 import { useLoadMore } from '../utils/useLoadMore';
-import { traditionalRosaryData, nordicRosaryData } from '../data/rosaryData';
-import { prayers, moments } from '../data/prayers';
+import { moments } from '../data/prayers';
+import { usePrayers, useRosaryContent } from '../i18n/content';
 import { saints, intentions, getSaint } from '../data/saints';
 import { normalizeText } from '../utils/liturgicalCalendar';
 import { msg, useT } from '../i18n';
@@ -33,13 +33,19 @@ function PrayerAccordion({ prayer, isOpen, onToggle }) {
       <div className="accordion-content">
         <div>
           <div className="accordion-body">
-            <p className="prayer-accordion-text" dangerouslySetInnerHTML={{ __html: prayer.text }} />
+            <p
+              className="prayer-accordion-text"
+              lang={prayer.ptOnly ? 'pt-BR' : undefined}
+              dangerouslySetInnerHTML={{ __html: prayer.text }}
+            />
             {prayer.latin && (
               <p className="prayer-accordion-latin" lang="la">
                 <strong>{t('Em latim:')}</strong> {prayer.latin}
               </p>
             )}
             {prayer.note && <p className="prayer-accordion-note">{prayer.note}</p>}
+            {prayer.ptOnly && <p className="prayer-accordion-note">{t('Sem versão tradicional neste idioma: a oração aparece em português.')}</p>}
+            {prayer.source && <p className="prayer-now-source">{prayer.source}</p>}
             <AmenButton />
             {saint && (
               <Link to={`/home/santos/${saint.slug}`} className="prayer-saint-link">
@@ -112,6 +118,8 @@ function NovenaIcon() {
 
 export default function Oracoes() {
   const t = useT('prayers');
+  const prayers = usePrayers();
+  const { traditionalRosaryData, nordicRosaryData } = useRosaryContent();
   // A aba fica na URL (?secao=oracoes) para poder ser compartilhada.
   const [searchParams, setSearchParams] = useSearchParams();
   const section = SECTIONS.some((s) => s.id === searchParams.get('secao')) ? searchParams.get('secao') : 'terco';
@@ -128,9 +136,9 @@ export default function Oracoes() {
     const q = normalizeText(query);
     return prayers.filter((p) => {
       const saintName = p.saint ? getSaint(p.saint)?.name ?? '' : '';
-      return normalizeText(`${p.category} ${p.title} ${p.text} ${saintName}`).includes(q);
+      return normalizeText(`${t(p.category)} ${p.title} ${p.text} ${saintName}`).includes(q);
     });
-  }, [query]);
+  }, [query, prayers, t]);
   const filtered = useMemo(() => searched.filter((p) => matchesFilters(p, filters)), [searched, filters]);
 
   // Com busca ou filtro ativo, mostra todas as orações encontradas.
