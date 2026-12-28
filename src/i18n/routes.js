@@ -162,7 +162,8 @@ export function switchPath(fullPath, locale) {
  * Páginas já traduzidas, por idioma (caminhos canônicos ou padrões da tabela).
  * Entram no sitemap, com hreflang, e podem ser indexadas. As outras existem no idioma,
  * mas o conteúdo ainda está em português: ficam com noindex e fora do sitemap.
- * Fora por enquanto (en): cânticos (letras, subtítulos e histórico em português),
+ * Fora por enquanto (en): Ordinário da Missa (as orações do dia vêm da API da liturgia,
+ * só em português), cânticos (letras, subtítulos e histórico em português),
  * comunidade (pedidos escritos pelas pessoas), Jornada e trilhas (desligadas).
  */
 export const TRANSLATED = {
@@ -170,7 +171,6 @@ export const TRANSLATED = {
     '/',
     '/home/misterio',
     '/home/leituras',
-    '/home/ordinario-da-missa',
     '/home/oracoes',
     '/home/escola-da-fe',
     '/home/calendario',
