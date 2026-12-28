@@ -1,5 +1,4 @@
-import { useParams } from 'react-router-dom';
-import { Link, Navigate } from '../i18n/router';
+import { Link, Navigate, useCanonicalParams } from '../i18n/router';
 import { ArrowLeft, ArrowRight, Check, Play, RotateCcw } from 'lucide-react';
 import { journey, planDayToday, useJourney } from '../utils/journeyStore';
 import { useCommunityStats } from '../utils/community';
@@ -169,7 +168,7 @@ function NovenaPage({ novena }) {
 }
 
 export default function Novenas() {
-  const { id } = useParams();
+  const { id } = useCanonicalParams('/home/novenas/:id');
   const novenas = useNovenas();
   if (!id) return <NovenaList />;
   const novena = novenas.find((n) => n.id === id);

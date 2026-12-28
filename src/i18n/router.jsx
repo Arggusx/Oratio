@@ -10,8 +10,10 @@ import {
   NavLink as RouterNavLink,
   Navigate as RouterNavigate,
   useNavigate as useRouterNavigate,
+  useParams,
 } from 'react-router-dom';
 import { useLocale } from './index.jsx';
+import { canonicalParams } from './routes.js';
 
 function useLocalize() {
   const { path } = useLocale();
@@ -44,4 +46,14 @@ export function useNavigate() {
   const navigate = useRouterNavigate();
   const localize = useLocalize();
   return useCallback((to, options) => (typeof to === 'number' ? navigate(to) : navigate(localize(to), options)), [navigate, localize]);
+}
+
+/**
+ * useParams com os slugs em português (ver src/i18n/slugs.js). ptPattern é o padrão da rota
+ * em routes.js, ex.: useCanonicalParams('/home/santos/:slug').
+ */
+export function useCanonicalParams(ptPattern) {
+  const params = useParams();
+  const { locale } = useLocale();
+  return canonicalParams(params, ptPattern, locale);
 }

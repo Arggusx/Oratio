@@ -7,6 +7,7 @@
    ============================================================ */
 
 import { DEFAULT_LOCALE, LOCALES, LOCALE_IDS } from './locales.js';
+import { PARAM_SLUGS } from './slugs.js';
 
 // [caminho em português, caminho em inglês sem o /en]. Segmentos ":nome" passam iguais.
 // A ordem importa só para padrões que se sobrepõem (o mais específico primeiro).
@@ -88,9 +89,40 @@ function fill(pattern, params) {
     .join('/');
 }
 
+/*
+ * Slugs traduzidos (src/i18n/slugs.js): do português para o idioma e de volta.
+ * Slug sem tradução passa igual nos dois sentidos (assim o endereço antigo,
+ * com o slug em português, continua abrindo a página).
+ */
+const reverseSlugs = Object.fromEntries(
+  Object.entries(PARAM_SLUGS).map(([locale, byPattern]) => [
+    locale,
+    Object.fromEntries(
+      Object.entries(byPattern).map(([pattern, byKey]) => [
+        pattern,
+        Object.fromEntries(Object.entries(byKey).map(([key, map]) => [key, Object.fromEntries(Object.entries(map).map(([pt, local]) => [local, pt]))])),
+      ]),
+    ),
+  ]),
+);
+
+function translateParams(params, ptPattern, table) {
+  const byKey = table?.[ptPattern];
+  if (!byKey) return params;
+  return Object.fromEntries(Object.entries(params).map(([k, v]) => [k, byKey[k]?.[v] ?? v]));
+}
+
 function splitSuffix(to) {
   const m = String(to).match(/^([^?#]*)(.*)$/);
   return [m[1] || '/', m[2] || ''];
+}
+
+/**
+ * Parâmetros da rota (useParams) com os slugs em português, para achar o santo ou a novena:
+ * em /en/saints/saint-benedict, { slug: 'saint-benedict' } vira { slug: 'sao-bento' }.
+ */
+export function canonicalParams(params, ptPattern, locale) {
+  return translateParams(params, ptPattern, reverseSlugs[locale]);
 }
 
 /** Idioma de um caminho do navegador, pelo prefixo (/en/...). */
@@ -121,7 +153,7 @@ export function toCanonical(fullPath) {
   if (locale === DEFAULT_LOCALE) return { locale, path: local + suffix, known: matchIndex(local, locale) >= 0 };
   const i = matchIndex(local, locale);
   if (i < 0) return { locale, path: local + suffix, known: false };
-  const params = paramsOf(local, locale, i);
+  const params = translateParams(paramsOf(local, locale, i), byLocale.pt[i], reverseSlugs[locale]);
   return { locale, path: fill(byLocale.pt[i], params) + suffix, known: true };
 }
 
@@ -148,7 +180,8 @@ export function localizePath(to, locale) {
   const { prefix } = LOCALES[locale];
   const i = matchIndex(pathname, DEFAULT_LOCALE);
   if (i < 0) return (pathname === '/' ? prefix : prefix + pathname) + suffix;
-  const path = fill(byLocale[locale][i], paramsOf(pathname, DEFAULT_LOCALE, i));
+  const params = translateParams(paramsOf(pathname, DEFAULT_LOCALE, i), byLocale.pt[i], PARAM_SLUGS[locale]);
+  const path = fill(byLocale[locale][i], params);
   return (path === '/' ? prefix : prefix + path) + suffix;
 }
 

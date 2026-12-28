@@ -9,7 +9,7 @@
     "prebuild": "node scripts/generate-sitemap.mjs",
     "build": "vite build",
     "postbuild": "node scripts/prerender-meta.mjs",
-    "lint": "eslint . && node scripts/check-quiz-bank.mjs",
+    "lint": "eslint . && node scripts/check-quiz-bank.mjs && node scripts/check-slugs.mjs",
     "check:quiz": "node scripts/check-quiz-bank.mjs",
     "check:i18n": "node scripts/check-i18n.mjs",
     "preview": "vite preview"
