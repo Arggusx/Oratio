@@ -54,7 +54,7 @@ const entries = pages.flatMap((p) => {
   const alternates =
     locales.length > 1
       ? [
-          ...locales.map((l) => ({ hreflang: LOCALES[l].tag, href: abs(localizePath(p.path, l)) })),
+          ...locales.flatMap((l) => LOCALES[l].hreflangs.map((hreflang) => ({ hreflang, href: abs(localizePath(p.path, l)) }))),
           { hreflang: 'x-default', href: abs(p.path) },
         ]
       : [];

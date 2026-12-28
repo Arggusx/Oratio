@@ -59,9 +59,10 @@ const NOT_FOUND_META = {
 const PAGE_META = {
   '/': DEFAULT_META,
   '/home/misterio': {
-    title: 'Mistérios do terço de cada dia',
+    // Pesquisas mais comuns: "terço do dia", "mistérios de cada dia", "mistério de hoje".
+    title: 'Mistério do terço de hoje e de cada dia',
     description:
-      'Saiba quais mistérios do terço rezar em cada dia da semana (gozosos, luminosos, dolorosos e gloriosos) e o que contemplar em cada uma das cinco dezenas.',
+      'Veja qual mistério do terço rezar hoje e em cada dia da semana (gozosos, luminosos, dolorosos ou gloriosos) e o que contemplar em cada dezena.',
   },
   '/home/leituras': {
     title: 'Liturgia diária e Evangelho do dia',
@@ -173,7 +174,8 @@ function pageMeta(pathname, tr) {
     // Nome e título do santo no idioma, quando o conteúdo traduzido já foi baixado (ver usePageMeta).
     const saint = { ...ptSaint, ...(tr.localized.saints?.[ptSaint.slug] ?? {}) };
     return {
-      title: pageTitle(tr('{nome}: história e oração', { nome: saint.name }), saint.name),
+      // Como as pessoas pesquisam: "oração a são bento". Nome comprido: só "Oração a ...".
+      title: pageTitle(tr('Oração a {nome}: história e festa', { nome: saint.name }), tr('Oração a {nome}', { nome: saint.name })),
       description: clampDescription(
         tr('Conheça {nome} ({titulo}): a história, a data da festa, do que é padroeiro e a oração para pedir a sua intercessão.', {
           nome: saint.name,
@@ -266,11 +268,12 @@ function pageMeta(pathname, tr) {
  * traduzida, mais o x-default (português, o idioma de origem).
  */
 export function alternatesFor(canonicalPath) {
-  const list = LOCALE_IDS.filter((l) => isTranslated(canonicalPath, l)).map((l) => ({
-    hreflang: LOCALES[l].tag,
-    href: absoluteUrl(localizePath(canonicalPath, l)),
-  }));
-  if (list.length < 2) return [];
+  const locales = LOCALE_IDS.filter((l) => isTranslated(canonicalPath, l));
+  if (locales.length < 2) return [];
+  // Um idioma pode ter mais de um código (português: pt-BR e pt), todos para o mesmo endereço.
+  const list = locales.flatMap((l) =>
+    LOCALES[l].hreflangs.map((hreflang) => ({ hreflang, href: absoluteUrl(localizePath(canonicalPath, l)) })),
+  );
   return [...list, { hreflang: 'x-default', href: absoluteUrl(canonicalPath) }];
 }
 
