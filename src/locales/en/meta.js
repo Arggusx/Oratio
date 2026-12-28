@@ -9,9 +9,9 @@ export default {
   'O endereço pode ter mudado ou sido digitado errado.': 'The address may have changed or been mistyped.',
 
   // Páginas
-  'Mistérios do terço de cada dia': 'Mysteries of the Rosary for each day',
-  'Saiba quais mistérios do terço rezar em cada dia da semana (gozosos, luminosos, dolorosos e gloriosos) e o que contemplar em cada uma das cinco dezenas.':
-    'Find out which mysteries of the Rosary to pray each day of the week (Joyful, Luminous, Sorrowful, Glorious) and what to contemplate in each of the five decades.',
+  'Mistério do terço de hoje e de cada dia': 'Rosary mysteries for today and every day',
+  'Veja qual mistério do terço rezar hoje e em cada dia da semana (gozosos, luminosos, dolorosos ou gloriosos) e o que contemplar em cada dezena.':
+    'See which mysteries of the Rosary to pray today and each day of the week (Joyful, Luminous, Sorrowful or Glorious) and what to contemplate in each decade.',
   'Liturgia diária e Evangelho do dia': "Daily Mass readings and today's Gospel",
   'Leia a liturgia diária completa: primeira leitura, salmo com refrão, segunda leitura, Evangelho do dia e homilia, com as respostas do povo na Missa.':
     "Today's Mass at a glance: the liturgical day and color, the first reading, psalm, second reading and Gospel citations, with a link to the full readings.",
@@ -58,7 +58,8 @@ export default {
     'Learn what data Oratio Daily processes, why, which services it is shared with and what your rights are as a data subject under the LGPD and GDPR.',
 
   // Páginas com dados (santos, cânticos, novenas, trilhas e quiz)
-  '{nome}: história e oração': '{nome}: life and prayer',
+  'Oração a {nome}: história e festa': 'Prayer to {nome}: life and feast day',
+  'Oração a {nome}': 'Prayer to {nome}',
   'Conheça {nome} ({titulo}): a história, a data da festa, do que é padroeiro e a oração para pedir a sua intercessão.':
     'Meet {nome} ({titulo}): the life, the feast day, what they are the patron of, and the prayer to ask for their intercession.',
   'Reze com o Oratio.': 'Pray with Oratio.',
