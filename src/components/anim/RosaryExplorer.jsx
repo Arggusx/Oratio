@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { ChevronLeft, ChevronRight, BookOpen } from 'lucide-react';
 import RosaryCheck from '../RosaryCheck';
 import { rosaryLoop, rosaryPendant } from '../../utils/rosaryShape';
@@ -81,6 +81,27 @@ export default function RosaryExplorer({
       : `rosary-x-part ${partDone(part) ? 'is-done' : ''} ${currentPart === part ? 'is-current' : ''}`;
   const pick = (part) => setPicked(PART_OF_STEP.indexOf(part));
 
+  // Toque no laço: marca a conta mais próxima do dedo (as contas são pequenas demais para
+  // acertar uma por uma). Conta pequena: as Ave-Marias até ela ficam rezadas; tocar de novo
+  // na última acesa desmarca só ela. Conta grande: começo da dezena (Pai-Nosso).
+  const svgRef = useRef(null);
+  const pickBead = (event) => {
+    const svg = svgRef.current;
+    const ctm = svg?.getScreenCTM();
+    if (!ctm) return pick('dezenas');
+    const point = new DOMPoint(event.clientX, event.clientY).matrixTransform(ctm.inverse());
+    const bead = loop.beads.reduce((best, b) =>
+      Math.hypot(b.x - point.x, b.y - point.y) < Math.hypot(best.x - point.x, best.y - point.y) ? b : best,
+    );
+    setPicked(DECADES_STEP);
+    setDecade(bead.decade);
+    if (bead.large) setAves(0);
+    else {
+      const target = bead.ave + 1;
+      setAves(praying && decade === bead.decade && aves === target ? bead.ave : target);
+    }
+  };
+
   const beadCls = (b) => {
     if (!praying) return 'rosary-x-bead';
     const lit = b.decade < decade || (b.decade === decade && (b.large ? true : b.ave < aves));
@@ -116,11 +137,11 @@ export default function RosaryExplorer({
   return (
     <section className="rosary-x" aria-label={t('Terço interativo')} style={mystery ? { '--accent': mystery.color } : undefined}>
       <div className={`rosary-x-figure fx-assembly ${assembled ? '' : 'is-exploded'}`}>
-        <svg viewBox="0 0 240 320" role="group" aria-label={t('Toque numa parte do terço')}>
+        <svg ref={svgRef} viewBox="0 0 240 320" role="group" aria-label={t('Toque numa parte do terço')}>
           <path className="rosary-x-string" d={`M${CX} ${loop.medal.y + 10}V${pendant.cross.y}`} />
 
-          {/* dezenas: a área de toque é uma faixa larga e invisível ao longo do laço */}
-          <g className={`${cls('dezenas')} fx-part`} style={{ '--dx': '0px', '--dy': '-36px', '--i': 5 }} onClick={() => pick('dezenas')}>
+          {/* dezenas: a área de toque é uma faixa larga e invisível ao longo do laço; o toque vale para a conta mais próxima */}
+          <g className={`${cls('dezenas')} fx-part`} style={{ '--dx': '0px', '--dy': '-36px', '--i': 5 }} onClick={pickBead}>
             <path className="rosary-x-hit-stroke" d={loop.d} />
             <path className="rosary-x-string" d={loop.d} />
             {loop.beads.map((b) => (
@@ -135,19 +156,32 @@ export default function RosaryExplorer({
           </g>
 
           <g className={`${cls('gloria')} fx-part`} style={{ '--dx': '-60px', '--dy': '-6px', '--i': 3 }} onClick={() => pick('gloria')}>
-            <circle className="rosary-x-hit" cx={CX} cy={p.gloria.y} r="11" />
+            {/* As áreas de toque do pingente se dividem no meio do caminho entre as contas, sem sobrepor. */}
+            <rect className="rosary-x-hit" x={CX - 12} y={p.gloria.y - 10} width="24" height={(p['ave-1'].y + p.gloria.y) / 2 - (p.gloria.y - 10)} rx="8" />
             <circle className="rosary-x-bead" cx={CX} cy={p.gloria.y} r="6.2" />
           </g>
 
           <g className={`${cls('aves')} fx-part`} style={{ '--dx': '60px', '--dy': '14px', '--i': 2 }} onClick={() => pick('aves')}>
-            <rect className="rosary-x-hit" x={CX - 12} y={p['ave-1'].y - 8} width="24" height={p['ave-3'].y - p['ave-1'].y + 16} rx="10" />
+            <rect
+              className="rosary-x-hit"
+              x={CX - 12}
+              y={(p['ave-1'].y + p.gloria.y) / 2}
+              width="24"
+              height={(p.pai.y + p['ave-3'].y) / 2 - (p['ave-1'].y + p.gloria.y) / 2}
+            />
             {['ave-1', 'ave-2', 'ave-3'].map((id) => (
               <circle key={id} className="rosary-x-bead" cx={CX} cy={p[id].y} r="4" />
             ))}
           </g>
 
           <g className={`${cls('pai')} fx-part`} style={{ '--dx': '-60px', '--dy': '16px', '--i': 1 }} onClick={() => pick('pai')}>
-            <circle className="rosary-x-hit" cx={CX} cy={p.pai.y} r="11" />
+            <rect
+              className="rosary-x-hit"
+              x={CX - 12}
+              y={(p.pai.y + p['ave-3'].y) / 2}
+              width="24"
+              height={pendant.cross.y - 6 - (p.pai.y + p['ave-3'].y) / 2}
+            />
             <circle className="rosary-x-bead" cx={CX} cy={p.pai.y} r="6.2" />
           </g>
 

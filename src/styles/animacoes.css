@@ -986,7 +986,8 @@
 }
 
 @media (max-width: 719px) {
-  .rosary-x-figure svg { max-width: 12rem; }
+  /* maior no celular: as contas ficam fáceis de tocar com o dedo */
+  .rosary-x-figure svg { max-width: min(17rem, 100%); }
 }
 
 .rosary-x-string {
