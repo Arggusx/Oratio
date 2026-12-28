@@ -343,6 +343,7 @@
   display: none;
 }
 
+.desktop-nav .nav-menu-list a.active,
 .desktop-nav .nav-menu-list a:hover,
 .desktop-nav .nav-menu-list a:focus-visible {
   background: var(--color-cream-warm);

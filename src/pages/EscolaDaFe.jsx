@@ -462,8 +462,8 @@ const SECTIONS = [
 
 export default function EscolaDaFe() {
   const t = useT('faith');
-  // A seção fica na URL (?secao=missa) para poder ser compartilhada.
-  const [searchParams, setSearchParams] = useSearchParams();
+  // A seção vem da URL (?secao=missa), escolhida pelo menu do site; pode ser compartilhada.
+  const [searchParams] = useSearchParams();
   const section = SECTIONS.some((s) => s.id === searchParams.get('secao'))
     ? searchParams.get('secao')
     : 'curiosidades';
@@ -481,19 +481,7 @@ export default function EscolaDaFe() {
         {t('Respostas simples sobre a fé católica, um guia prático para viver bem a Santa Missa, o significado dos principais símbolos cristãos e a vida de Nossa Senhora e dos santos.')}
       </p>
 
-      <div className="subnav-segmented" role="tablist" aria-label={t('Seções da Escola da Fé')}>
-        {SECTIONS.map((s) => (
-          <button
-            key={s.id}
-            role="tab"
-            aria-selected={section === s.id}
-            className={section === s.id ? 'active' : ''}
-            onClick={() => setSearchParams(s.id === 'curiosidades' ? {} : { secao: s.id }, { replace: true })}
-          >
-            {t(s.label)}
-          </button>
-        ))}
-      </div>
+      {/* As seções (Curiosidades, Na Missa, Símbolos, Santos) são escolhidas pelo menu do site (navMenu.js). */}
 
       <motion.div
         key={section}

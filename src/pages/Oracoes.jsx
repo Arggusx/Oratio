@@ -122,13 +122,9 @@ export default function Oracoes() {
   const prayers = usePrayers();
   const { saints, getSaint } = useSaints();
   const { traditionalRosaryData, nordicRosaryData } = useRosaryContent();
-  // A aba fica na URL (?secao=oracoes) para poder ser compartilhada.
-  const [searchParams, setSearchParams] = useSearchParams();
+  // A seção vem da URL (?secao=oracoes), escolhida pelo menu do site; pode ser compartilhada.
+  const [searchParams] = useSearchParams();
   const section = SECTIONS.some((s) => s.id === searchParams.get('secao')) ? searchParams.get('secao') : 'terco';
-  const setSection = (id) => {
-    setSearchParams(id === 'terco' ? {} : { secao: id }, { replace: true });
-    window.scrollTo({ top: 0, behavior: 'smooth' });
-  };
   const [query, setQuery] = useState('');
   const [filters, setFilters] = useState({ category: null, moment: null, intention: null });
   const [openId, setOpenId] = useState(null);
@@ -168,19 +164,7 @@ export default function Oracoes() {
         {t('Aprenda a rezar passo a passo, escolha sua devoção ou consulte orações tradicionais.')}
       </p>
 
-      <div className="subnav-segmented" role="tablist" aria-label={t('Seções de Terço e Orações')}>
-        {SECTIONS.map((s) => (
-          <button
-            key={s.id}
-            role="tab"
-            aria-selected={section === s.id}
-            className={section === s.id ? 'active' : ''}
-            onClick={() => setSection(s.id)}
-          >
-            {t(s.label)}
-          </button>
-        ))}
-      </div>
+      {/* As seções (Terço, Terço nórdico, Orações, Confissão) são escolhidas pelo menu do site (navMenu.js). */}
 
       <div className="prayer-layout-refactored">
         {section === 'terco' && (

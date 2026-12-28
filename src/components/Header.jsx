@@ -4,80 +4,14 @@ import { Link, NavLink } from '../i18n/router';
 import { ChevronDown, GraduationCap } from 'lucide-react';
 import ThemeToggle from './ThemeToggle';
 import LanguageSwitcher from './LanguageSwitcher';
-import { msg, useT } from '../i18n';
+import { useT } from '../i18n';
 import SeasonChip from './SeasonChip';
 import { JORNADA_ATIVA } from '../utils/features';
-import { toCanonical } from '../i18n/routes';
+import { NAV_LINKS, useNavState } from './navMenu';
 
-/*
- * Menu do topo. Cada item leva à página principal; os que têm "items" abrem um
- * submenu com as subpáginas (ao passar o mouse ou pela setinha, que também
- * funciona com o teclado e no toque).
- */
-const links = [
-  { label: msg('Início'), to: '/' },
-  {
-    label: msg('Leituras'),
-    to: '/home/leituras',
-    items: [
-      { label: msg('Leituras do dia'), to: '/home/leituras' },
-      { label: msg('Missa de hoje'), to: '/home/ordinario-da-missa' },
-      { label: msg('Cânticos'), to: '/home/canticos' },
-    ],
-  },
-  {
-    label: msg('Terço e Orações'),
-    to: '/home/oracoes',
-    items: [
-      { label: msg('Terço'), to: '/home/oracoes' },
-      { label: msg('Terço nórdico'), to: '/home/oracoes?secao=nordico' },
-      { label: msg('Mistérios do terço'), to: '/home/misterio' },
-      { label: msg('Orações'), to: '/home/oracoes?secao=oracoes' },
-      { label: msg('Novenas'), to: '/home/novenas' },
-      { label: msg('Santos'), to: '/home/santos' },
-      { label: msg('Confissão'), to: '/home/confissao' },
-      { label: msg('Pedidos de oração'), to: '/comunidade' },
-    ],
-  },
-  {
-    label: msg('Calendário'),
-    to: '/home/calendario',
-    items: [
-      { label: msg('Calendário do mês'), to: '/home/calendario' },
-      { label: msg('Leituras do dia'), to: '/home/leituras' },
-      { label: msg('Festas dos santos'), to: '/home/santos' },
-    ],
-  },
-  {
-    label: msg('Escola da Fé'),
-    to: '/home/escola-da-fe',
-    items: [
-      { label: msg('Curiosidades'), to: '/home/escola-da-fe' },
-      { label: msg('Na Missa'), to: '/home/escola-da-fe?secao=missa' },
-      { label: msg('Símbolos'), to: '/home/escola-da-fe?secao=simbolos' },
-      { label: msg('Santos e milagres'), to: '/home/escola-da-fe?secao=santos' },
-    ],
-  },
-  // A Jornada só aparece no menu quando estiver ligada (VITE_JORNADA); na produção, ainda não.
-  ...(JORNADA_ATIVA ? [{ label: msg('Jornada'), to: '/jornada' }] : []),
-];
+// Menu do topo: os itens e o estado da página aberta vêm de navMenu.js (os mesmos da barra do celular).
 
-/**
- * Item do topo da página aberta: o da própria página e, se nenhum, o primeiro cujo submenu
- * a tem (Leituras do dia aparece também no Calendário, mas só Leituras fica marcado).
- * Compara pelo caminho canônico, sem a query.
- */
-function useCurrentItem() {
-  const { pathname } = useLocation();
-  const current = toCanonical(pathname).path;
-  const matches = (to) => {
-    const p = to.split('?')[0];
-    return p === '/' ? current === '/' : current === p || current.startsWith(`${p}/`);
-  };
-  return links.find((item) => matches(item.to)) ?? links.find((item) => item.items?.some((i) => matches(i.to)));
-}
-
-function NavMenu({ item, active }) {
+function NavMenu({ item, active, isSubActive }) {
   const t = useT();
   const [open, setOpen] = useState(false);
   const ref = useRef(null);
@@ -127,7 +61,9 @@ function NavMenu({ item, active }) {
       <ul id={id} className="nav-menu-list" hidden={!open}>
         {item.items.map((sub) => (
           <li key={sub.to}>
-            <Link to={sub.to}>{t(sub.label)}</Link>
+            <Link to={sub.to} className={isSubActive(sub) ? 'active' : ''} aria-current={isSubActive(sub) ? 'page' : undefined}>
+              {t(sub.label)}
+            </Link>
           </li>
         ))}
       </ul>
@@ -138,7 +74,7 @@ function NavMenu({ item, active }) {
 // No celular, os links ficam na barra inferior (BottomNav); aqui sobram a marca e o tema.
 export default function Header() {
   const t = useT();
-  const currentItem = useCurrentItem();
+  const { current: currentItem, isSubActive } = useNavState();
   return (
     <header className="site-header">
       <nav className="nav" aria-label={t('Menu do topo')}>
@@ -150,9 +86,9 @@ export default function Header() {
         </NavLink>
 
         <div className="desktop-nav">
-          {links.map((item) =>
+          {NAV_LINKS.map((item) =>
             item.items ? (
-              <NavMenu key={item.to} item={item} active={item === currentItem} />
+              <NavMenu key={item.to} item={item} active={item === currentItem} isSubActive={isSubActive} />
             ) : (
               <NavLink key={item.to} to={item.to} end={item.to === '/'} className={({ isActive }) => (isActive ? 'active' : '')}>
                 {t(item.label)}
