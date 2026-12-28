@@ -28,6 +28,68 @@
   min-width: min(100%, 260px);
 }
 
+/* Mês mostrado, com setas e o atalho para voltar ao mês de hoje. */
+
+
+/* "dezembro de 2026" → "Dezembro de 2026" (só a primeira letra). */
+.calendar-month-label::first-letter {
+  text-transform: uppercase;
+}
+
+.calendar-today-btn {
+  border: 1px solid var(--color-border);
+  background: var(--color-surface);
+  color: var(--color-terracotta);
+  font-size: 0.8rem;
+  font-weight: 700;
+  padding: 0.35rem 0.85rem;
+  border-radius: var(--radius-full);
+  cursor: pointer;
+}
+
+/* Pesquisa: escolhe entre nome da celebração, data ou mês, e mostra o campo certo. */
+.calendar-search-box {
+  flex: 1;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.6rem;
+  min-width: min(100%, 300px);
+}
+
+.calendar-search-modes {
+  display: inline-flex;
+  gap: 0.2rem;
+  padding: 0.25rem;
+  border-radius: var(--radius-full);
+  background: var(--color-cream-warm);
+}
+
+.calendar-search-modes button {
+  border: none;
+  background: transparent;
+  padding: 0.4rem 0.8rem;
+  border-radius: var(--radius-full);
+  font-size: 0.8rem;
+  font-weight: 500;
+  color: var(--color-text-muted);
+  cursor: pointer;
+}
+
+.calendar-search-modes button.active {
+  background: var(--color-surface);
+  color: var(--color-terracotta);
+  font-weight: 700;
+  box-shadow: 0 2px 8px rgba(94, 59, 36, 0.08);
+}
+
+.calendar-picker {
+  flex: 1;
+  min-width: min(100%, 200px);
+  padding-left: 1rem;
+  color-scheme: light dark;
+}
+
 .calendar-clear-search {
   position: absolute;
   right: 0.6rem;
@@ -338,4 +400,98 @@
   font-size: 0.8rem;
   color: var(--color-text-muted);
   line-height: 1.6;
+}
+
+/* ── Carrossel do calendário ──
+   Os três meses ficam na mesma célula da grade e se movem só por transformações
+   (posição, escala e transparência ficam no framer-motion, em Calendario.jsx). */
+.calendar-carousel {
+  display: grid;
+  overflow: hidden;
+  padding: 0.75rem 0;
+  /* esmaece as prévias nas beiradas */
+  mask-image: linear-gradient(90deg, transparent, #000 4%, #000 96%, transparent);
+}
+
+.calendar-carousel > .calendar-month {
+  grid-area: 1 / 1;
+  justify-self: center;
+  align-self: center;
+  width: min(30rem, 100%);
+  will-change: transform, opacity;
+}
+
+.calendar-month--current {
+  cursor: grab;
+  touch-action: pan-y;
+}
+
+.calendar-month--current:active {
+  cursor: grabbing;
+}
+
+.calendar-month--current .calendar-days {
+  gap: 5px;
+}
+
+.calendar-month--current .calendar-day {
+  font-size: 0.95rem;
+}
+
+/* Prévia translúcida: deixa ver o fundo do site através do cartão. */
+.calendar-month--preview {
+  cursor: pointer;
+  background: color-mix(in srgb, var(--color-surface) 55%, transparent);
+  backdrop-filter: blur(6px);
+  -webkit-backdrop-filter: blur(6px);
+  box-shadow: none;
+}
+
+.calendar-month--preview .calendar-day {
+  pointer-events: none;
+}
+
+.calendar-month-year {
+  font-size: 0.8em;
+  color: var(--color-text-pale);
+}
+
+.calendar-preview-hint {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.2rem;
+  margin-top: 0.6rem;
+  font-size: 1rem;
+  font-weight: 700;
+  color: var(--color-terracotta);
+}
+
+/* Título do mês mostrado, com o atalho para voltar a hoje. */
+.calendar-month-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.6rem;
+  margin-bottom: 0.6rem;
+}
+
+.calendar-month-head .calendar-month-title {
+  margin-bottom: 0;
+}
+
+/* Celular: o mês ocupa a maior parte e as prévias aparecem pela beirada. */
+@media (max-width: 719px) {
+  .calendar-carousel > .calendar-month {
+    width: 80%;
+  }
+
+  .calendar-carousel {
+    margin: 0 -0.5rem;
+    mask-image: none;
+  }
+
+  .calendar-preview-hint {
+    display: none;
+  }
 }

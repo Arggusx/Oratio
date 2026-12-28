@@ -1,5 +1,5 @@
 import { useMemo, useRef, useState } from 'react';
-import { motion } from 'framer-motion';
+import { AnimatePresence, MotionConfig, motion } from 'framer-motion';
 import { Link } from '../i18n/router';
 import { ChevronLeft, ChevronRight, Search, X, CalendarDays } from 'lucide-react';
 import Bell from '../components/anim/Bell';
@@ -42,6 +42,29 @@ const SEASON_LABEL = {
 };
 
 const LONG_DATE = { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' };
+const MONTH_YEAR = { month: 'long', year: 'numeric' };
+
+// Formas de pesquisar: pelo nome da celebração, por uma data ou por um mês.
+const SEARCH_MODES = [
+  { id: 'nome', label: msg('Celebração') },
+  { id: 'data', label: msg('Data') },
+  { id: 'mes', label: msg('Mês') },
+];
+
+const pad = (n) => String(n).padStart(2, '0');
+
+// Posição de cada cartão do carrossel (x em % da largura do próprio cartão).
+// O que entra vem de fora, do lado para onde se anda; o que sai vai para o outro lado.
+const SIDE_X = 70;
+const SIDE = { scale: 0.64, opacity: 0.8 };
+const CAROUSEL = {
+  current: { x: '0%', scale: 1, opacity: 1, zIndex: 2 },
+  prev: { x: `-${SIDE_X}%`, ...SIDE, zIndex: 1 },
+  next: { x: `${SIDE_X}%`, ...SIDE, zIndex: 1 },
+  enter: (dir) => ({ x: `${(dir || 1) * SIDE_X * 2}%`, scale: 0.45, opacity: 0, zIndex: 0 }),
+  exit: (dir) => ({ x: `${-(dir || 1) * SIDE_X * 2}%`, scale: 0.45, opacity: 0, zIndex: 0 }),
+};
+const CAROUSEL_SPRING = { type: 'spring', stiffness: 220, damping: 30, mass: 0.9 };
 const SHORT_DATE = { weekday: 'short', day: '2-digit', month: 'short' };
 
 function TypeBadges({ types }) {
@@ -62,7 +85,11 @@ export default function Calendario() {
   const dates = useDates();
   const { getSaint } = useSaints();
   const todayKey = toKey(new Date());
-  const [year, setYear] = useState(new Date().getFullYear());
+  // O calendário mostra um mês por vez: começa no mês de hoje e troca pelas setas ou pela pesquisa.
+  const [view, setView] = useState(() => ({ year: new Date().getFullYear(), month: new Date().getMonth(), dir: 0 }));
+  const { year, month, dir } = view;
+  const goToMonth = (y, m) => setView({ year: y, month: m, dir: Math.sign(y * 12 + m - (year * 12 + month)) });
+  const [mode, setMode] = useState('nome');
   // Filtro "Mostrar só": nenhuma escolha mostra todas as datas.
   const [shown, setShown] = useState([]);
   const activeTypes = useMemo(
@@ -81,7 +108,12 @@ export default function Calendario() {
 
   // Nomes e notas no idioma da página (a busca também procura no nome traduzido).
   const events = useMemo(
-    () => new Map([...getYearEvents(year)].map(([key, list]) => [key, list.map((e) => localizeEvent(e, t, dates.tag, getSaint))])),
+    () =>
+      new Map(
+        [year - 1, year, year + 1].flatMap((y) =>
+          [...getYearEvents(y)].map(([key, list]) => [key, list.map((e) => localizeEvent(e, t, dates.tag, getSaint))]),
+        ),
+      ),
     [year, t, dates.tag, getSaint],
   );
   const normalizedQuery = normalizeText(query.trim());
@@ -102,15 +134,48 @@ export default function Calendario() {
   const searchResults = useMemo(() => {
     if (!normalizedQuery) return [];
     return [...visibleByDay.entries()]
+      .filter(([key]) => key.startsWith(`${year}-`))
       .sort(([a], [b]) => a.localeCompare(b))
       .flatMap(([key, list]) => list.map((e) => ({ key, ...e })));
-  }, [visibleByDay, normalizedQuery]);
+  }, [visibleByDay, normalizedQuery, year]);
 
 
-  const changeYear = (delta) => {
-    const nextYear = year + delta;
-    setYear(nextYear);
-    setSelectedKey(nextYear === new Date().getFullYear() ? todayKey : `${nextYear}-01-01`);
+  // Mostra o mês de uma data (e, se pedido, escolhe o dia).
+  const showMonth = (y, m, dayKey) => {
+    goToMonth(y, m);
+    const today = new Date();
+    setSelectedKey(dayKey ?? (y === today.getFullYear() && m === today.getMonth() ? todayKey : `${y}-${pad(m + 1)}-01`));
+  };
+
+  const changeMonth = (delta) => {
+    const d = new Date(year, month + delta, 1);
+    showMonth(d.getFullYear(), d.getMonth());
+  };
+
+  const goToday = () => showMonth(new Date().getFullYear(), new Date().getMonth(), todayKey);
+  const isCurrentMonth = year === new Date().getFullYear() && month === new Date().getMonth();
+
+  // Resultado da pesquisa por nome: troca o mês mostrado pelo da data escolhida.
+  const pickResult = (key) => {
+    const d = fromKey(key);
+    goToMonth(d.getFullYear(), d.getMonth());
+    selectDay(key);
+  };
+
+  const onPickDate = (value) => {
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(value)) return;
+    const d = fromKey(value);
+    showMonth(d.getFullYear(), d.getMonth(), value);
+  };
+
+  const onPickMonth = (value) => {
+    const m = value.match(/^(\d{4})-(\d{2})$/);
+    if (m) showMonth(Number(m[1]), Number(m[2]) - 1);
+  };
+
+  const changeMode = (id) => {
+    setMode(id);
+    if (id !== 'nome') setQuery('');
   };
 
   const selectedDate = fromKey(selectedKey);
@@ -132,29 +197,55 @@ export default function Calendario() {
       <LiturgicalCycles />
 
       <div className="calendar-toolbar">
-        <div className="calendar-year-nav">
-          <button className="calendar-icon-btn" onClick={() => changeYear(-1)} aria-label={t('Ano anterior')}>
-            <ChevronLeft size={18} />
-          </button>
-          <strong className="calendar-year">{year}</strong>
-          <button className="calendar-icon-btn" onClick={() => changeYear(1)} aria-label={t('Próximo ano')}>
-            <ChevronRight size={18} />
-          </button>
-        </div>
+        <div className="calendar-search-box">
+          <div className="calendar-search-modes" role="group" aria-label={t('Pesquisar por')}>
+            {SEARCH_MODES.map((m) => (
+              <button
+                key={m.id}
+                type="button"
+                className={mode === m.id ? 'active' : ''}
+                aria-pressed={mode === m.id}
+                onClick={() => changeMode(m.id)}
+              >
+                {t(m.label)}
+              </button>
+            ))}
+          </div>
 
-        <div className="search-wrapper calendar-search">
-          <Search size={16} className="search-icon" />
-          <input
-            className="search"
-            value={query}
-            onChange={(e) => setQuery(e.target.value)}
-            placeholder={t('Pesquisar por nome (ex.: Páscoa, Aparecida, Natal)')}
-            aria-label={t('Pesquisar datas por nome')}
-          />
-          {query && (
-            <button className="calendar-clear-search" onClick={() => setQuery('')} aria-label={t('Limpar pesquisa')}>
-              <X size={16} />
-            </button>
+          {mode === 'nome' && (
+            <div className="search-wrapper calendar-search">
+              <Search size={16} className="search-icon" />
+              <input
+                className="search"
+                value={query}
+                onChange={(e) => setQuery(e.target.value)}
+                placeholder={t('Pesquisar por nome (ex.: Páscoa, Aparecida, Natal)')}
+                aria-label={t('Pesquisar datas por nome')}
+              />
+              {query && (
+                <button className="calendar-clear-search" onClick={() => setQuery('')} aria-label={t('Limpar pesquisa')}>
+                  <X size={16} />
+                </button>
+              )}
+            </div>
+          )}
+          {mode === 'data' && (
+            <input
+              type="date"
+              className="search calendar-picker"
+              value={selectedKey}
+              onChange={(e) => onPickDate(e.target.value)}
+              aria-label={t('Escolha uma data')}
+            />
+          )}
+          {mode === 'mes' && (
+            <input
+              type="month"
+              className="search calendar-picker"
+              value={`${year}-${pad(month + 1)}`}
+              onChange={(e) => onPickMonth(e.target.value)}
+              aria-label={t('Escolha um mês')}
+            />
           )}
         </div>
       </div>
@@ -210,7 +301,7 @@ export default function Calendario() {
                 <li key={`${r.key}-${r.name}`}>
                   <button
                     className={`calendar-result ${selectedKey === r.key ? 'active' : ''}`}
-                    onClick={() => selectDay(r.key)}
+                    onClick={() => pickResult(r.key)}
                   >
                     <span className="calendar-result-date">{dates.format(fromKey(r.key), SHORT_DATE)}</span>
                     <span className="calendar-result-name">{r.name}</span>
@@ -255,25 +346,66 @@ export default function Calendario() {
         )}
       </section>
 
-      <div className="calendar-grid">
-        {dates.months.map((monthName, monthIndex) => {
-          const firstDay = makeDate(year, monthIndex + 1, 1);
-          const daysInMonth = new Date(year, monthIndex + 1, 0).getDate();
+      {/* Carrossel: o mês mostrado no centro e, dos lados, a prévia do anterior e do próximo.
+          Tocar numa prévia (ou deslizar o dedo) troca o mês. */}
+      {/* Carrossel: o mês mostrado no centro e, dos lados, a prévia translúcida do anterior e do
+          próximo. Tocar numa prévia ou arrastar o mês para o lado troca o mês, com o cartão deslizando. */}
+      <MotionConfig reducedMotion="user">
+      <div className="calendar-carousel">
+        <AnimatePresence initial={false} custom={dir}>
+        {[-1, 0, 1].map((offset) => {
+          const d = new Date(year, month + offset, 1);
+          const y = d.getFullYear();
+          const monthIndex = d.getMonth();
+          const monthName = dates.months[monthIndex];
+          const preview = offset !== 0;
+          const firstDay = makeDate(y, monthIndex + 1, 1);
+          const daysInMonth = new Date(y, monthIndex + 1, 0).getDate();
           const blanks = firstDay.getDay();
+          const label = t('{mes} de {ano}', { mes: monthName, ano: y });
 
           return (
             <motion.section
-              key={monthName}
-              className="calendar-month"
-              initial={{ opacity: 0, y: 12 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.3, delay: monthIndex * 0.02 }}
-              aria-label={t('{mes} de {ano}', { mes: monthName, ano: year })}
+              key={`${y}-${monthIndex}`}
+              custom={dir}
+              variants={CAROUSEL}
+              initial="enter"
+              animate={preview ? (offset < 0 ? 'prev' : 'next') : 'current'}
+              exit="exit"
+              transition={CAROUSEL_SPRING}
+              className={`calendar-month ${preview ? 'calendar-month--preview' : 'calendar-month--current'}`}
+              aria-label={label}
+              aria-hidden={preview || undefined}
+              onClick={preview ? () => changeMonth(offset) : undefined}
+              // O mês do centro pode ser arrastado para o lado, como uma página.
+              drag={preview ? false : 'x'}
+              dragConstraints={{ left: 0, right: 0 }}
+              dragElastic={0.35}
+              onDragEnd={(e, info) => {
+                const swipe = info.offset.x + info.velocity.x * 0.2;
+                if (Math.abs(swipe) > 80) changeMonth(swipe < 0 ? 1 : -1);
+              }}
             >
-              <h3 className="calendar-month-title">{monthName}</h3>
+              {preview ? (
+                <h3 className="calendar-month-title">
+                  {monthName}
+                  {y !== year && <span className="calendar-month-year"> {y}</span>}
+                </h3>
+              ) : (
+                <div className="calendar-month-head">
+                  <h3 className="calendar-month-title calendar-month-label" aria-live="polite">
+                    {dates.format(firstDay, MONTH_YEAR)}
+                  </h3>
+                  {!isCurrentMonth && (
+                    <button type="button" className="calendar-today-btn" onClick={goToday}>
+                      {t('Hoje')}
+                    </button>
+                  )}
+                </div>
+              )}
               <div className="calendar-weekdays" aria-hidden="true">
-                {dates.weekdaysNarrow.map((d, i) => (
-                  <span key={i}>{d}</span>
+                {dates.weekdaysNarrow.map((wd, i) => (
+                  <span key={i}>{wd}</span>
                 ))}
               </div>
               <div className="calendar-days">
@@ -282,17 +414,18 @@ export default function Calendario() {
                 ))}
                 {Array.from({ length: daysInMonth }, (_, i) => {
                   const day = i + 1;
-                  const key = toKey(makeDate(year, monthIndex + 1, day));
+                  const key = toKey(makeDate(y, monthIndex + 1, day));
                   const visible = visibleByDay.get(key);
                   const types = visible ? [...new Set(visible.flatMap((e) => e.types))] : [];
-                  const isPrecept = types.some((t) => PRECEPT_TYPES.includes(t));
-                  const fillTypes = FILL_PRIORITY.filter((t) => types.includes(t));
+                  const isPrecept = types.some((tp) => PRECEPT_TYPES.includes(tp));
+                  const fillTypes = FILL_PRIORITY.filter((tp) => types.includes(tp));
                   const mainType = fillTypes[0];
                   const dimmed = normalizedQuery && !visible;
 
                   return (
                     <button
                       key={key}
+                      tabIndex={preview ? -1 : undefined}
                       className={[
                         'calendar-day',
                         mainType ? 'is-marked' : '',
@@ -302,9 +435,9 @@ export default function Calendario() {
                         dimmed ? 'is-dimmed' : '',
                       ].join(' ')}
                       style={mainType ? { '--type-color': EVENT_TYPES[mainType].color } : undefined}
-                      onClick={() => selectDay(key)}
+                      onClick={preview ? undefined : () => selectDay(key)}
                       aria-label={`${t('{dia} de {mes}', { dia: day, mes: monthName })}${isPrecept ? ` (${t('dia de preceito')})` : ''}${visible ? `: ${visible.map((e) => e.name).join(', ')}` : ''}`}
-                      data-tip={visible ? visible.map((e) => e.name).join(' · ') : undefined}
+                      data-tip={!preview && visible ? visible.map((e) => e.name).join(' · ') : undefined}
                     >
                       {isPrecept && (
                         <span className="calendar-day-cross" aria-hidden="true">
@@ -314,22 +447,28 @@ export default function Calendario() {
                       <span className="calendar-day-number">{day}</span>
                       {fillTypes.length > 1 && (
                         <span className="calendar-day-dots">
-                          {fillTypes
-                            .slice(1)
-                            .map((t) => (
-                              <span key={t} style={{ background: EVENT_TYPES[t].color }} />
-                            ))}
+                          {fillTypes.slice(1).map((tp) => (
+                            <span key={tp} style={{ background: EVENT_TYPES[tp].color }} />
+                          ))}
                         </span>
                       )}
                     </button>
                   );
                 })}
               </div>
+              {preview && (
+                <span className="calendar-preview-hint" aria-hidden="true">
+                  {offset < 0 ? <ChevronLeft size={16} /> : null}
+                  {offset < 0 ? t('Mês anterior') : t('Próximo mês')}
+                  {offset > 0 ? <ChevronRight size={16} /> : null}
+                </span>
+              )}
             </motion.section>
           );
         })}
+        </AnimatePresence>
       </div>
-
+      </MotionConfig>
 
       <p className="calendar-footnote">
         {t('Datas conforme o calendário litúrgico da CNBB. Solenidades transferidas para o domingo no Brasil (Epifania, Ascensão, São Pedro e São Paulo, Assunção e Todos os Santos) aparecem na data em que são celebradas. Feriados estaduais e municipais não estão incluídos.')}

@@ -1,14 +1,15 @@
 /* ============================================================
-   Orações em inglês: só textos de tradução tradicional ou aprovada,
-   nunca traduzidos livremente. Cada uma diz de onde vem (source).
-   Mesmo id de src/data/prayers.js. As que não estão aqui não têm
-   versão tradicional em inglês (foram escritas para o site ou são
-   devoções brasileiras) e aparecem em português, com um aviso.
-   Ficam de fora também os textos litúrgicos da ICEL (Confiteor,
-   Bênção de São Brás), que dependem de licença.
+   Orações em inglês. Mesmo id de src/data/prayers.js.
+   Quando existe tradução tradicional ou aprovada, é ela que vale
+   (source diz de onde vem). As orações de devoção popular e as
+   escritas para o site, sem versão tradicional em inglês, foram
+   traduzidas do português pelo próprio site (source: OURS).
+   As que não estão aqui aparecem em português, com um aviso.
+   Fica de fora o Confiteor da ICEL, que depende de licença.
    ============================================================ */
 
 const TRAD = 'Traditional English translation';
+const OURS = 'Translated from the Portuguese devotional text by Oratio Daily';
 
 export const SIGN_OF_THE_CROSS = 'In the name of the Father, and of the Son, and of the Holy Spirit. Amen.';
 export const OUR_FATHER =
@@ -145,5 +146,72 @@ export const prayers = {
     title: 'Evening examination of conscience',
     text: '1. Place yourself in the presence of God and give thanks for the gifts you received today.\n2. Ask for the light of the Holy Spirit to see your day honestly.\n3. Go over the day: where did you love God and your neighbor? Where did you fail?\n4. Ask forgiveness for your faults, trusting in God’s mercy.\n5. Make a concrete resolution for tomorrow.',
     note: 'A short guide inspired by the examen of Saint Ignatius of Loyola. End with the Act of Contrition.',
+  },
+  // Orações dos santos (página de cada santo).
+  'sao-jose': {
+    title: 'Saint Joseph',
+    text: 'Glorious Saint Joseph, foster father of Jesus and most chaste spouse of the Virgin Mary, pray for us. Obtain for us the grace to live with faith, purity and faithfulness, and help us to do the will of God in our lives. Amen.',
+    source: OURS,
+  },
+  'santo-antonio': {
+    title: 'Saint Anthony',
+    text: 'Glorious Saint Anthony, who received from God the power to find lost things, help me to find again the grace of God and to live according to his will. Intercede for me in my needs. Amen.',
+    source: OURS,
+  },
+  'santa-rita-de-cassia': {
+    title: 'Saint Rita of Cascia',
+    text: 'O powerful Saint Rita, called the Saint of the impossible, advocate of desperate cases, come to my aid in this affliction. Obtain for me from God the grace to accept his will and to persevere in faith. Amen.',
+    source: OURS,
+  },
+  'santa-teresinha-do-menino-jesus': {
+    title: 'Saint Thérèse of the Child Jesus',
+    text: 'Saint Thérèse, who promised to let fall a shower of roses upon the earth, obtain for me simplicity, trust and love, to follow Jesus along the little way of each day. Amen.',
+    source: OURS,
+  },
+  'sao-carlo-acutis': {
+    title: 'Prayer to Saint Carlo Acutis',
+    text: 'Saint Carlo Acutis, who made the Eucharist your highway to Heaven, teach me to love Jesus present in the Blessed Sacrament and to live the faith with joy in the midst of today’s world. Help me not to be a copy of anyone, but the original that God dreamed for me. Intercede for my health, my studies and my work [make your request here], so that everything may serve the glory of God. Amen.',
+    source: OURS,
+  },
+  'sao-carlo-acutis-tecnologia': {
+    title: 'Before using the internet and the computer',
+    text: 'Saint Carlo Acutis, who used the computer to bring people to Jesus, help me to use the internet and technology with wisdom and balance. May my work in front of the screen be honest and well done, may I not waste time on what draws me away from God, and may my words online build up and not tear down. Amen.',
+    source: OURS,
+  },
+  'oracao-a-sao-bento': {
+    title: 'Prayer to Saint Benedict',
+    text: 'O glorious patriarch Saint Benedict, who always showed compassion to those in need, grant that we too, having recourse to your powerful intercession, may obtain help in all our afflictions. May peace and tranquility reign in our families; may all misfortunes, both bodily and spiritual, be kept far from us, especially sin. Obtain from the Lord the grace we ask of you [make your request here] and, at the end of our earthly life, may we go to praise God with you in Paradise. Amen.',
+    source: OURS,
+    note: 'A popular devotional prayer; the wording may vary from place to place.',
+  },
+  'oracao-a-sao-rafael': {
+    title: 'Prayer to Saint Raphael the Archangel',
+    text: 'Glorious Saint Raphael the Archangel, who accompanied young Tobiah on his journey, delivering him from all dangers, and healed the blindness of his father, Tobit, be also my guide and companion. Protect me on the paths of life, heal the infirmities of my body and soul, and help me to do the will of God in all things. Present my prayers to the Lord, you who stand before his throne. Amen.',
+    source: OURS,
+    note: 'A popular devotional prayer; the wording may vary from place to place.',
+  },
+  'sao-rafael-encontros': {
+    title: 'Saint Raphael, angel of happy meetings',
+    text: 'O Raphael, angel of happy meetings, lead us by the hand towards those we are looking for, and those who are looking for us. May all our steps be guided by your light and transfigured by your joy.\n\nAngel guide of Tobiah, lay the request we now make to you at the feet of him on whose unveiled face you are privileged to gaze: [make your request here, such as finding a spouse according to the heart of God].\n\nLonely and tired, crushed by the separations and sorrows of earth, we feel the need of calling to you and of pleading for the protection of your wings, so that we may not be as strangers in the province of joy. Remember the weak, you who are strong, you whose home lies beyond the region of thunder, in a land that is always peaceful, always serene and bright with the glory of God. Amen.',
+    source: 'Traditional prayer to Saint Raphael, English version adapted by Oratio Daily',
+    note: 'A traditional prayer to Saint Raphael as patron of meetings, prayed by those who ask God for a spouse.',
+  },
+  'responsorio-santo-antonio': {
+    title: 'Responsory of Saint Anthony (Si quaeris)',
+    text: 'If, then, you ask for miracles,\nturn to Saint Anthony:\ndeath, error, calamity,\nthe devil and leprosy flee.\n\nThe sick are raised up and healed,\nthe sea obeys, fetters break;\nthe young and old\nask for and recover lost things.\n\nDangers vanish, needs cease;\nlet those who have known it say so,\nlet the people of Padua tell it.\n\nGlory be to the Father, and to the Son, and to the Holy Spirit. As it was in the beginning, is now, and ever shall be, world without end. Amen.\n\nV. Pray for us, blessed Anthony.\nR. That we may be made worthy of the promises of Christ.',
+    source: 'Responsory of Saint Bonaventure (Si quaeris miracula), traditional English translation',
+    note: 'Traditionally prayed to find lost things.',
+  },
+  'oracao-a-santa-luzia': {
+    title: 'Prayer to Saint Lucy',
+    text: 'O Saint Lucy, who preferred to lose your life rather than deny your faith in Jesus Christ, obtain for us from God the grace to keep healthy the eyes of the body and, even more, the eyes of the soul, so that we may always see the light of truth. Protect our sight and heal our eyes [make your request here], so that, free from all evil, we may one day contemplate the eternal light in Heaven. Saint Lucy, pray for us. Amen.',
+    source: OURS,
+    note: 'A popular devotional prayer; the wording may vary from place to place.',
+  },
+  'bencao-de-sao-bras': {
+    title: 'Blessing of Saint Blaise',
+    text: 'Through the intercession of Saint Blaise, bishop and martyr, may God deliver you from every disease of the throat and from every other illness. In the name of the Father, and of the Son, and of the Holy Spirit. Amen.',
+    source: 'Formula of the Roman Ritual (Benedictio Sancti Blasii), traditional English translation',
+    note: 'The blessing of throats given by the priest on February 3, with two crossed candles. Outside the celebration, it may be said as a personal prayer.',
   },
 };

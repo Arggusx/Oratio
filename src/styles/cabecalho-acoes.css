@@ -265,3 +265,96 @@
     display: none;
   }
 }
+
+/* ── Submenus do topo (Leituras, Terço e Orações, Calendário, Escola da Fé) ──
+   O nome leva à página principal; a setinha (ou passar o mouse) abre as subpáginas. */
+.nav-menu {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.1rem;
+}
+
+.nav-menu-toggle {
+  display: grid;
+  place-items: center;
+  width: 1.3rem;
+  height: 1.3rem;
+  padding: 0;
+  border: none;
+  border-radius: 50%;
+  background: none;
+  color: inherit;
+  cursor: pointer;
+}
+
+.nav-menu-toggle svg {
+  transition: transform var(--duration-fast);
+}
+
+.nav-menu.is-open .nav-menu-toggle svg {
+  transform: rotate(180deg);
+}
+
+.nav-menu-toggle:hover,
+.nav-menu-toggle:focus-visible {
+  color: var(--color-terracotta);
+}
+
+.nav-menu-list {
+  position: absolute;
+  top: 100%;
+  left: -0.75rem;
+  z-index: 60;
+  min-width: 13rem;
+  margin: 0;
+  padding: 0.4rem;
+  list-style: none;
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  box-shadow: 0 12px 32px rgba(45, 36, 31, 0.14);
+  animation: nav-menu-in 0.16s var(--ease-out);
+}
+
+/* ponte invisível entre o nome e o submenu, para o mouse não "cair" no caminho */
+.nav-menu-list::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: -0.7rem;
+  height: 0.7rem;
+}
+
+.nav-menu-list[hidden] {
+  display: none;
+}
+
+.desktop-nav .nav-menu-list a {
+  display: block;
+  padding: 0.5rem 0.75rem;
+  border-radius: var(--radius-sm, 8px);
+  color: var(--color-text-soft);
+  white-space: nowrap;
+}
+
+.desktop-nav .nav-menu-list a::after {
+  display: none;
+}
+
+.desktop-nav .nav-menu-list a.active,
+.desktop-nav .nav-menu-list a:hover,
+.desktop-nav .nav-menu-list a:focus-visible {
+  background: var(--color-cream-warm);
+  color: var(--color-terracotta);
+}
+
+@keyframes nav-menu-in {
+  from { opacity: 0; transform: translateY(-4px); }
+  to { opacity: 1; transform: none; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .nav-menu-list { animation: none; }
+}
