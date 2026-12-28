@@ -85,6 +85,7 @@ export default function Calendario() {
   const [query, setQuery] = useState('');
   const [selectedKey, setSelectedKey] = useState(todayKey);
   const panelRef = useRef(null);
+  const swipeX = useRef(null);
 
   // Ao escolher um dia, sobe até o painel com as informações dele, no topo da página.
   const selectDay = (key) => {
@@ -94,7 +95,12 @@ export default function Calendario() {
 
   // Nomes e notas no idioma da página (a busca também procura no nome traduzido).
   const events = useMemo(
-    () => new Map([...getYearEvents(year)].map(([key, list]) => [key, list.map((e) => localizeEvent(e, t, dates.tag, getSaint))])),
+    () =>
+      new Map(
+        [year - 1, year, year + 1].flatMap((y) =>
+          [...getYearEvents(y)].map(([key, list]) => [key, list.map((e) => localizeEvent(e, t, dates.tag, getSaint))]),
+        ),
+      ),
     [year, t, dates.tag, getSaint],
   );
   const normalizedQuery = normalizeText(query.trim());
@@ -115,9 +121,10 @@ export default function Calendario() {
   const searchResults = useMemo(() => {
     if (!normalizedQuery) return [];
     return [...visibleByDay.entries()]
+      .filter(([key]) => key.startsWith(`${year}-`))
       .sort(([a], [b]) => a.localeCompare(b))
       .flatMap(([key, list]) => list.map((e) => ({ key, ...e })));
-  }, [visibleByDay, normalizedQuery]);
+  }, [visibleByDay, normalizedQuery, year]);
 
 
   // Mostra o mês de uma data (e, se pedido, escolhe o dia).
@@ -343,26 +350,48 @@ export default function Calendario() {
         )}
       </section>
 
-      <div className="calendar-grid calendar-grid--single">
-        {[month].map((monthIndex) => {
+      {/* Carrossel: o mês mostrado no centro e, dos lados, a prévia do anterior e do próximo.
+          Tocar numa prévia (ou deslizar o dedo) troca o mês. */}
+      <div
+        className="calendar-carousel"
+        onTouchStart={(e) => (swipeX.current = e.touches[0].clientX)}
+        onTouchEnd={(e) => {
+          if (swipeX.current == null) return;
+          const dx = e.changedTouches[0].clientX - swipeX.current;
+          swipeX.current = null;
+          if (Math.abs(dx) > 50) changeMonth(dx < 0 ? 1 : -1);
+        }}
+      >
+        {[-1, 0, 1].map((offset) => {
+          const d = new Date(year, month + offset, 1);
+          const y = d.getFullYear();
+          const monthIndex = d.getMonth();
           const monthName = dates.months[monthIndex];
-          const firstDay = makeDate(year, monthIndex + 1, 1);
-          const daysInMonth = new Date(year, monthIndex + 1, 0).getDate();
+          const preview = offset !== 0;
+          const firstDay = makeDate(y, monthIndex + 1, 1);
+          const daysInMonth = new Date(y, monthIndex + 1, 0).getDate();
           const blanks = firstDay.getDay();
+          const label = t('{mes} de {ano}', { mes: monthName, ano: y });
 
           return (
             <motion.section
-              key={`${year}-${monthIndex}`}
-              className="calendar-month"
-              initial={{ opacity: 0, y: 12 }}
-              animate={{ opacity: 1, y: 0 }}
+              key={`${y}-${monthIndex}`}
+              layout
+              className={`calendar-month ${preview ? `calendar-month--preview calendar-month--${offset < 0 ? 'prev' : 'next'}` : 'calendar-month--current'}`}
+              initial={{ opacity: 0 }}
+              animate={{ opacity: 1 }}
               transition={{ duration: 0.25 }}
-              aria-label={t('{mes} de {ano}', { mes: monthName, ano: year })}
+              aria-label={label}
+              aria-hidden={preview || undefined}
+              onClick={preview ? () => changeMonth(offset) : undefined}
             >
-              <h3 className="calendar-month-title">{monthName}</h3>
+              <h3 className="calendar-month-title">
+                {monthName}
+                {y !== year && <span className="calendar-month-year"> {y}</span>}
+              </h3>
               <div className="calendar-weekdays" aria-hidden="true">
-                {dates.weekdaysNarrow.map((d, i) => (
-                  <span key={i}>{d}</span>
+                {dates.weekdaysNarrow.map((wd, i) => (
+                  <span key={i}>{wd}</span>
                 ))}
               </div>
               <div className="calendar-days">
@@ -371,17 +400,18 @@ export default function Calendario() {
                 ))}
                 {Array.from({ length: daysInMonth }, (_, i) => {
                   const day = i + 1;
-                  const key = toKey(makeDate(year, monthIndex + 1, day));
+                  const key = toKey(makeDate(y, monthIndex + 1, day));
                   const visible = visibleByDay.get(key);
                   const types = visible ? [...new Set(visible.flatMap((e) => e.types))] : [];
-                  const isPrecept = types.some((t) => PRECEPT_TYPES.includes(t));
-                  const fillTypes = FILL_PRIORITY.filter((t) => types.includes(t));
+                  const isPrecept = types.some((tp) => PRECEPT_TYPES.includes(tp));
+                  const fillTypes = FILL_PRIORITY.filter((tp) => types.includes(tp));
                   const mainType = fillTypes[0];
                   const dimmed = normalizedQuery && !visible;
 
                   return (
                     <button
                       key={key}
+                      tabIndex={preview ? -1 : undefined}
                       className={[
                         'calendar-day',
                         mainType ? 'is-marked' : '',
@@ -391,9 +421,9 @@ export default function Calendario() {
                         dimmed ? 'is-dimmed' : '',
                       ].join(' ')}
                       style={mainType ? { '--type-color': EVENT_TYPES[mainType].color } : undefined}
-                      onClick={() => selectDay(key)}
+                      onClick={preview ? undefined : () => selectDay(key)}
                       aria-label={`${t('{dia} de {mes}', { dia: day, mes: monthName })}${isPrecept ? ` (${t('dia de preceito')})` : ''}${visible ? `: ${visible.map((e) => e.name).join(', ')}` : ''}`}
-                      data-tip={visible ? visible.map((e) => e.name).join(' · ') : undefined}
+                      data-tip={!preview && visible ? visible.map((e) => e.name).join(' · ') : undefined}
                     >
                       {isPrecept && (
                         <span className="calendar-day-cross" aria-hidden="true">
@@ -403,22 +433,26 @@ export default function Calendario() {
                       <span className="calendar-day-number">{day}</span>
                       {fillTypes.length > 1 && (
                         <span className="calendar-day-dots">
-                          {fillTypes
-                            .slice(1)
-                            .map((t) => (
-                              <span key={t} style={{ background: EVENT_TYPES[t].color }} />
-                            ))}
+                          {fillTypes.slice(1).map((tp) => (
+                            <span key={tp} style={{ background: EVENT_TYPES[tp].color }} />
+                          ))}
                         </span>
                       )}
                     </button>
                   );
                 })}
               </div>
+              {preview && (
+                <span className="calendar-preview-hint" aria-hidden="true">
+                  {offset < 0 ? <ChevronLeft size={16} /> : null}
+                  {offset < 0 ? t('Mês anterior') : t('Próximo mês')}
+                  {offset > 0 ? <ChevronRight size={16} /> : null}
+                </span>
+              )}
             </motion.section>
           );
         })}
       </div>
-
 
       <p className="calendar-footnote">
         {t('Datas conforme o calendário litúrgico da CNBB. Solenidades transferidas para o domingo no Brasil (Epifania, Ascensão, São Pedro e São Paulo, Assunção e Todos os Santos) aparecem na data em que são celebradas. Feriados estaduais e municipais não estão incluídos.')}
