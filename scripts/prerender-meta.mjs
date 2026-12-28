@@ -29,7 +29,8 @@ try {
   const { LOCALES, LOCALE_IDS } = await vite.ssrLoadModule('/src/i18n/locales.js');
   const { loadLocalizedData } = await vite.ssrLoadModule('/src/i18n/dataLoader.js');
   const { translate } = await vite.ssrLoadModule('/src/i18n/translate.js');
-  const { contentFor } = await vite.ssrLoadModule('/src/seo/pageContent.js');
+  const { contentFor, breadcrumbsFor } = await vite.ssrLoadModule('/src/seo/pageContent.js');
+  const { localizePath } = await vite.ssrLoadModule('/src/i18n/routes.js');
   // Textos de título e descrição, os da página e o conteúdo traduzido de cada idioma.
   const localized = {};
   const contexts = {};
@@ -75,14 +76,39 @@ try {
 
   // Texto principal da página em HTML simples (títulos e parágrafos), dentro do #root.
   const paragraph = (text) => `<p>${escapeText(text).replace(/\n/g, '<br />')}</p>`;
-  function bodyHtml(content) {
-    const parts = [`<h1 class="section-title">${escapeText(content.h1)}</h1>`];
+  function bodyHtml(content, crumbs, locale) {
+    const parts = [];
+    if (crumbs) {
+      const items = crumbs.map((c, i) =>
+        i === crumbs.length - 1
+          ? `<li><span aria-current="page">${escapeText(c.name)}</span></li>`
+          : `<li><a href="${escapeAttr(localizePath(c.path, locale))}">${escapeText(c.name)}</a> ›</li>`,
+      );
+      parts.push(`<nav class="breadcrumb"><ol>${items.join('')}</ol></nav>`);
+    }
+    parts.push(`<h1 class="section-title">${escapeText(content.h1)}</h1>`);
     if (content.lead) parts.push(`<p class="lead">${escapeText(content.lead)}</p>`);
     for (const section of content.sections) {
       const inner = [section.h2 ? `<h2>${escapeText(section.h2)}</h2>` : '', ...section.paragraphs.map(paragraph)].join('');
       parts.push(`<section>${inner}</section>`);
     }
     return `<main class="page prerender-content">${parts.join('\n')}</main>`;
+  }
+
+  // Caminho até a página como dados estruturados (Google mostra no resultado: Oratio › Santos › ...).
+  function breadcrumbJsonLd(crumbs, locale) {
+    const data = {
+      '@context': 'https://schema.org',
+      '@type': 'BreadcrumbList',
+      itemListElement: crumbs.map((c, i) => ({
+        '@type': 'ListItem',
+        position: i + 1,
+        name: c.name,
+        item: absoluteUrl(localizePath(c.path, locale)),
+      })),
+    };
+    // "<" escapado: o texto não pode fechar a tag <script>.
+    return `  <script type="application/ld+json">${JSON.stringify(data).replace(/</g, '\\u003c')}</script>\n`;
   }
 
   // <link rel="alternate" hreflang> das versões em outros idiomas.
@@ -113,9 +139,11 @@ try {
     else html = html.replace('</head>', `${hreflangTags(canonical)}</head>`);
 
     const content = noindex ? null : contentFor(canonical, locale, contexts[locale]);
+    const crumbs = noindex ? null : breadcrumbsFor(canonical, locale, contexts[locale]);
+    if (crumbs) html = html.replace('</head>', `${breadcrumbJsonLd(crumbs, locale)}</head>`);
     if (content) {
       if (!html.includes('<div id="root"></div>')) throw new Error('<div id="root"></div> não encontrado no dist/index.html');
-      html = html.replace('<div id="root"></div>', `<div id="root">${bodyHtml(content)}</div>`);
+      html = html.replace('<div id="root"></div>', `<div id="root">${bodyHtml(content, crumbs, locale)}</div>`);
       withText += 1;
     }
 

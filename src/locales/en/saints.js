@@ -14,7 +14,6 @@ export default {
   'Guardar na coleção': 'Save to collection',
   'Oração a {nome}': 'Prayer to {nome}',
   '{nome}, que seguistes Jesus com fidelidade e hoje contemplais a face de Deus, intercedei por mim. Apresentai ao Senhor o meu pedido [faça aqui o seu pedido] e alcançai-me a graça de viver o Evangelho com o mesmo amor com que vós o vivestes. Amém.\n\n{nome}, rogai por nós.': '{nome}, you who followed Jesus faithfully and now behold the face of God, intercede for me. Present my request to the Lord [make your request here] and obtain for me the grace to live the Gospel with the same love with which you lived it. Amen.\n\n{nome}, pray for us.',
-  'Todos os santos': 'All saints',
   'Festa: {data}': 'Feast: {data}',
   'A história e a oração de {nome}:': 'The life and prayer of {nome}:',
   'Padroeiro(a) de': 'Patron of',

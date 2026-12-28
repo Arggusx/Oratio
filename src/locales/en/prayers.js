@@ -116,7 +116,6 @@ export default {
   'Nove dias de oração': 'Nine days of prayer',
   'Uma novena é a oração feita por nove dias seguidos por uma intenção. Escolha uma, comece hoje e acompanhe o seu progresso na Jornada.': 'A novena is a prayer said for nine days in a row for an intention. Choose one, start today and follow your progress in the Journey.',
   'Uma novena é a oração feita por nove dias seguidos por uma intenção. Escolha uma, comece hoje e acompanhe o seu progresso aqui, dia a dia.': 'A novena is a prayer said for nine days in a row for an intention. Choose one, start today and follow your progress here, day by day.',
-  'Todas as novenas': 'All novenas',
   'Novena': 'Novena',
   '{n} pessoa está fazendo esta novena com você.': '{n} person is praying this novena with you.',
   '{n} pessoas estão fazendo esta novena com você.': '{n} people are praying this novena with you.',

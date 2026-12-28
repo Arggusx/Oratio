@@ -1,6 +1,6 @@
 import { useState } from 'react';
-import { Link, Navigate, useCanonicalParams } from '../i18n/router';
-import { ArrowLeft, BookmarkCheck, BookmarkPlus, CalendarDays, ChevronDown } from 'lucide-react';
+import { Navigate, useCanonicalParams } from '../i18n/router';
+import { BookmarkCheck, BookmarkPlus, CalendarDays, ChevronDown } from 'lucide-react';
 import { AmenButton, CopyCheckIcon } from '../components/anim/AnimatedIcons';
 import { formatFeast, intentionLabel } from '../data/saints';
 import { usePrayers, useSaints } from '../i18n/content';
@@ -12,6 +12,7 @@ import { saintImages } from '../data/imageCredits';
 import { journey, useJourney } from '../utils/journeyStore';
 import { JORNADA_ATIVA } from '../utils/features';
 import { useLocale, useT } from '../i18n';
+import Breadcrumb from '../components/Breadcrumb';
 
 function SaintPrayer({ prayer, defaultOpen }) {
   const t = useT('saints');
@@ -86,6 +87,7 @@ function CollectButton({ slug }) {
 
 export default function Santo() {
   const t = useT('saints');
+  const tc = useT();
   const prayers = usePrayers();
   const { getSaint } = useSaints();
   const { info } = useLocale();
@@ -114,10 +116,7 @@ export default function Santo() {
 
   return (
     <main className="page saint-page">
-      <Link to="/home/santos" className="saint-back-link">
-        <ArrowLeft size={16} />
-        {t('Todos os santos')}
-      </Link>
+      <Breadcrumb items={[{ label: tc('Início'), to: '/' }, { label: tc('Santos'), to: '/home/santos' }, { label: saint.name }]} />
 
       <header className="saint-hero">
         <SaintInitial saint={saint} large />

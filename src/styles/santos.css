@@ -493,3 +493,49 @@
 .mass-intro-note a:hover {
   text-decoration: underline;
 }
+
+/* Caminho até a página (Início › Santos › São Bento): santos, novenas e cânticos. */
+.breadcrumb {
+  margin-bottom: 1.2rem;
+  font-size: 0.85rem;
+}
+
+.breadcrumb ol {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.25rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.breadcrumb li {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.25rem;
+  min-width: 0;
+}
+
+.breadcrumb a {
+  font-weight: 600;
+  color: var(--color-text-muted);
+}
+
+.breadcrumb a:hover,
+.breadcrumb a:focus-visible {
+  color: var(--color-terracotta);
+}
+
+.breadcrumb svg {
+  color: var(--color-text-pale);
+  flex-shrink: 0;
+}
+
+.breadcrumb [aria-current='page'] {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  max-width: 16rem;
+  color: var(--color-text-soft);
+}

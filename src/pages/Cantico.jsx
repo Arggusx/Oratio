@@ -1,6 +1,6 @@
 import { useParams } from 'react-router-dom';
 import { Link, Navigate } from '../i18n/router';
-import { ArrowLeft, ArrowRight, BookOpen, Clock, ExternalLink, Feather, Lock, PlayCircle } from 'lucide-react';
+import { ArrowRight, BookOpen, Clock, ExternalLink, Feather, Lock, PlayCircle } from 'lucide-react';
 import {
   canticos,
   getCantico,
@@ -12,6 +12,7 @@ import {
   seasonLabel,
 } from '../data/canticos';
 import { msg, useT } from '../i18n';
+import Breadcrumb from '../components/Breadcrumb';
 
 const LANGUAGE_NAMES = { la: msg('latim'), pt: msg('português') };
 
@@ -25,6 +26,7 @@ function relatedTo(cantico) {
 
 export default function Cantico() {
   const t = useT('hymns');
+  const tc = useT();
   const { id } = useParams();
   const cantico = getCantico(id);
 
@@ -37,10 +39,7 @@ export default function Cantico() {
 
   return (
     <main className="page cantico-page">
-      <Link to="/home/canticos" className="saint-back-link">
-        <ArrowLeft size={16} aria-hidden="true" />
-        {t('Todos os cânticos')}
-      </Link>
+      <Breadcrumb items={[{ label: tc('Início'), to: '/' }, { label: tc('Cânticos'), to: '/home/canticos' }, { label: cantico.title }]} />
 
       <header className="cantico-hero">
         <span className="eyebrow">{cantico.moments.map((m) => t(momentLabel(m))).join(' · ')}</span>
