@@ -1,5 +1,5 @@
 import { useMemo, useRef, useState } from 'react';
-import { motion } from 'framer-motion';
+import { AnimatePresence, MotionConfig, motion } from 'framer-motion';
 import { Link } from '../i18n/router';
 import { ChevronLeft, ChevronRight, Search, X, CalendarDays } from 'lucide-react';
 import Bell from '../components/anim/Bell';
@@ -52,6 +52,19 @@ const SEARCH_MODES = [
 ];
 
 const pad = (n) => String(n).padStart(2, '0');
+
+// Posição de cada cartão do carrossel (x em % da largura do próprio cartão).
+// O que entra vem de fora, do lado para onde se anda; o que sai vai para o outro lado.
+const SIDE_X = 70;
+const SIDE = { scale: 0.64, opacity: 0.8 };
+const CAROUSEL = {
+  current: { x: '0%', scale: 1, opacity: 1, zIndex: 2 },
+  prev: { x: `-${SIDE_X}%`, ...SIDE, zIndex: 1 },
+  next: { x: `${SIDE_X}%`, ...SIDE, zIndex: 1 },
+  enter: (dir) => ({ x: `${(dir || 1) * SIDE_X * 2}%`, scale: 0.45, opacity: 0, zIndex: 0 }),
+  exit: (dir) => ({ x: `${-(dir || 1) * SIDE_X * 2}%`, scale: 0.45, opacity: 0, zIndex: 0 }),
+};
+const CAROUSEL_SPRING = { type: 'spring', stiffness: 220, damping: 30, mass: 0.9 };
 const SHORT_DATE = { weekday: 'short', day: '2-digit', month: 'short' };
 
 function TypeBadges({ types }) {
@@ -73,8 +86,9 @@ export default function Calendario() {
   const { getSaint } = useSaints();
   const todayKey = toKey(new Date());
   // O calendário mostra um mês por vez: começa no mês de hoje e troca pelas setas ou pela pesquisa.
-  const [view, setView] = useState(() => ({ year: new Date().getFullYear(), month: new Date().getMonth() }));
-  const { year, month } = view;
+  const [view, setView] = useState(() => ({ year: new Date().getFullYear(), month: new Date().getMonth(), dir: 0 }));
+  const { year, month, dir } = view;
+  const goToMonth = (y, m) => setView({ year: y, month: m, dir: Math.sign(y * 12 + m - (year * 12 + month)) });
   const [mode, setMode] = useState('nome');
   // Filtro "Mostrar só": nenhuma escolha mostra todas as datas.
   const [shown, setShown] = useState([]);
@@ -85,7 +99,6 @@ export default function Calendario() {
   const [query, setQuery] = useState('');
   const [selectedKey, setSelectedKey] = useState(todayKey);
   const panelRef = useRef(null);
-  const swipeX = useRef(null);
 
   // Ao escolher um dia, sobe até o painel com as informações dele, no topo da página.
   const selectDay = (key) => {
@@ -129,7 +142,7 @@ export default function Calendario() {
 
   // Mostra o mês de uma data (e, se pedido, escolhe o dia).
   const showMonth = (y, m, dayKey) => {
-    setView({ year: y, month: m });
+    goToMonth(y, m);
     const today = new Date();
     setSelectedKey(dayKey ?? (y === today.getFullYear() && m === today.getMonth() ? todayKey : `${y}-${pad(m + 1)}-01`));
   };
@@ -145,7 +158,7 @@ export default function Calendario() {
   // Resultado da pesquisa por nome: troca o mês mostrado pelo da data escolhida.
   const pickResult = (key) => {
     const d = fromKey(key);
-    setView({ year: d.getFullYear(), month: d.getMonth() });
+    goToMonth(d.getFullYear(), d.getMonth());
     selectDay(key);
   };
 
@@ -335,23 +348,11 @@ export default function Calendario() {
 
       {/* Carrossel: o mês mostrado no centro e, dos lados, a prévia do anterior e do próximo.
           Tocar numa prévia (ou deslizar o dedo) troca o mês. */}
-      <div className="calendar-carousel-wrap">
-      <button type="button" className="calendar-carousel-arrow is-prev" onClick={() => changeMonth(-1)} aria-label={t('Mês anterior')}>
-        <ChevronLeft size={20} />
-      </button>
-      <button type="button" className="calendar-carousel-arrow is-next" onClick={() => changeMonth(1)} aria-label={t('Próximo mês')}>
-        <ChevronRight size={20} />
-      </button>
-      <div
-        className="calendar-carousel"
-        onTouchStart={(e) => (swipeX.current = e.touches[0].clientX)}
-        onTouchEnd={(e) => {
-          if (swipeX.current == null) return;
-          const dx = e.changedTouches[0].clientX - swipeX.current;
-          swipeX.current = null;
-          if (Math.abs(dx) > 50) changeMonth(dx < 0 ? 1 : -1);
-        }}
-      >
+      {/* Carrossel: o mês mostrado no centro e, dos lados, a prévia translúcida do anterior e do
+          próximo. Tocar numa prévia ou arrastar o mês para o lado troca o mês, com o cartão deslizando. */}
+      <MotionConfig reducedMotion="user">
+      <div className="calendar-carousel">
+        <AnimatePresence initial={false} custom={dir}>
         {[-1, 0, 1].map((offset) => {
           const d = new Date(year, month + offset, 1);
           const y = d.getFullYear();
@@ -366,14 +367,24 @@ export default function Calendario() {
           return (
             <motion.section
               key={`${y}-${monthIndex}`}
-              layout
-              className={`calendar-month ${preview ? `calendar-month--preview calendar-month--${offset < 0 ? 'prev' : 'next'}` : 'calendar-month--current'}`}
-              initial={{ opacity: 0 }}
-              animate={{ opacity: 1 }}
-              transition={{ duration: 0.25 }}
+              custom={dir}
+              variants={CAROUSEL}
+              initial="enter"
+              animate={preview ? (offset < 0 ? 'prev' : 'next') : 'current'}
+              exit="exit"
+              transition={CAROUSEL_SPRING}
+              className={`calendar-month ${preview ? 'calendar-month--preview' : 'calendar-month--current'}`}
               aria-label={label}
               aria-hidden={preview || undefined}
               onClick={preview ? () => changeMonth(offset) : undefined}
+              // O mês do centro pode ser arrastado para o lado, como uma página.
+              drag={preview ? false : 'x'}
+              dragConstraints={{ left: 0, right: 0 }}
+              dragElastic={0.35}
+              onDragEnd={(e, info) => {
+                const swipe = info.offset.x + info.velocity.x * 0.2;
+                if (Math.abs(swipe) > 80) changeMonth(swipe < 0 ? 1 : -1);
+              }}
             >
               {preview ? (
                 <h3 className="calendar-month-title">
@@ -455,9 +466,9 @@ export default function Calendario() {
             </motion.section>
           );
         })}
+        </AnimatePresence>
       </div>
-
-      </div>
+      </MotionConfig>
 
       <p className="calendar-footnote">
         {t('Datas conforme o calendário litúrgico da CNBB. Solenidades transferidas para o domingo no Brasil (Epifania, Ascensão, São Pedro e São Paulo, Assunção e Todos os Santos) aparecem na data em que são celebradas. Feriados estaduais e municipais não estão incluídos.')}
