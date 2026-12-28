@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { ChevronLeft, ChevronRight, BookOpen } from 'lucide-react';
 import RosaryCheck from '../RosaryCheck';
+import useSessionState from '../../utils/useSessionState';
 import { rosaryLoop, rosaryPendant } from '../../utils/rosaryShape';
 import { ORDINAL_WORDS } from '../../data/rosaryData';
 import { useRosaryContent } from '../../i18n/content';
@@ -41,21 +42,26 @@ export default function RosaryExplorer({
 }) {
   const t = useT('prayers');
   const { FATIMA_PRAYER, GLORY_BE, OUR_FATHER } = useRosaryContent();
-  const [picked, setPicked] = useState(null);
+  // Onde a pessoa parou (passo, dezena e Ave-Maria): continua ao voltar para a página,
+  // enquanto a aba estiver aberta.
+  const [picked, setPicked] = useSessionState('oratio:terco-passo', null);
   const [assembled, setAssembled] = useState(false);
-  const [decade, setDecade] = useState(0); // 0 a 4
-  const [aves, setAves] = useState(0); // Ave-Marias rezadas na dezena atual
+  const [decade, setDecade] = useSessionState('oratio:terco-dezena', 0); // 0 a 4
+  const [aves, setAves] = useSessionState('oratio:terco-aves', 0); // Ave-Marias rezadas na dezena atual
+  const [progressOf, setProgressOf] = useSessionState('oratio:terco-dezenas-de', mysteryKey);
 
   useEffect(() => {
     const t = setTimeout(() => setAssembled(true), 400);
     return () => clearTimeout(t);
   }, []);
 
-  // Trocou o grupo de mistérios: recomeça as dezenas.
+  // Trocou o grupo de mistérios: recomeça as dezenas (voltar à página com o mesmo grupo não recomeça).
   useEffect(() => {
+    if (progressOf === mysteryKey) return;
+    setProgressOf(mysteryKey);
     setDecade(0);
     setAves(0);
-  }, [mysteryKey]);
+  }, [mysteryKey, progressOf, setProgressOf, setDecade, setAves]);
 
   const { loop, pendant } = useMemo(() => {
     const shape = rosaryLoop({ cx: CX, top: 14, bottom: 206, width: 176, gap: 15 });
