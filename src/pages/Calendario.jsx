@@ -184,23 +184,6 @@ export default function Calendario() {
       <LiturgicalCycles />
 
       <div className="calendar-toolbar">
-        <div className="calendar-year-nav calendar-month-nav">
-          <button className="calendar-icon-btn" onClick={() => changeMonth(-1)} aria-label={t('Mês anterior')}>
-            <ChevronLeft size={18} />
-          </button>
-          <strong className="calendar-year calendar-month-label" aria-live="polite">
-            {dates.format(makeDate(year, month + 1, 1), MONTH_YEAR)}
-          </strong>
-          <button className="calendar-icon-btn" onClick={() => changeMonth(1)} aria-label={t('Próximo mês')}>
-            <ChevronRight size={18} />
-          </button>
-          {!isCurrentMonth && (
-            <button className="calendar-today-btn" onClick={goToday}>
-              {t('Hoje')}
-            </button>
-          )}
-        </div>
-
         <div className="calendar-search-box">
           <div className="calendar-search-modes" role="group" aria-label={t('Pesquisar por')}>
             {SEARCH_MODES.map((m) => (
@@ -352,6 +335,13 @@ export default function Calendario() {
 
       {/* Carrossel: o mês mostrado no centro e, dos lados, a prévia do anterior e do próximo.
           Tocar numa prévia (ou deslizar o dedo) troca o mês. */}
+      <div className="calendar-carousel-wrap">
+      <button type="button" className="calendar-carousel-arrow is-prev" onClick={() => changeMonth(-1)} aria-label={t('Mês anterior')}>
+        <ChevronLeft size={20} />
+      </button>
+      <button type="button" className="calendar-carousel-arrow is-next" onClick={() => changeMonth(1)} aria-label={t('Próximo mês')}>
+        <ChevronRight size={20} />
+      </button>
       <div
         className="calendar-carousel"
         onTouchStart={(e) => (swipeX.current = e.touches[0].clientX)}
@@ -385,10 +375,23 @@ export default function Calendario() {
               aria-hidden={preview || undefined}
               onClick={preview ? () => changeMonth(offset) : undefined}
             >
-              <h3 className="calendar-month-title">
-                {monthName}
-                {y !== year && <span className="calendar-month-year"> {y}</span>}
-              </h3>
+              {preview ? (
+                <h3 className="calendar-month-title">
+                  {monthName}
+                  {y !== year && <span className="calendar-month-year"> {y}</span>}
+                </h3>
+              ) : (
+                <div className="calendar-month-head">
+                  <h3 className="calendar-month-title calendar-month-label" aria-live="polite">
+                    {dates.format(firstDay, MONTH_YEAR)}
+                  </h3>
+                  {!isCurrentMonth && (
+                    <button type="button" className="calendar-today-btn" onClick={goToday}>
+                      {t('Hoje')}
+                    </button>
+                  )}
+                </div>
+              )}
               <div className="calendar-weekdays" aria-hidden="true">
                 {dates.weekdaysNarrow.map((wd, i) => (
                   <span key={i}>{wd}</span>
@@ -452,6 +455,8 @@ export default function Calendario() {
             </motion.section>
           );
         })}
+      </div>
+
       </div>
 
       <p className="calendar-footnote">

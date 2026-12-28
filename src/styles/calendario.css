@@ -29,10 +29,7 @@
 }
 
 /* Mês mostrado, com setas e o atalho para voltar ao mês de hoje. */
-.calendar-month-label {
-  min-width: 11rem;
-  font-size: 1.6rem;
-}
+
 
 /* "dezembro de 2026" → "Dezembro de 2026" (só a primeira letra). */
 .calendar-month-label::first-letter {
@@ -510,4 +507,56 @@
 
 @media (prefers-reduced-motion: reduce) {
   .calendar-month--preview { transition: none; }
+}
+
+/* Setas de trocar o mês, nas beiradas do carrossel. */
+.calendar-carousel-wrap {
+  position: relative;
+}
+
+.calendar-carousel-arrow {
+  position: absolute;
+  top: 50%;
+  z-index: 2;
+  display: grid;
+  place-items: center;
+  width: 2.5rem;
+  height: 2.5rem;
+  border: 1px solid var(--color-border);
+  border-radius: 50%;
+  background: var(--color-surface);
+  color: var(--color-terracotta);
+  box-shadow: var(--shadow-sm);
+  cursor: pointer;
+  transform: translateY(-50%);
+}
+
+.calendar-carousel-arrow:hover,
+.calendar-carousel-arrow:focus-visible {
+  background: var(--color-cream-warm);
+}
+
+.calendar-carousel-arrow.is-prev { left: 0; }
+.calendar-carousel-arrow.is-next { right: 0; }
+
+/* Título do mês mostrado, com o atalho para voltar a hoje. */
+.calendar-month-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.6rem;
+  margin-bottom: 0.6rem;
+}
+
+.calendar-month-head .calendar-month-title {
+  margin-bottom: 0;
+}
+
+@media (max-width: 719px) {
+  .calendar-carousel-arrow {
+    width: 2.1rem;
+    height: 2.1rem;
+  }
+  .calendar-carousel-arrow.is-prev { left: -0.25rem; }
+  .calendar-carousel-arrow.is-next { right: -0.25rem; }
 }
