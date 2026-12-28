@@ -1166,6 +1166,30 @@
   color: var(--color-text);
 }
 
+/* anúncio do mistério, no começo de cada dezena */
+.rosary-x-announcement {
+  margin: 0.2rem 0 0;
+  padding: 0.7rem 0.9rem;
+  border-left: 3px solid var(--accent-text);
+  border-radius: 0 var(--radius-md) var(--radius-md) 0;
+  background: color-mix(in srgb, var(--accent, var(--color-gold)) 12%, transparent);
+  font-family: var(--font-serif);
+  font-size: 1.15rem;
+  line-height: 1.45;
+  color: var(--color-text);
+}
+
+.rosary-x-announcement-label {
+  display: block;
+  margin-bottom: 0.15rem;
+  font-family: var(--font-sans);
+  font-size: 0.68rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--accent-text);
+}
+
 .rosary-x-prayer {
   margin: 0.4rem 0 0;
   padding: 0.9rem 1rem;

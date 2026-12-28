@@ -27,6 +27,7 @@ const MYSTERY_ADJECTIVE = { gozosos: msg('gozoso'), luminosos: msg('luminoso'), 
 /** "1º Mistério: A Anunciação" → "A Anunciação". */
 const shortName = (name) => name.split(': ').slice(1).join(': ') || name;
 const capitalize = (text) => text.charAt(0).toUpperCase() + text.slice(1);
+const lowerFirst = (text) => text.charAt(0).toLowerCase() + text.slice(1);
 
 export default function RosaryExplorer({
   steps,
@@ -209,13 +210,25 @@ export default function RosaryExplorer({
               {capitalize(t('{ordinal} mistério {tipo}', { ordinal: t(ORDINAL_WORDS[decade]), tipo: t(MYSTERY_ADJECTIVE[mysteryKey]) }))}
             </span>
             <h4>{shortName(m.name)}</h4>
-            <p className="rosary-x-meditation">{m.text}</p>
+            {/* No começo de cada dezena, o anúncio do mistério como se diz em voz alta. */}
+            {aves === 0 ? (
+              <blockquote className="rosary-x-announcement">
+                <span className="rosary-x-announcement-label">{t('Anuncie:')}</span>
+                {t('“No {ordinal} mistério {tipo}, contemplamos {texto}”', {
+                  ordinal: t(ORDINAL_WORDS[decade]),
+                  tipo: t(MYSTERY_ADJECTIVE[mysteryKey]),
+                  texto: lowerFirst(m.text),
+                })}
+              </blockquote>
+            ) : (
+              <p className="rosary-x-meditation">{m.text}</p>
+            )}
 
             <p className="rosary-x-prayer">
               {aves === 0 ? (
                 <>
                   <span className="rosary-x-instruction">
-                    {t('Anuncie o mistério, faça o seu pedido para esta dezena e reze o Pai-Nosso na conta grande:')}
+                    {t('Faça o seu pedido para esta dezena e reze o Pai-Nosso na conta grande:')}
                   </span>
                   {decadePlan?.[decade] && (
                     <span className="rosary-x-hint-intention">
