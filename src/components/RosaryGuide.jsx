@@ -7,6 +7,7 @@ import { getTodayMysteryKey } from '../utils/liturgicalCalendar';
 import { MAX_INTENTIONS, closingPrayerIds, decadePlan } from '../data/rosaryIntentions';
 import { usePrayers, useRosaryContent } from '../i18n/content';
 import RosaryExplorer from './anim/RosaryExplorer';
+import useSessionState from '../utils/useSessionState';
 import RosaryCheck from './RosaryCheck';
 import RosaryIntention from './RosaryIntention';
 import PrayedTodayButton from './PrayedTodayButton';
@@ -326,7 +327,8 @@ export default function RosaryGuide({ layoutData }) {
 
   // Mistério selecionado (inicia com o do dia atual)
   const defaultMysteryKey = useMemo(() => getTodayMysteryKey(), []);
-  const [activeMysteryKey, setActiveMysteryKey] = useState(defaultMysteryKey);
+  // O grupo escolhido continua ao voltar para a página (na mesma aba e no mesmo dia).
+  const [activeMysteryKey, setActiveMysteryKey] = useSessionState('oratio:terco-misterio', defaultMysteryKey);
 
   // A lista de passos fica recolhida: o terço desenhado já mostra cada oração.
   const [listOpen, setListOpen] = useState(false);
