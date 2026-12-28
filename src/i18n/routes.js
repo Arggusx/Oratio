@@ -160,11 +160,28 @@ export function switchPath(fullPath, locale) {
 
 /*
  * Páginas já traduzidas, por idioma (caminhos canônicos ou padrões da tabela).
- * As outras existem no idioma, com o conteúdo em português, mas ficam com noindex,
- * fora do sitemap e sem hreflang, até a tradução ficar pronta.
+ * Entram no sitemap, com hreflang, e podem ser indexadas. As outras existem no idioma,
+ * mas o conteúdo ainda está em português: ficam com noindex e fora do sitemap.
+ * Fora por enquanto (en): cânticos (letras, subtítulos e histórico em português),
+ * comunidade (pedidos escritos pelas pessoas), Jornada e trilhas (desligadas).
  */
 export const TRANSLATED = {
-  en: ['/', '/home/misterio'],
+  en: [
+    '/',
+    '/home/misterio',
+    '/home/leituras',
+    '/home/ordinario-da-missa',
+    '/home/oracoes',
+    '/home/escola-da-fe',
+    '/home/calendario',
+    '/home/santos',
+    '/home/santos/:slug',
+    '/home/novenas',
+    '/home/novenas/:id',
+    '/home/confissao',
+    '/privacidade',
+    '/creditos',
+  ],
 };
 
 export function isTranslated(canonicalPath, locale) {
