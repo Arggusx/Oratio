@@ -4,6 +4,7 @@ export default {
   'Menu do topo': 'Top menu',
   'Menu principal': 'Main menu',
   'Início': 'Home',
+  'Caminho até esta página': 'Breadcrumb',
   'Leituras': 'Readings',
   'Terço e Orações': 'Rosary & Prayers',
   'Terço': 'Rosary',

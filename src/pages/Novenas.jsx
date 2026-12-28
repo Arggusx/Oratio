@@ -1,11 +1,12 @@
 import { Link, Navigate, useCanonicalParams } from '../i18n/router';
-import { ArrowLeft, ArrowRight, Check, Play, RotateCcw } from 'lucide-react';
+import { ArrowRight, Check, Play, RotateCcw } from 'lucide-react';
 import { journey, planDayToday, useJourney } from '../utils/journeyStore';
 import { useCommunityStats } from '../utils/community';
 import GameIntro from '../components/GameIntro';
 import { JORNADA_ATIVA } from '../utils/features';
 import { useT } from '../i18n';
 import { useNovenas, useSaints } from '../i18n/content';
+import Breadcrumb from '../components/Breadcrumb';
 
 /** Nove contas que acendem conforme os dias rezados; a de hoje fica marcada. */
 export function NovenaBeads({ plan, size = 'md' }) {
@@ -62,6 +63,7 @@ function NovenaList() {
 
 function NovenaPage({ novena }) {
   const t = useT('prayers');
+  const tc = useT();
   const { novenas: plans } = useJourney();
   const plan = plans[novena.id];
   const today = planDayToday(plan);
@@ -73,10 +75,7 @@ function NovenaPage({ novena }) {
 
   return (
     <main className="page novena-page">
-      <Link to="/home/novenas" className="saint-back-link">
-        <ArrowLeft size={16} />
-        {t('Todas as novenas')}
-      </Link>
+      <Breadcrumb items={[{ label: tc('Início'), to: '/' }, { label: tc('Novenas'), to: '/home/novenas' }, { label: novena.title }]} />
       <span className="eyebrow">{t('Novena')}</span>
       <h1 className="section-title">{novena.title}</h1>
       <p className="lead">{novena.intro}</p>

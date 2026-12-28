@@ -2,7 +2,6 @@
 export default {
   'latim': 'Latin',
   'português': 'Portuguese',
-  'Todos os cânticos': 'All hymns',
   'Onde encontrar a letra': 'Where to find the lyrics',
   'Este cântico tem direitos autorais, por isso a letra não está publicada aqui. {licenseNote}': 'This hymn is under copyright, so its lyrics are not published here. {licenseNote}',
   'Ouvir no YouTube': 'Listen on YouTube',
