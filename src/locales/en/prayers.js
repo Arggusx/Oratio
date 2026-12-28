@@ -148,7 +148,6 @@ export default {
   'Em latim:': 'In Latin:',
   'Um caminho de oração': 'A path of prayer',
   'Aprenda a rezar passo a passo, escolha sua devoção ou consulte orações tradicionais.': 'Learn to pray step by step, choose your devotion or look up traditional prayers.',
-  'Seções de Terço e Orações': 'Rosary and Prayers sections',
   'Comece uma novena e acompanhe cada dia, com as nove contas acendendo': 'Start a novena and follow each day as the nine beads light up',
   'Santos e intercessores': 'Saints and intercessors',
   'Conheça a história de cada santo': 'Discover the story of each saint',

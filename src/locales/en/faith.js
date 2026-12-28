@@ -107,7 +107,6 @@ export default {
   'Conhecer os títulos de Maria': 'Discover the titles of Mary',
   'Conhecer para amar': 'To know is to love',
   'Respostas simples sobre a fé católica, um guia prático para viver bem a Santa Missa, o significado dos principais símbolos cristãos e a vida de Nossa Senhora e dos santos.': 'Simple answers about the Catholic faith, a practical guide to living the Holy Mass well, the meaning of the main Christian symbols and the lives of Our Lady and the saints.',
-  'Seções da Escola da Fé': 'School of Faith sections',
   'Hinos e cantos para cada momento, da entrada ao canto final.': 'Hymns and chants for each moment, from the entrance to the recessional.',
   'Dúvidas Frequentes': 'Frequently Asked Questions',
   'Os católicos adoram imagens ou estátuas?': 'Do Catholics worship images or statues?',
