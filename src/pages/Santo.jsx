@@ -1,6 +1,5 @@
 import { useState } from 'react';
-import { useParams } from 'react-router-dom';
-import { Link, Navigate } from '../i18n/router';
+import { Link, Navigate, useCanonicalParams } from '../i18n/router';
 import { ArrowLeft, BookmarkCheck, BookmarkPlus, CalendarDays, ChevronDown } from 'lucide-react';
 import { AmenButton, CopyCheckIcon } from '../components/anim/AnimatedIcons';
 import { formatFeast, intentionLabel } from '../data/saints';
@@ -90,7 +89,7 @@ export default function Santo() {
   const prayers = usePrayers();
   const { getSaint } = useSaints();
   const { info } = useLocale();
-  const { slug } = useParams();
+  const { slug } = useCanonicalParams('/home/santos/:slug');
   const saint = getSaint(slug);
 
   if (!saint) return <Navigate to="/home/santos" replace />;
