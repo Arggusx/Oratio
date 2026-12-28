@@ -25,7 +25,14 @@ try {
   const { loadNamespace } = await vite.ssrLoadModule('/src/i18n/translate.js');
   const { toCanonical } = await vite.ssrLoadModule('/src/i18n/routes.js');
   const { LOCALES, LOCALE_IDS } = await vite.ssrLoadModule('/src/i18n/locales.js');
-  for (const locale of LOCALE_IDS) await loadNamespace(locale, 'meta');
+  const { loadLocalizedData } = await vite.ssrLoadModule('/src/i18n/dataLoader.js');
+  // Textos de título e descrição e, para santos e novenas, os nomes no idioma de cada página.
+  const localized = {};
+  for (const locale of LOCALE_IDS) {
+    await loadNamespace(locale, 'meta');
+    const [saints, novenas] = await Promise.all([loadLocalizedData(locale, 'saints'), loadLocalizedData(locale, 'novenas')]);
+    localized[locale] = { saints: saints?.saints, novenas: novenas?.novenas };
+  }
 
   const template = readFileSync(new URL('index.html', dist), 'utf8');
   const sitemap = readFileSync(new URL('sitemap.xml', dist), 'utf8');
@@ -64,7 +71,7 @@ try {
     seen.add(path);
 
     const { locale, path: canonical } = toCanonical(path);
-    const { title, description, noindex } = metaFor(canonical, locale);
+    const { title, description, noindex } = metaFor(canonical, locale, localized[locale]);
     const url = absoluteUrl(path);
 
     let html = template.replace(/<title>[^<]*<\/title>/, `<title>${escapeText(title)}</title>`);

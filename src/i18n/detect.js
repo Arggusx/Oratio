@@ -1,15 +1,20 @@
 /* ============================================================
-   Qual idioma mostrar:
-   1) a escolha salva no seletor (oratio:idioma);
-   2) sem escolha, o idioma do navegador (navigator.languages),
-      usado como aproximação da localização (sem geolocalização
-      nem serviço de IP);
-   3) robôs de busca e prévias de links ficam no idioma do endereço,
-      para cada versão ser indexada como está.
+   Qual idioma mostrar: o endereço manda.
+   - Uma página com idioma no endereço (/home/santos, /en/saints...)
+     abre no idioma do endereço. Quem chega por um link ou pelo
+     Google vê a página que clicou, e o Google vê cada versão como é.
+   - Só a página inicial (/) troca sozinha de idioma, para:
+     1) a escolha salva no seletor (oratio:idioma);
+     2) sem escolha, o idioma do navegador (navigator.languages),
+        usado como aproximação da localização (sem geolocalização
+        nem serviço de IP).
+   - Abrir um endereço em outro idioma não muda a escolha salva:
+     só o seletor de idioma muda (setLocale, em index.jsx).
+   - Robôs de busca e prévias de links nunca são trocados.
    ============================================================ */
 
 import { DEFAULT_LOCALE, LOCALE_IDS, isLocale } from './locales.js';
-import { localeFromPath, switchPath, toCanonical } from './routes.js';
+import { localeFromPath, switchPath } from './routes.js';
 
 export const LOCALE_STORAGE_KEY = 'oratio:idioma';
 
@@ -56,16 +61,16 @@ export function preferredLocale() {
 }
 
 /**
- * Roda antes do React montar: se o endereço está em outro idioma que o preferido,
- * troca para o mesmo endereço no idioma certo (sem recarregar e sem piscar).
+ * Roda antes do React montar: na página inicial (/), se o idioma preferido não é o português,
+ * troca para a inicial desse idioma (sem recarregar e sem piscar). Nas outras páginas, nada.
  */
 export function applyPreferredLocale() {
   if (typeof window === 'undefined' || isBot()) return;
   const { pathname, search, hash } = window.location;
+  if (pathname !== '/') return; // o endereço manda: só a inicial sem idioma troca sozinha
   const current = localeFromPath(pathname);
   const wanted = preferredLocale();
   if (wanted === current) return;
-  if (!toCanonical(pathname).known) return; // página inexistente: deixa o 404 no idioma do endereço
   const target = switchPath(pathname + search + hash, wanted);
   if (target !== pathname + search + hash) window.history.replaceState(window.history.state, '', target);
 }

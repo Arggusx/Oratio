@@ -11,6 +11,9 @@ export const LOCALES = {
   pt: {
     id: 'pt',
     tag: 'pt-BR', // <html lang>, hreflang e Intl
+    // hreflang: a mesma página vale para o Brasil e para o português em geral
+    // (Portugal, Angola, Moçambique...), que não tem versão própria.
+    hreflangs: ['pt-BR', 'pt'],
     ogLocale: 'pt_BR',
     prefix: '', // o português continua sem prefixo (não quebra links nem o ranking)
     label: 'Português',
@@ -19,6 +22,7 @@ export const LOCALES = {
   en: {
     id: 'en',
     tag: 'en',
+    hreflangs: ['en'],
     ogLocale: 'en_US',
     prefix: '/en',
     label: 'English',
