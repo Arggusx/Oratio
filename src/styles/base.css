@@ -570,3 +570,19 @@ button.bottom-nav-item {
     display: none;
   }
 }
+
+/* Texto da página já no HTML (pré-render), visível só até o React montar a página. */
+.prerender-content section {
+  margin-top: 1.25rem;
+}
+
+.prerender-content h2 {
+  margin: 0 0 0.4rem;
+  font-family: var(--font-serif);
+  font-size: 1.35rem;
+}
+
+.prerender-content p {
+  margin: 0 0 0.6rem;
+  line-height: 1.65;
+}
