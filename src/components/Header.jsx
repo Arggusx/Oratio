@@ -4,6 +4,7 @@ import ThemeToggle from './ThemeToggle';
 import LanguageSwitcher from './LanguageSwitcher';
 import { msg, useT } from '../i18n';
 import SeasonChip from './SeasonChip';
+import { JORNADA_ATIVA } from '../utils/features';
 
 const links = [
   [msg('Início'), '/'],
@@ -11,7 +12,8 @@ const links = [
   [msg('Terço e Orações'), '/home/oracoes'],
   [msg('Calendário'), '/home/calendario'],
   [msg('Escola da Fé'), '/home/escola-da-fe'],
-  [msg('Jornada'), '/jornada'],
+  // A Jornada só aparece no menu quando estiver ligada (VITE_JORNADA); na produção, ainda não.
+  ...(JORNADA_ATIVA ? [[msg('Jornada'), '/jornada']] : []),
 ];
 
 // No celular, os links ficam na barra inferior (BottomNav); aqui sobram a marca e o tema.
@@ -37,15 +39,17 @@ export default function Header() {
 
         <div className="nav-actions">
           <SeasonChip />
-          {/* No celular a Escola da Fé não cabe na barra inferior: fica aqui, ao lado do tema. */}
-          <NavLink
-            to="/home/escola-da-fe"
-            className={({ isActive }) => `header-icon-link ${isActive ? 'active' : ''}`}
-            aria-label={t('Escola da Fé')}
-            title={t('Escola da Fé')}
-          >
-            <GraduationCap size={20} aria-hidden="true" />
-          </NavLink>
+          {/* Com a Jornada ligada, a Escola da Fé não cabe na barra inferior do celular: fica aqui, ao lado do tema. */}
+          {JORNADA_ATIVA && (
+            <NavLink
+              to="/home/escola-da-fe"
+              className={({ isActive }) => `header-icon-link ${isActive ? 'active' : ''}`}
+              aria-label={t('Escola da Fé')}
+              title={t('Escola da Fé')}
+            >
+              <GraduationCap size={20} aria-hidden="true" />
+            </NavLink>
+          )}
           <LanguageSwitcher />
           <ThemeToggle />
         </div>

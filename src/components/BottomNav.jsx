@@ -1,5 +1,6 @@
 import { NavLink } from '../i18n/router';
-import { BookOpen, CalendarDays, Compass, Home } from 'lucide-react';
+import { BookOpen, CalendarDays, Compass, GraduationCap, Home } from 'lucide-react';
+import { JORNADA_ATIVA } from '../utils/features';
 import { msg, useT } from '../i18n';
 
 // Contas e cruz: ícone de "Terço e Orações" (o lucide não tem um terço).
@@ -17,13 +18,16 @@ function RosaryIcon({ size = 22 }) {
   );
 }
 
-// Cinco itens com o Terço no meio, em destaque. A Escola da Fé fica no topo (Header) no celular.
+// Cinco itens com o Terço no meio, em destaque. O quinto é a Escola da Fé; com a Jornada
+// ligada (VITE_JORNADA), é a Jornada, e a Escola da Fé vai para o topo (Header).
 const items = [
   { label: msg('Início'), to: '/', Icon: Home },
   { label: msg('Leituras'), to: '/home/leituras', Icon: BookOpen },
   { label: msg('Terço'), to: '/home/oracoes', Icon: RosaryIcon, main: true },
   { label: msg('Calendário'), to: '/home/calendario', Icon: CalendarDays },
-  { label: msg('Jornada'), to: '/jornada', Icon: Compass },
+  JORNADA_ATIVA
+    ? { label: msg('Jornada'), to: '/jornada', Icon: Compass }
+    : { label: msg('Escola da Fé'), to: '/home/escola-da-fe', Icon: GraduationCap },
 ];
 
 /** Navegação principal no celular: fica fixa no rodapé da tela, ao alcance do polegar. */
